@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>리사님의 만능 매출장부 & 경영 비서</title>
-  <link rel="stylesheet" href="style.css?v=20261207_04">
+  <link rel="stylesheet" href="style.css?v=20261207_05">
   <!-- Chart.js for beautiful charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Feather Icons for clean icons -->
@@ -1280,11 +1280,11 @@
               </div>
               <div class="form-group">
                 <label style="color:#3730a3;font-weight:700;">사입 재고 단가 (원) *</label>
-                <input type="number" id="formStockUnitCost" class="form-control" placeholder="13500" oninput="calcPurchaseSaleTotalCost()">
+                <input type="number" step="any" id="formStockUnitCost" class="form-control" placeholder="13500" oninput="calcPurchaseSaleTotalCost()">
               </div>
               <div class="form-group span-2">
                 <label style="color:#b91c1c;font-weight:700;">🚚 출고 택배비 (건당 포장/배송원가, 원) ⭐ *</label>
-                <input type="number" id="formDeliveryFeeOut" class="form-control" value="2500" placeholder="2500" oninput="calcPurchaseSaleTotalCost()">
+                <input type="number" step="any" id="formDeliveryFeeOut" class="form-control" value="2500" placeholder="2500" oninput="calcPurchaseSaleTotalCost()">
               </div>
               <div class="form-group" style="background:#fff;padding:8px 12px;border-radius:8px;border:1px solid #c7d2fe;">
                 <label style="color:#1e293b;font-weight:700;font-size:11px;">매출 건당 총 비용 (마진 계산용)</label>
@@ -1311,20 +1311,20 @@
               </div>
               <div class="form-group">
                 <label id="labelSalePrice">판매가 (원) *</label>
-                <input type="number" id="formSalePrice" class="form-control" placeholder="29700" oninput="handleModalSalePriceChange()">
+                <input type="number" step="any" id="formSalePrice" class="form-control" placeholder="29700" oninput="handleModalSalePriceChange()">
                 <small id="helpSalePrice" style="display:none;color:#4f46e5;font-size:11px;margin-top:2px;font-weight:600;">💡 개당 단가가 아닌, 이 주문 건의 총 판매금액(수량 전체)을 입력하세요.</small>
               </div>
               <div class="form-group">
                 <label>배송비금액 (원)</label>
-                <input type="number" id="formShipping" class="form-control" value="0" oninput="handleModalSalePriceChange()">
+                <input type="number" step="any" id="formShipping" class="form-control" value="0" oninput="handleModalSalePriceChange()">
               </div>
               <div class="form-group">
                 <label>정산예정가 (원) <span style="font-size:11px;color:#64748b;font-weight:normal;">(기본: 총판매+배송비)</span></label>
-                <input type="number" id="formStandardPrice" class="form-control" placeholder="총판매금액 + 배송비" oninput="handleStandardPriceInput()">
+                <input type="number" step="any" id="formStandardPrice" class="form-control" placeholder="총판매금액 + 배송비" oninput="handleStandardPriceInput()">
               </div>
               <div class="form-group">
                 <label>실제 정산가 (원) <span style="font-size:11px;color:#64748b;font-weight:normal;">(기본: 총판매+배송비)</span></label>
-                <input type="number" id="formActualSettlement" class="form-control" placeholder="총판매금액 + 배송비" oninput="this.dataset.manualEdited='true'">
+                <input type="number" step="any" id="formActualSettlement" class="form-control" placeholder="총판매금액 + 배송비" oninput="this.dataset.manualEdited='true'">
               </div>
             </div>
           </div>
@@ -1355,20 +1355,20 @@
               </div>
               <div class="form-group" style="background:#f8fafc;padding:6px 10px;border-radius:8px;border:1px dashed #cbd5e1;">
                 <label style="color:#0f172a;font-weight:700;">💳 카드결제가 (실 결제금액) *</label>
-                <input type="number" id="formCardPayAmount" class="form-control" placeholder="실제 카드/현금 승인 금액" required oninput="calcSourcingStandardPrice()">
+                <input type="number" step="any" id="formCardPayAmount" class="form-control" placeholder="실제 카드/현금 승인 금액" required oninput="calcSourcingStandardPrice()">
               </div>
 
               <div class="form-group">
                 <label>카드할인금액 (원)</label>
-                <input type="number" id="formCardDiscount" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
+                <input type="number" step="any" id="formCardDiscount" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
               </div>
               <div class="form-group">
                 <label>포인트 사용액 (원)</label>
-                <input type="number" id="formPointUsed" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
+                <input type="number" step="any" id="formPointUsed" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
               </div>
               <div class="form-group">
                 <label>포인트 적립액 (원)</label>
-                <input type="number" id="formPointEarned" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
+                <input type="number" step="any" id="formPointEarned" class="form-control" value="0" placeholder="0" oninput="calcSourcingStandardPrice()">
               </div>
 
               <div class="form-group span-2" style="background:#eff6ff;padding:10px 14px;border-radius:10px;border:1px solid #bfdbfe;">
@@ -1376,7 +1376,7 @@
                   <label id="labelSourcingStandardPrice" style="color:#1e40af;font-weight:700;margin:0;">🎯 소싱기준가 (원) *</label>
                   <span id="formulaSourcingText" style="font-size:11px;color:#2563eb;font-weight:600;">수식: 카드결제가 - 카드할인금액 - 포인트적립액 + 포인트사용액</span>
                 </div>
-                <input type="number" id="formSourcingStandardPrice" class="form-control" placeholder="자동으로 계산됩니다" style="font-weight:700;color:#1e40af;font-size:16px;" required>
+                <input type="number" step="any" id="formSourcingStandardPrice" class="form-control" placeholder="자동으로 계산됩니다" style="font-weight:700;color:#1e40af;font-size:16px;" required>
               </div>
             </div>
           </div>
@@ -2181,7 +2181,7 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261207_04"></script>
-  <script src="app.js?v=20261207_04"></script>
+  <script src="sourcingRadar.js?v=20261207_05"></script>
+  <script src="app.js?v=20261207_05"></script>
 </body>
 </html>

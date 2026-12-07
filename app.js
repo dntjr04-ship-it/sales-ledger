@@ -1140,9 +1140,10 @@ function processOrderRows(rows, fileName = '주문파일') {
     const cardHolder = get('cardHolder') || '';
     const sourcingId = get('sourcingId') || '';
     const purchaseCost = getNum('purchaseCost');
-    const sourcingStandardPrice = getNum('standardPrice') || purchaseCost;
     const point = getNum('point');
     const purchasePrice = Math.max(0, purchaseCost - point);
+    // ⭐ 위탁/사입 실매입가(소싱가)는 매출 정산예정가(standardPrice)가 아니라 실매입가(purchasePrice) 기준으로 연결!
+    const sourcingStandardPrice = purchasePrice;
     const paymentDate = get('paymentDate') || (purchaseCost > 0 ? orderDate : '');
     const courier = get('courier');
     const trackingNo = get('trackingNo');
@@ -6055,11 +6056,21 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
                      ? o.pointUsed : (o.point || 0);
       const ptEarned = o.pointEarned || 0;
 
+      const calcStd = isConsignment
+        ? Math.max(0, cardPay - cardDisc - ptEarned - ptUsed)
+        : Math.max(0, cardPay - cardDisc - ptEarned + ptUsed);
+
       let stdPrice = o.sourcingStandardPrice;
-      if (stdPrice === undefined || stdPrice === null || stdPrice === '') {
-        stdPrice = isConsignment 
-          ? Math.max(0, cardPay - cardDisc - ptEarned - ptUsed) 
-          : Math.max(0, cardPay - cardDisc - ptEarned + ptUsed);
+      // ⭐ 과거 업로드 버그로 정산예정가(standardPrice)가 위탁 실매입가에 잘못 들어갔던 경우 자동 교정!
+      const isWronglyCopiedFromSettlement = (
+        isConsignment &&
+        o.standardPrice > 0 &&
+        stdPrice === o.standardPrice &&
+        calcStd > 0 &&
+        calcStd !== o.standardPrice
+      );
+      if (stdPrice === undefined || stdPrice === null || stdPrice === '' || isWronglyCopiedFromSettlement) {
+        stdPrice = calcStd;
       }
 
       document.getElementById('formCardPayAmount').value = cardPay || '';
