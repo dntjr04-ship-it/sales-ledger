@@ -957,6 +957,39 @@ function parseCSV(text) {
 }
 
 /**
+ * 📅 엑셀 날짜값(시리얼 숫자 / 점·슬래시 구분 문자열)을 YYYY-MM-DD 형식으로 안전하게 변환
+ */
+function normalizeExcelDateStr(rawVal) {
+  if (rawVal === undefined || rawVal === null) return '';
+  const str = String(rawVal).trim();
+  if (!str) return '';
+
+  // 1. 엑셀 시리얼 날짜 숫자 (예: 46308 또는 46308.625)
+  if (/^\d{5}(\.\d+)?$/.test(str)) {
+    const num = parseFloat(str);
+    if (num >= 20000 && num <= 80000) {
+      const utcMs = Date.UTC(1899, 11, 30) + Math.floor(num) * 86400000;
+      const d = new Date(utcMs);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+  }
+
+  // 2. YYYY.M.D 또는 YYYY/M/D 또는 YYYY-M-D (+ 뒤의 시간 유지)
+  const match = str.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(.*)$/);
+  if (match) {
+    const y = match[1];
+    const m = String(parseInt(match[2], 10)).padStart(2, '0');
+    const day = String(parseInt(match[3], 10)).padStart(2, '0');
+    return `${y}-${m}-${day}${match[4] || ''}`;
+  }
+
+  return str;
+}
+
+/**
  * ⭐ 주문 중복 판별 고유키 생성 헬퍼
  * - 실제 주문고유번호가 있으면 (주문고유번호 + 상품명 + 옵션) 기준
  * - 주문고유번호가 없는 파일이면 (주문일자 + 판매처 + 고객명 + 상품명 + 옵션 + 판매가) 기준
@@ -1006,7 +1039,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     orderSeq: ['판매사이트 주문번호', '판매사이트주문번호', '쇼핑몰주문번호', '스토어주문번호', '원주문번호', '마켓주문번호'],
     market: ['판매사이트명', '판매사이트', '판매처명', '판매처', '쇼핑몰', '쇼핑몰명', '마켓', '마켓명', '채널', '채널명', '몰명', '주문처', '사이트명', '사이트'],
     biz: ['판매자ID', '사업자명', '사업자', '판매자명', '스토어명', '스토어', '계정', '아이디'],
-    orderDate: ['주문일', '주문일시', '주문일자', '결제일', '결제일시', '결제일자', '수집일', '수집일시', '주문시간', '날짜', '일자'],
+    orderDate: ['결제일', '결제일시', '주문일', '주문일시', '주문일자', '수집일', '수집일시', '주문시간', '날짜', '일자'],
+    orderDateFallback: ['주문일', '주문일시', '주문일자', '수집일', '수집일시'],
     productName: ['상품명', '주문상품명', '판매상품명', '상품', '품명', '노출상품명', '등록상품명'],
     option: ['주문선택사항', '선택사항', '옵션', '옵션명', '옵션정보', '단품명', '규격'],
     qty: ['주문수량', '수량', '구매수량', '개수', '수량(개)'],
@@ -1156,7 +1190,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
       existingBizNames.add(biz);
     }
 
-    const orderDate = get('orderDate') || formatDateForInput(new Date());
+    // ⭐ 리사님 요청: 엑셀의 '결제일' 컬럼을 최우선으로 주문일자에 반영! (결제일이 비어있을 때만 주문일 사용)
+    const orderDate = normalizeExcelDateStr(get('orderDate')) || normalizeExcelDateStr(get('orderDateFallback')) || formatDateForInput(new Date());
     const orderSeq = get('orderSeq');
     const option = get('option');
     const qty = getNum('qty') || 1;
@@ -1181,7 +1216,7 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const purchasePrice = Math.max(0, purchaseCost - point);
     // ⭐ 위탁/사입 실매입가(소싱가)는 매출 정산예정가(standardPrice)가 아니라 실매입가(purchasePrice) 기준으로 연결!
     const sourcingStandardPrice = purchasePrice;
-    const paymentDate = get('paymentDate') || (purchaseCost > 0 ? orderDate : '');
+    const paymentDate = normalizeExcelDateStr(get('paymentDate')) || (purchaseCost > 0 ? orderDate : '');
     const courier = get('courier');
     const trackingNo = get('trackingNo');
     const supplierName = get('supplierName');
@@ -1293,15 +1328,26 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
 
   let addedOrders = [];
   let duplicateCount = 0;
+  let dateUpdatedCount = 0;
 
   if (existingOrders.length > 0) {
-    const existingKeySet = new Set(existingOrders.map(getOrderDuplicateKey));
+    const existingKeyMap = new Map();
+    existingOrders.forEach(eo => {
+      const k = getOrderDuplicateKey(eo);
+      if (!existingKeyMap.has(k)) existingKeyMap.set(k, eo);
+    });
     orders.forEach(newOrd => {
       const key = getOrderDuplicateKey(newOrd);
-      if (existingKeySet.has(key)) {
+      if (existingKeyMap.has(key)) {
+        const existingOrd = existingKeyMap.get(key);
+        // 기존 주문과 중복이지만 새 엑셀의 '결제일' 기준 날짜가 달라졌다면 주문일자만 깔끔하게 동기화! (기존 수정 항목은 모두 보존)
+        if (existingOrd && newOrd.orderDate && formatOrderDateOnly(existingOrd.orderDate) !== formatOrderDateOnly(newOrd.orderDate)) {
+          existingOrd.orderDate = newOrd.orderDate;
+          dateUpdatedCount++;
+        }
         duplicateCount++;
       } else {
-        existingKeySet.add(key);
+        existingKeyMap.set(key, newOrd);
         addedOrders.push(newOrd);
       }
     });
@@ -1322,10 +1368,11 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
   // 사용자 안내 알림
   const totalCountable = AppState.rawOrders.filter(o => o.orderStage === '완료' && o.purchaseStage === '완료').length;
   if (existingOrders.length > 0) {
+    const dateUpdateLine = dateUpdatedCount > 0 ? `\n• 📅 기존 주문의 주문일자(결제일 기준) 갱신: ${dateUpdatedCount}건` : '';
     alert(
       `🎉 파일 [${fileName}] 추가 업로드가 완료되었습니다!\n\n` +
       `• ➕ 새로 추가된 주문: ${addedOrders.length}건\n` +
-      `• ⏭️ 이미 등록된 중복 주문(유지): ${duplicateCount}건\n` +
+      `• ⏭️ 이미 등록된 중복 주문(유지): ${duplicateCount}건${dateUpdateLine}\n` +
       `• 📊 전체 누적 주문: 총 ${AppState.rawOrders.length}건 (실적 집계 대상 ${totalCountable}건)`
     );
   } else {
