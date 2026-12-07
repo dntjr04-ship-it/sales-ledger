@@ -786,11 +786,24 @@ function loadStateFromStorage() {
       const parsed = JSON.parse(savedOrders);
       if (Array.isArray(parsed) && parsed.length > 0) {
         AppState.rawOrders = parsed;
+        let fixedSourcingPrice = false;
         AppState.rawOrders.forEach(o => {
           if (o.biz === '사업자A') o.biz = '아커만';
           if (o.biz === '사업자B') o.biz = '제니틱스';
           if (!o.biz || o.biz === '미지정') o.biz = '아커만';
+
+          // ⭐ 과거 엑셀 업로드 버그로 위탁 실매입가(sourcingStandardPrice)에 정산예정가(결제기준가)가 잘못 들어갔던 데이터 자동 일괄 복구
+          if (o.sourcingType !== '사입' && (o.cardPayAmount === undefined || o.cardPayAmount === null) && o.purchaseCost > 0) {
+            const correctSourcing = Math.max(0, (o.purchaseCost || 0) - (o.point || 0));
+            if (o.sourcingStandardPrice !== correctSourcing) {
+              o.sourcingStandardPrice = correctSourcing;
+              fixedSourcingPrice = true;
+            }
+          }
         });
+        if (fixedSourcingPrice) {
+          localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(AppState.rawOrders));
+        }
       }
     }
     (AppState.bankAccounts || []).forEach(b => {
@@ -6061,7 +6074,9 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
         : Math.max(0, cardPay - cardDisc - ptEarned + ptUsed);
 
       let stdPrice = o.sourcingStandardPrice;
-      // ⭐ 과거 업로드 버그로 정산예정가(standardPrice)가 위탁 실매입가에 잘못 들어갔던 경우 자동 교정!
+      // ⭐ 과거 업로드 버그로 정산예정가(결제기준가)가 위탁 실매입가에 잘못 들어갔던 경우 자동 교정!
+      const isUneditedExcelOrder = (isConsignment && (o.cardPayAmount === undefined || o.cardPayAmount === null));
+      const isWrongDecimalFromSettlement = (isConsignment && stdPrice > 0 && !Number.isInteger(stdPrice) && calcStd > 0 && Number.isInteger(calcStd));
       const isWronglyCopiedFromSettlement = (
         isConsignment &&
         o.standardPrice > 0 &&
@@ -6069,7 +6084,7 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
         calcStd > 0 &&
         calcStd !== o.standardPrice
       );
-      if (stdPrice === undefined || stdPrice === null || stdPrice === '' || isWronglyCopiedFromSettlement) {
+      if (stdPrice === undefined || stdPrice === null || stdPrice === '' || isUneditedExcelOrder || isWrongDecimalFromSettlement || isWronglyCopiedFromSettlement) {
         stdPrice = calcStd;
       }
 
