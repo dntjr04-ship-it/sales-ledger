@@ -3141,7 +3141,7 @@ function closeCardSettingsModal() {
 function resetCardForm() {
   const idEl = document.getElementById('formCardId');
   const nameEl = document.getElementById('formCardName');
-  const holderEl = document.getElementById('formCardHolder');
+  const holderEl = document.getElementById('formCardSettingHolder');
   const payDayEl = document.getElementById('formCardPayDay');
   const descEl = document.getElementById('formCardBillingDesc');
   const themeEl = document.getElementById('formCardTheme');
@@ -3188,7 +3188,7 @@ function setPresetBilling(preset) {
 function saveCardSetting() {
   const id = document.getElementById('formCardId').value;
   const name = document.getElementById('formCardName').value.trim();
-  const holder = document.getElementById('formCardHolder').value.trim();
+  const holder = document.getElementById('formCardSettingHolder').value.trim();
   const payDay = parseInt(document.getElementById('formCardPayDay').value, 10) || 14;
   const billingDesc = document.getElementById('formCardBillingDesc').value.trim();
   const theme = document.getElementById('formCardTheme').value;
@@ -3223,7 +3223,7 @@ function saveCardSetting() {
   resetCardForm();
   renderCardSettingsList();
   renderCardsView();
-  alert(`[${holder}] 명의자의 카드 테마가 안전하게 저장되었습니다!`);
+  alert(`[${name} (${holder})] 카드 정보가 안전하게 저장되었습니다!`);
 }
 
 function editCardSetting(id) {
@@ -3232,7 +3232,8 @@ function editCardSetting(id) {
 
   document.getElementById('formCardId').value = s.id;
   document.getElementById('formCardName').value = s.name;
-  document.getElementById('formCardHolder').value = s.holder;
+  const holderEl = document.getElementById('formCardSettingHolder');
+  if (holderEl) holderEl.value = s.holder || '';
   document.getElementById('formCardPayDay').value = s.payDay || 14;
   document.getElementById('formCardBillingDesc').value = s.billingDesc || '전월 1일 ~ 전월 말일';
   const currentTheme = getHolderTheme(s.holder, s.theme);
@@ -3240,7 +3241,11 @@ function editCardSetting(id) {
   document.getElementById('formCardNote').value = s.note || '';
 
   const titleEl = document.getElementById('cardFormTitle');
-  if (titleEl) titleEl.textContent = `✏️ [${s.name} (${s.holder})] 정보 수정`;
+  if (titleEl) {
+    titleEl.textContent = `✏️ [${s.name} (${s.holder})] 정보 수정`;
+    titleEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  if (holderEl) holderEl.focus();
 }
 
 function deleteCardSetting(id) {
@@ -3263,12 +3268,12 @@ function renderCardSettingsList() {
 
   tbody.innerHTML = AppState.cardSettings.map(s => `
     <tr>
-      <td><strong>${s.name}</strong></td>
-      <td><span class="badge" style="background:#eef2ff;color:#4f46e5;">${s.holder}</span></td>
-      <td>매월 ${s.payDay}일</td>
-      <td style="font-size:12px;">${s.billingDesc}</td>
+      <td style="white-space:nowrap;"><strong>${s.name}</strong></td>
+      <td style="white-space:nowrap;"><span class="badge" style="background:#eef2ff;color:#4f46e5;">${s.holder}</span></td>
+      <td style="white-space:nowrap;">매월 ${s.payDay}일</td>
+      <td style="font-size:12px;white-space:nowrap;">${s.billingDesc}</td>
       <td style="font-size:12.5px;color:#334155;white-space:pre-wrap;line-height:1.5;min-width:180px;">${s.note || '-'}</td>
-      <td style="text-align:center;">
+      <td style="text-align:center;white-space:nowrap;">
         <button class="btn btn-sm btn-secondary" onclick="editCardSetting('${s.id}')" style="padding:2px 6px;font-size:11px;margin-right:4px;">✏️수정</button>
         <button class="btn btn-sm btn-secondary" onclick="deleteCardSetting('${s.id}')" style="padding:2px 6px;font-size:11px;color:#dc2626;">🗑️삭제</button>
       </td>
