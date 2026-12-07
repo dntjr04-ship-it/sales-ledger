@@ -2224,7 +2224,16 @@ function calcCardBillingSplit(orderDateStr, cardSetting) {
   const payDay = (cardSetting && cardSetting.payDay) ? parseInt(cardSetting.payDay, 10) : 14;
   const billingDesc = (cardSetting && cardSetting.billingDesc) ? cardSetting.billingDesc : '전월 1일 ~ 전월 말일';
 
-  // 표준 14일 전후 결제 (전월 1일 ~ 전월 말일 이용분)
+  // 1. 전월 ~ 당월 이용분 (예: 전월 12일 ~ 당월 11일, 전월 13일 ~ 당월 12일 등)
+  if (billingDesc.includes('당월')) {
+    const endMatch = billingDesc.match(/당월\s*(\d+)/);
+    const endDay = endMatch ? parseInt(endMatch[1], 10) : Math.max(1, payDay - 14);
+    const orderNum = orderYear * 10000 + orderMonth * 100 + orderDay;
+    const cutoffNum = curYear * 10000 + curMonth * 100 + endDay;
+    return orderNum <= cutoffNum ? 'CURRENT' : 'NEXT';
+  }
+
+  // 2. 표준 13~14일 전후 결제 (전월 1일 ~ 전월 말일 이용분)
   if (billingDesc.includes('전월 1일') || payDay <= 15) {
     if (orderYear === curYear && orderMonth === (curMonth - 1)) {
       return 'CURRENT'; // 10월 결제분 -> 11월 결제일에 청구
@@ -3226,16 +3235,22 @@ function autoFillBillingRange() {
   const payDay = parseInt(document.getElementById('formCardPayDay').value, 10);
   const descEl = document.getElementById('formCardBillingDesc');
   if (!descEl) return;
-  if (payDay === 14) {
+  if (payDay === 13 || payDay === 14) {
     descEl.value = '전월 1일 ~ 전월 말일';
   } else if (payDay === 25) {
-    descEl.value = '전전월 14일 ~ 전월 13일';
+    descEl.value = '전월 12일 ~ 당월 11일';
+  } else if (payDay === 12) {
+    descEl.value = '전전월 29일 ~ 전월 28일';
   } else if (payDay === 10) {
     descEl.value = '전전월 28일 ~ 전월 27일';
+  } else if (payDay === 5) {
+    descEl.value = '전전월 21일 ~ 전월 20일';
   } else if (payDay === 1) {
     descEl.value = '전전월 17일 ~ 전월 16일';
-  } else {
+  } else if (payDay >= 15) {
     descEl.value = `전월 ${payDay - 13}일 ~ 당월 ${payDay - 14}일`;
+  } else {
+    descEl.value = '전월 1일 ~ 전월 말일';
   }
 }
 
@@ -3244,6 +3259,15 @@ function setPresetBilling(preset) {
   if (!descEl) return;
   if (preset === 'MONTH_PREV') {
     descEl.value = '전월 1일 ~ 전월 말일';
+  } else if (preset === 'PREV_TO_CURR') {
+    const payDayEl = document.getElementById('formCardPayDay');
+    const payDay = payDayEl ? parseInt(payDayEl.value, 10) : 25;
+    if (payDay >= 15) {
+      descEl.value = `전월 ${payDay - 13}일 ~ 당월 ${payDay - 14}일`;
+    } else {
+      descEl.value = '전월 12일 ~ 당월 11일';
+    }
+    descEl.focus();
   } else if (preset === 'CUSTOM_25') {
     descEl.value = '전전월 14일 ~ 전월 13일';
   }
