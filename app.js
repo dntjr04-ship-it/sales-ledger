@@ -813,6 +813,19 @@ function loadStateFromStorage() {
               fixedSourcingPrice = true;
             }
           }
+
+          // ⭐ 리사님 요청: 기존 엑셀 업로드 금액의 소수점은 전부 원미만 절사(버림) 정리! (마진율 %는 제외)
+          const truncFields = [
+            'salePrice', 'shipping', 'totalSales', 'standardPrice', 'actualSettlement',
+            'purchaseCost', 'point', 'purchasePrice', 'sourcingStandardPrice',
+            'inventoryUnitCost', 'cardPayAmount', 'cardDiscount', 'pointUsed', 'pointEarned', 'marginAmt'
+          ];
+          truncFields.forEach(f => {
+            if (typeof o[f] === 'number' && !isNaN(o[f]) && !Number.isInteger(o[f])) {
+              o[f] = Math.trunc(o[f]);
+              fixedSourcingPrice = true;
+            }
+          });
         });
         if (fixedSourcingPrice) {
           localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(AppState.rawOrders));
@@ -1153,7 +1166,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const getNum = (key) => {
       const str = get(key).replace(/[^0-9.-]+/g, "");
       const val = parseFloat(str);
-      return isNaN(val) ? 0 : val;
+      // ⭐ 리사님 요청: 엑셀 금액의 소수점은 원미만 절사(버림) 처리!
+      return isNaN(val) ? 0 : Math.trunc(val);
     };
 
     const productName = get('productName');
@@ -1274,7 +1288,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
         const cleanVal = rawVal.replace(/[^0-9.-]+/g, "");
         const parsed = parseFloat(cleanVal);
         if (!isNaN(parsed)) {
-          marginAmt = parsed;
+          // ⭐ 엑셀 마진금액도 원미만 절사(버림) 처리!
+          marginAmt = Math.trunc(parsed);
         }
       }
     }
@@ -1479,7 +1494,7 @@ function getCountableOrders() {
 }
 
 function formatKRW(val) {
-  const num = Math.round(val || 0);
+  const num = Math.trunc(val || 0);
   return num.toLocaleString('ko-KR') + '원';
 }
 
@@ -4717,18 +4732,18 @@ function handleBankFileSelected(event) {
 
         let inAmt = 0;
         if (inCol !== -1) {
-          inAmt = parseFloat(String(row[inCol] || '').replace(/[^0-9.-]/g, '')) || 0;
+          inAmt = Math.trunc(parseFloat(String(row[inCol] || '').replace(/[^0-9.-]/g, '')) || 0);
         }
 
         let outAmt = 0;
         if (outCol !== -1) {
-          outAmt = parseFloat(String(row[outCol] || '').replace(/[^0-9.-]/g, '')) || 0;
+          outAmt = Math.trunc(parseFloat(String(row[outCol] || '').replace(/[^0-9.-]/g, '')) || 0);
         }
 
         if (inAmt === 0 && outAmt === 0) continue;
 
         let summaryVal = (sumCol !== -1) ? String(row[sumCol] || '').trim() : '통장 거래';
-        let balVal = (balCol !== -1) ? parseFloat(String(row[balCol] || '').replace(/[^0-9.-]/g, '')) || 0 : 0;
+        let balVal = (balCol !== -1) ? Math.trunc(parseFloat(String(row[balCol] || '').replace(/[^0-9.-]/g, '')) || 0) : 0;
 
         if (balVal > 0 && latestBalance === null) {
           latestBalance = balVal;
