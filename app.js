@@ -564,7 +564,10 @@ function initFileUpload() {
     });
 
     fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length > 0) handleFile(e.target.files[0]);
+      if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+        e.target.value = '';
+      }
     });
   }
 
@@ -865,12 +868,12 @@ function loadSampleOrders(forceReload = false) {
       return res.text();
     })
     .then(csvText => {
-      parseCSVOrders(csvText);
+      parseCSVOrders(csvText, { replaceAll: true });
       saveStateToStorage();
       renderAll();
     })
     .catch(() => {
-      parseCSVOrders(INLINE_SAMPLE_CSV);
+      parseCSVOrders(INLINE_SAMPLE_CSV, { replaceAll: true });
       saveStateToStorage();
       renderAll();
     });
@@ -954,9 +957,30 @@ function parseCSV(text) {
 }
 
 /**
- * 📑 엑셀/CSV 행 데이터 유연한 지능형 매칭 및 정규화
+ * ⭐ 주문 중복 판별 고유키 생성 헬퍼
+ * - 실제 주문고유번호가 있으면 (주문고유번호 + 상품명 + 옵션) 기준
+ * - 주문고유번호가 없는 파일이면 (주문일자 + 판매처 + 고객명 + 상품명 + 옵션 + 판매가) 기준
  */
-function processOrderRows(rows, fileName = '주문파일') {
+function getOrderDuplicateKey(o) {
+  const orderNo = String(o.orderNo || '').trim();
+  const isRealNo = orderNo && !orderNo.startsWith('ORD-') && !orderNo.startsWith('BUY-');
+  const prod = String(o.productName || '').trim().toLowerCase();
+  const opt = String(o.option || '').trim().toLowerCase();
+  if (isRealNo) {
+    return `NO::${orderNo}||${prod}||${opt}`;
+  }
+  const date = String(o.orderDate || '').trim().split(' ')[0];
+  const mkt = String(o.market || '').trim().toLowerCase();
+  const recip = String(o.recipient || '').trim().toLowerCase();
+  const price = Number(o.salePrice || 0);
+  return `FALLBACK::${date}||${mkt}||${recip}||${prod}||${opt}||${price}`;
+}
+
+/**
+ * 📑 엑셀/CSV 행 데이터 유연한 지능형 매칭 및 정규화
+ * 기존 데이터를 덮어쓰지 않고, 기존 내용과 다른 새로운 주문만 안전하게 추가 등록!
+ */
+function processOrderRows(rows, fileName = '주문파일', options = {}) {
   if (!rows || rows.length < 2) {
     alert(`파일 [${fileName}]에 유효한 데이터 행이 없습니다.`);
     return;
@@ -1263,8 +1287,30 @@ function processOrderRows(rows, fileName = '주문파일') {
     });
   }
 
-  // 이번 업로드 주문 데이터로 갱신 (실데이터 모드 ⭐)
-  AppState.rawOrders = orders;
+  // ⭐ 리사님 핵심 요청: 기존 데이터를 덮어쓰지 않고, 기존 내용과 다른 새 주문만 추가 등록!
+  const replaceAll = Boolean(options && options.replaceAll);
+  const existingOrders = (!replaceAll && Array.isArray(AppState.rawOrders)) ? AppState.rawOrders : [];
+
+  let addedOrders = [];
+  let duplicateCount = 0;
+
+  if (existingOrders.length > 0) {
+    const existingKeySet = new Set(existingOrders.map(getOrderDuplicateKey));
+    orders.forEach(newOrd => {
+      const key = getOrderDuplicateKey(newOrd);
+      if (existingKeySet.has(key)) {
+        duplicateCount++;
+      } else {
+        existingKeySet.add(key);
+        addedOrders.push(newOrd);
+      }
+    });
+    AppState.rawOrders = [...addedOrders, ...existingOrders];
+  } else {
+    addedOrders = orders;
+    AppState.rawOrders = orders;
+  }
+
   AppState.ordersCurrentPage = 1;
   syncCardSettingsFromOrders();
   saveStateToStorage();
@@ -1274,17 +1320,26 @@ function processOrderRows(rows, fileName = '주문파일') {
   renderAll();
 
   // 사용자 안내 알림
-  const countableCount = orders.filter(o => o.orderStage === '완료' && o.purchaseStage === '완료').length;
-  alert(`🎉 파일 [${fileName}] 업로드가 완료되었습니다!\n총 ${orders.length}건 중 실적 집계 대상: ${countableCount}건이 등록되었습니다.`);
+  const totalCountable = AppState.rawOrders.filter(o => o.orderStage === '완료' && o.purchaseStage === '완료').length;
+  if (existingOrders.length > 0) {
+    alert(
+      `🎉 파일 [${fileName}] 추가 업로드가 완료되었습니다!\n\n` +
+      `• ➕ 새로 추가된 주문: ${addedOrders.length}건\n` +
+      `• ⏭️ 이미 등록된 중복 주문(유지): ${duplicateCount}건\n` +
+      `• 📊 전체 누적 주문: 총 ${AppState.rawOrders.length}건 (실적 집계 대상 ${totalCountable}건)`
+    );
+  } else {
+    alert(`🎉 파일 [${fileName}] 업로드가 완료되었습니다!\n총 ${addedOrders.length}건 중 실적 집계 대상: ${totalCountable}건이 등록되었습니다.`);
+  }
   switchNav('ordersView');
 }
 
 /**
  * CSV 텍스트 파싱 후 processOrderRows 연계 (하위 호환성 유지)
  */
-function parseCSVOrders(csvText) {
+function parseCSVOrders(csvText, options = {}) {
   const rows = parseCSV(csvText);
-  processOrderRows(rows, 'CSV 가져오기');
+  processOrderRows(rows, 'CSV 가져오기', options);
 }
 
 
