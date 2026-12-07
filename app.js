@@ -803,6 +803,16 @@ function loadStateFromStorage() {
               fixedSourcingPrice = true;
             }
           }
+
+          // ⭐ 리사님 규칙 복구: 매출가(totalSales)는 판매가(수량 곱셈 없이) + 배송비금액(shipping) 합산!
+          const isPurchaseOnly = (o.sourcingType === '사입' && (!o.market || (o.salePrice || 0) === 0));
+          if (!isPurchaseOnly && (o.shipping || 0) > 0) {
+            const expectedTotalSales = (o.salePrice || 0) + (o.shipping || 0);
+            if (o.totalSales === (o.salePrice || 0) && o.totalSales !== expectedTotalSales) {
+              o.totalSales = expectedTotalSales;
+              fixedSourcingPrice = true;
+            }
+          }
         });
         if (fixedSourcingPrice) {
           localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(AppState.rawOrders));
@@ -1198,8 +1208,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const salePrice = getNum('salePrice');
     const shipping = getNum('shipping');
 
-    // ⭐ 리사님의 핵심 요청: 판매가도 엑셀 파일에 있는 숫자 그대로 사용! (수량 곱해서 부풀리지 않음)
-    const totalSales = salePrice > 0 ? salePrice : shipping;
+    // ⭐ 리사님의 핵심 요청: 판매가는 수량 곱셈 없이 엑셀 그대로 + 배송비금액(shipping) 합산!
+    const totalSales = salePrice + shipping;
     let standardPrice = getNum('standardPrice');
     if (standardPrice <= 0 && totalSales > 0) {
       standardPrice = totalSales;
@@ -1848,7 +1858,7 @@ function renderOrdersTable() {
         </td>
 
         <!-- 7. 판매가(배송비포함) -->
-        <td style="text-align:right;">
+        <td style="text-align:right;" title="${isPurchaseOnly ? '' : `판매가 ${formatKRW(o.salePrice || 0)}${(o.shipping || 0) > 0 ? ' + 배송비 ' + formatKRW(o.shipping) : ''}`}">
           <strong style="font-size:13px;color:#1e293b;">${isPurchaseOnly ? '-' : formatKRW(o.totalSales)}</strong>
         </td>
 
