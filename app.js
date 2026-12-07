@@ -2267,7 +2267,7 @@ function renderOrdersMonthlyTable() {
 
     const settleAmt = (o.actualSettlement > 0) ? o.actualSettlement : o.standardPrice;
     const actualCost = getOrderActualCost(o);
-    const mAmount = Math.round(getOrderMarginAmt(o));
+    const mAmount = Math.trunc(getOrderMarginAmt(o));
 
     monthMap[monthKey].count += 1;
     monthMap[monthKey].grossSales += (o.totalSales || 0);
@@ -2279,7 +2279,7 @@ function renderOrdersMonthlyTable() {
   const months = Object.values(monthMap).sort((a, b) => b.month.localeCompare(a.month));
 
   if (months.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8;">집계할 완료 주문 데이터가 없습니다.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:#94a3b8;">집계할 완료 주문 데이터가 없습니다.</td></tr>';
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
@@ -2289,13 +2289,20 @@ function renderOrdersMonthlyTable() {
   let totalSettle = 0;
   let totalCost = 0;
   let totalMargin = 0;
+  let totalKim = 0;
+  let totalKang = 0;
 
   tbody.innerHTML = months.map(m => {
+    const kimShare = Math.trunc(m.margin * 0.2);
+    const kangShare = Math.trunc(m.margin) - kimShare;
+
     totalCount += m.count;
     totalSales += m.grossSales;
     totalSettle += m.settleDue;
     totalCost += m.cost;
     totalMargin += m.margin;
+    totalKim += kimShare;
+    totalKang += kangShare;
 
     const mRate = m.settleDue > 0 ? (m.margin / m.settleDue) * 100 : 0;
     const parts = m.month.split('-');
@@ -2310,12 +2317,14 @@ function renderOrdersMonthlyTable() {
         <td style="text-align:right;">${formatKRW(m.grossSales)}</td>
         <td style="text-align:right;color:#1e40af;font-weight:700;">${formatKRW(m.settleDue)}</td>
         <td style="text-align:right;color:#dc2626;">${formatKRW(m.cost)}</td>
-        <td style="text-align:right;color:#059669;font-weight:800;">+${formatKRW(m.margin)}</td>
+        <td style="text-align:right;color:#059669;font-weight:800;">${m.margin >= 0 ? '+' : ''}${formatKRW(m.margin)}</td>
         <td style="text-align:center;">
           <span class="badge" style="background:${mRate >= 20 ? '#ecfdf5' : '#eff6ff'};color:${mRate >= 20 ? '#059669' : '#1d4ed8'};font-weight:800;">
             ${mRate.toFixed(1)}%
           </span>
         </td>
+        <td style="text-align:right;font-weight:800;color:#7c3aed;background:#faf5ff;">${formatKRW(kimShare)}</td>
+        <td style="text-align:right;font-weight:800;color:#0369a1;background:#f0f9ff;">${formatKRW(kangShare)}</td>
         <td style="text-align:center;">
           <button class="btn btn-sm btn-secondary" onclick="filterOrdersByDate('${m.month}')" style="font-size:11px;padding:3px 8px;">
             🔍 주문보기
@@ -2334,8 +2343,10 @@ function renderOrdersMonthlyTable() {
         <td style="text-align:right;font-weight:800;">${formatKRW(totalSales)}</td>
         <td style="text-align:right;font-weight:800;color:#1e40af;">${formatKRW(totalSettle)}</td>
         <td style="text-align:right;font-weight:800;color:#dc2626;">${formatKRW(totalCost)}</td>
-        <td style="text-align:right;font-weight:800;color:#059669;">+${formatKRW(totalMargin)}</td>
+        <td style="text-align:right;font-weight:800;color:#059669;">${totalMargin >= 0 ? '+' : ''}${formatKRW(totalMargin)}</td>
         <td style="text-align:center;font-weight:800;">${avgRate.toFixed(1)}%</td>
+        <td style="text-align:right;font-weight:800;color:#7c3aed;background:#f5f3ff;">${formatKRW(totalKim)}</td>
+        <td style="text-align:right;font-weight:800;color:#0369a1;background:#e0f2fe;">${formatKRW(totalKang)}</td>
         <td style="text-align:center;">-</td>
       </tr>
     `;
