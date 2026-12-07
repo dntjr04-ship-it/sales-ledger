@@ -1652,15 +1652,33 @@ function renderOrdersTable() {
 
   let list = getBizOrders();
 
+  const clearBtn = document.getElementById('btnClearOrderSearch');
+  if (clearBtn) {
+    clearBtn.style.display = AppState.searchQuery ? 'inline-flex' : 'none';
+  }
+
   if (AppState.searchQuery) {
-    const q = AppState.searchQuery;
-    list = list.filter(o =>
-      o.productName.toLowerCase().includes(q) ||
-      o.recipient.toLowerCase().includes(q) ||
-      o.orderNo.toLowerCase().includes(q) ||
-      o.market.toLowerCase().includes(q) ||
-      (o.cardHolder && o.cardHolder.toLowerCase().includes(q))
-    );
+    const q = AppState.searchQuery.trim().toLowerCase();
+    const qNormDate = q.replace(/[./]/g, '-');
+    list = list.filter(o => {
+      const orderDateStr = String(o.orderDate || '').toLowerCase();
+      const orderDateNorm = orderDateStr.replace(/[./]/g, '-');
+      const payDateStr = String(o.paymentDate || '').toLowerCase().replace(/[./]/g, '-');
+      return (
+        orderDateStr.includes(q) ||
+        orderDateNorm.includes(qNormDate) ||
+        payDateStr.includes(qNormDate) ||
+        String(o.productName || '').toLowerCase().includes(q) ||
+        String(o.option || '').toLowerCase().includes(q) ||
+        String(o.recipient || '').toLowerCase().includes(q) ||
+        String(o.orderNo || '').toLowerCase().includes(q) ||
+        String(o.market || '').toLowerCase().includes(q) ||
+        String(o.sourcingPlatform || '').toLowerCase().includes(q) ||
+        String(o.paymentCard || '').toLowerCase().includes(q) ||
+        String(o.cardHolder || '').toLowerCase().includes(q) ||
+        String(o.biz || '').toLowerCase().includes(q)
+      );
+    });
   }
 
   if (AppState.selectedMarket !== 'ALL') {
@@ -2265,6 +2283,15 @@ function filterOrdersByDate(dateOrMonthStr) {
     renderOrdersTable();
   }
 }
+
+function clearOrderSearch() {
+  const input = document.getElementById('orderSearchInput');
+  if (input) input.value = '';
+  AppState.searchQuery = '';
+  AppState.ordersCurrentPage = 1;
+  renderOrdersTable();
+}
+window.clearOrderSearch = clearOrderSearch;
 
 /**
  * 3. 카드사 결제 관리 (카드명의 구분)
