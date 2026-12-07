@@ -1252,6 +1252,7 @@ function processOrderRows(rows, fileName = '주문파일') {
   // 이번 업로드 주문 데이터로 갱신 (실데이터 모드 ⭐)
   AppState.rawOrders = orders;
   AppState.ordersCurrentPage = 1;
+  syncCardSettingsFromOrders();
   saveStateToStorage();
   renderBusinessSwitcher();
   populateBusinessSelects();
@@ -1418,11 +1419,12 @@ function renderDashboardCards(countableOrders) {
   const cardMap = {};
   countableOrders.forEach(o => {
     if (o.paymentCard && o.purchaseCost > 0) {
-      const cardKey = o.cardHolder ? `${o.paymentCard} (${o.cardHolder})` : o.paymentCard;
+      const holderNorm = normalizeCardHolder(o.cardHolder);
+      const cardKey = getCardCompositeKey(o.paymentCard, holderNorm);
       if (!cardMap[cardKey]) {
         cardMap[cardKey] = {
           name: o.paymentCard,
-          holder: o.cardHolder || '명의미지정',
+          holder: holderNorm,
           displayName: cardKey,
           total: 0,
           count: 0
@@ -2277,6 +2279,64 @@ function getHolderTheme(holder, fallbackTheme) {
 }
 
 /**
+ * 💳 카드명의자 정규화 및 고유 카드키 생성 헬퍼
+ * (빈 값 / '-' / '미지정' / '명의미지정'을 동일하게 통일해 중복 카드 생성 방지)
+ */
+function normalizeCardHolder(holder) {
+  const h = (holder || '').trim();
+  if (!h || h === '-' || h === '미지정' || h === '명의미지정') return '명의미지정';
+  return h;
+}
+
+function getCardCompositeKey(cardName, cardHolder) {
+  const name = (cardName || '').trim();
+  const holder = normalizeCardHolder(cardHolder);
+  return `${name} (${holder})`;
+}
+
+/**
+ * 💳 주문 내역에서 조회되는 모든 카드를 카드사 설정 목록에 자동 동기화
+ * (조회되는 카드가 설정 창에 안 보여 수정하지 못하는 문제 해결)
+ */
+function syncCardSettingsFromOrders() {
+  if (!Array.isArray(AppState.cardSettings)) {
+    AppState.cardSettings = [];
+  }
+
+  const existingKeys = new Set(
+    AppState.cardSettings.map(s => getCardCompositeKey(s.name, s.holder))
+  );
+
+  let added = 0;
+  (AppState.rawOrders || []).forEach(o => {
+    const cardName = (o.paymentCard || '').trim();
+    if (!cardName || cardName === '-' || cardName === '자체재고') return;
+
+    const holderNorm = normalizeCardHolder(o.cardHolder);
+    const key = getCardCompositeKey(cardName, holderNorm);
+
+    if (!existingKeys.has(key)) {
+      existingKeys.add(key);
+      AppState.cardSettings.push({
+        id: 'card_auto_' + Date.now() + '_' + added + '_' + Math.random().toString(36).slice(2, 6),
+        name: cardName,
+        holder: holderNorm,
+        payDay: 14,
+        billingDesc: '전월 1일 ~ 전월 말일',
+        theme: getHolderTheme(holderNorm),
+        note: ''
+      });
+      added++;
+    }
+  });
+
+  if (added > 0) {
+    saveStateToStorage();
+  }
+  return added;
+}
+
+/**
  * 💳 비용 결제수단이 카드인 경우 매칭되는 카드 설정 및 카드키 반환
  */
 function matchExpenseCard(exp) {
@@ -2285,7 +2345,7 @@ function matchExpenseCard(exp) {
 
   // 1. 등록된 카드 세팅과 직접 일치 (카드명 또는 '카드명 (명의자)')
   for (const s of (AppState.cardSettings || [])) {
-    const cardKey = s.holder ? `${s.name} (${s.holder})` : s.name;
+    const cardKey = getCardCompositeKey(s.name, s.holder);
     if (method === cardKey || method === s.name) {
       return { setting: s, cardKey };
     }
@@ -2294,7 +2354,7 @@ function matchExpenseCard(exp) {
   // 2. 부분 일치 검색 (예: '국민' -> 국민카드, '삼성' -> 삼성카드, '신한' -> 신한카드, '우리' -> 우리카드, '스마일' -> 스마일카드)
   for (const s of (AppState.cardSettings || [])) {
     if (method.includes(s.name) || s.name.includes(method)) {
-      const cardKey = s.holder ? `${s.name} (${s.holder})` : s.name;
+      const cardKey = getCardCompositeKey(s.name, s.holder);
       return { setting: s, cardKey };
     }
   }
@@ -2303,7 +2363,7 @@ function matchExpenseCard(exp) {
   if (method.includes('카드') || method.toLowerCase().includes('card')) {
     const s = (AppState.cardSettings || [])[0];
     if (s) {
-      const cardKey = s.holder ? `${s.name} (${s.holder})` : s.name;
+      const cardKey = getCardCompositeKey(s.name, s.holder);
       return { setting: s, cardKey };
     }
   }
@@ -2320,11 +2380,12 @@ function renderCardsView() {
 
   // 1. 등록된 카드 세팅 기반으로 기본 맵 구성
   AppState.cardSettings.forEach(s => {
-    const cardKey = s.holder ? `${s.name} (${s.holder})` : s.name;
-    const theme = getHolderTheme(s.holder, s.theme);
+    const holderNorm = normalizeCardHolder(s.holder);
+    const cardKey = getCardCompositeKey(s.name, holderNorm);
+    const theme = getHolderTheme(holderNorm, s.theme);
     cardMap[cardKey] = {
       name: s.name,
-      holder: s.holder || '명의미지정',
+      holder: holderNorm,
       displayName: cardKey,
       payDay: s.payDay || 14,
       billingDesc: s.billingDesc || '전월 1일 ~ 전월 말일',
@@ -2342,12 +2403,13 @@ function renderCardsView() {
   // 2. 주문 결제 데이터 집계 및 당월/다음월 분할
   allOrders.forEach(o => {
     if (o.paymentCard && o.purchaseCost > 0) {
-      const cardKey = o.cardHolder ? `${o.paymentCard} (${o.cardHolder})` : o.paymentCard;
+      const holderNorm = normalizeCardHolder(o.cardHolder);
+      const cardKey = getCardCompositeKey(o.paymentCard, holderNorm);
       if (!cardMap[cardKey]) {
-        const theme = getHolderTheme(o.cardHolder);
+        const theme = getHolderTheme(holderNorm);
         cardMap[cardKey] = {
           name: o.paymentCard,
-          holder: o.cardHolder || '명의미지정',
+          holder: holderNorm,
           displayName: cardKey,
           payDay: 14,
           billingDesc: '전월 1일 ~ 전월 말일',
@@ -2492,7 +2554,7 @@ function renderCardsView() {
 
     // 주문 결제 항목 추가
     allOrders.filter(o => o.purchaseCost > 0 && o.paymentCard).forEach(o => {
-      const k = o.cardHolder ? `${o.paymentCard} (${o.cardHolder})` : o.paymentCard;
+      const k = getCardCompositeKey(o.paymentCard, o.cardHolder);
       const cSetting = cardMap[k];
       const split = calcCardBillingSplit(o.paymentDate || o.orderDate, cSetting);
       combinedTx.push({
@@ -3126,6 +3188,8 @@ function applyBizRulesToAllOrders() {
  * 카드사 정보 관리 모달 핸들러
  */
 function openCardSettingsModal() {
+  // ⭐ 주문 내역에서 조회되는 모든 카드를 설정 목록에 자동 동기화!
+  syncCardSettingsFromOrders();
   resetCardForm();
   renderCardSettingsList();
   const overlay = document.getElementById('cardSettingsModalOverlay');
@@ -3199,21 +3263,55 @@ function saveCardSetting() {
     return;
   }
 
+  const newHolderNorm = normalizeCardHolder(holder);
+  const newCompositeKey = getCardCompositeKey(name, newHolderNorm);
+  let updatedOrderCount = 0;
+
   if (id) {
     const idx = AppState.cardSettings.findIndex(s => s.id === id);
     if (idx !== -1) {
+      const oldSetting = AppState.cardSettings[idx];
+      const oldName = (oldSetting.name || '').trim();
+      const oldHolderNorm = normalizeCardHolder(oldSetting.holder);
+      const oldCompositeKey = getCardCompositeKey(oldName, oldHolderNorm);
+
+      // ⭐ 카드사명이나 카드명의자가 바뀌면, 기존 주문 내역들도 새 카드/명의자로 자동 일괄 동기화!
+      if (oldName !== name || oldHolderNorm !== newHolderNorm) {
+        (AppState.rawOrders || []).forEach(o => {
+          if ((o.paymentCard || '').trim() === oldName && normalizeCardHolder(o.cardHolder) === oldHolderNorm) {
+            o.paymentCard = name;
+            o.cardHolder = holder;
+            updatedOrderCount++;
+          }
+        });
+        if (AppState.selectedCardKey === oldCompositeKey) {
+          AppState.selectedCardKey = newCompositeKey;
+        }
+      }
+
       AppState.cardSettings[idx] = { id, name, holder, payDay, billingDesc, theme, note };
+
+      // 수정 결과 기존 다른 항목과 (카드사명 + 명의자)가 중복되면 하나로 깔끔하게 병합
+      AppState.cardSettings = AppState.cardSettings.filter((s, i) => {
+        if (i === idx) return true;
+        return getCardCompositeKey(s.name, s.holder) !== newCompositeKey;
+      });
     }
   } else {
-    const newId = 'card_' + Date.now();
-    AppState.cardSettings.push({ id: newId, name, holder, payDay, billingDesc, theme, note });
+    const dupIdx = AppState.cardSettings.findIndex(s => getCardCompositeKey(s.name, s.holder) === newCompositeKey);
+    if (dupIdx !== -1) {
+      AppState.cardSettings[dupIdx] = { id: AppState.cardSettings[dupIdx].id, name, holder, payDay, billingDesc, theme, note };
+    } else {
+      const newId = 'card_' + Date.now();
+      AppState.cardSettings.push({ id: newId, name, holder, payDay, billingDesc, theme, note });
+    }
   }
 
   // 명의자별 대표 테마 맵 갱신 및 동일 명의자의 모든 등록 카드 테마 일괄 통일!
   if (holder) {
     HOLDER_THEME_MAP[holder] = theme;
     AppState.cardSettings.forEach(s => {
-      if (s.holder === holder) {
+      if (normalizeCardHolder(s.holder) === newHolderNorm) {
         s.theme = theme;
       }
     });
@@ -3223,7 +3321,13 @@ function saveCardSetting() {
   resetCardForm();
   renderCardSettingsList();
   renderCardsView();
-  alert(`[${name} (${holder})] 카드 정보가 안전하게 저장되었습니다!`);
+  renderOrdersTable();
+  renderDashboard();
+
+  const syncMsg = updatedOrderCount > 0
+    ? `\n(연결된 기존 주문 ${updatedOrderCount}건의 카드·명의자 정보도 함께 반영되었어요!)`
+    : '';
+  alert(`[${name} (${holder})] 카드 정보가 안전하게 저장되었습니다!${syncMsg}`);
 }
 
 function editCardSetting(id) {
@@ -3245,7 +3349,10 @@ function editCardSetting(id) {
     titleEl.textContent = `✏️ [${s.name} (${s.holder})] 정보 수정`;
     titleEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  if (holderEl) holderEl.focus();
+  if (holderEl) {
+    holderEl.focus();
+    holderEl.select();
+  }
 }
 
 function deleteCardSetting(id) {
@@ -3259,6 +3366,10 @@ function deleteCardSetting(id) {
 
 function renderCardSettingsList() {
   const tbody = document.getElementById('cardSettingsTableBody');
+  const countBadge = document.getElementById('cardSettingsCountBadge');
+  if (countBadge) {
+    countBadge.textContent = `${(AppState.cardSettings || []).length}개`;
+  }
   if (!tbody) return;
 
   if (AppState.cardSettings.length === 0) {
@@ -3266,19 +3377,27 @@ function renderCardSettingsList() {
     return;
   }
 
-  tbody.innerHTML = AppState.cardSettings.map(s => `
+  tbody.innerHTML = AppState.cardSettings.map(s => {
+    const holderDisplay = normalizeCardHolder(s.holder);
+    const isUnassigned = holderDisplay === '명의미지정';
+    return `
     <tr>
-      <td style="white-space:nowrap;"><strong>${s.name}</strong></td>
-      <td style="white-space:nowrap;"><span class="badge" style="background:#eef2ff;color:#4f46e5;">${s.holder}</span></td>
+      <td style="white-space:nowrap;"><strong>${escapeHtml(s.name)}</strong></td>
+      <td style="white-space:nowrap;">
+        <span class="badge" style="background:${isUnassigned ? '#fef3c7' : '#eef2ff'};color:${isUnassigned ? '#b45309' : '#4f46e5'};">
+          ${escapeHtml(holderDisplay)}
+        </span>
+      </td>
       <td style="white-space:nowrap;">매월 ${s.payDay}일</td>
-      <td style="font-size:12px;white-space:nowrap;">${s.billingDesc}</td>
-      <td style="font-size:12.5px;color:#334155;white-space:pre-wrap;line-height:1.5;min-width:180px;">${s.note || '-'}</td>
+      <td style="font-size:12px;white-space:nowrap;">${escapeHtml(s.billingDesc)}</td>
+      <td style="font-size:12.5px;color:#334155;white-space:pre-wrap;line-height:1.5;min-width:180px;">${escapeHtml(s.note || '-')}</td>
       <td style="text-align:center;white-space:nowrap;">
         <button class="btn btn-sm btn-secondary" onclick="editCardSetting('${s.id}')" style="padding:2px 6px;font-size:11px;margin-right:4px;">✏️수정</button>
         <button class="btn btn-sm btn-secondary" onclick="deleteCardSetting('${s.id}')" style="padding:2px 6px;font-size:11px;color:#dc2626;">🗑️삭제</button>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 /**
