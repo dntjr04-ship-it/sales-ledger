@@ -67,11 +67,23 @@ let marketChartInstance = null;
 
 /**
  * 날짜만 추출 헬퍼 (시간은 내부적으로만 관리하고 화면에는 일자만 표시!)
+ * - '2026. 11. 15', '2026.11.15.', '2026-11-15 오후 3:20', '2026년 11월 15일' 등 공백 포함 날짜도 깨지지 않게 완벽 추출!
  */
 function formatOrderDateOnly(dateTimeStr) {
   if (!dateTimeStr) return '-';
-  const parts = dateTimeStr.trim().split(' ');
-  return parts[0];
+  const str = String(dateTimeStr).trim();
+  if (!str) return '-';
+
+  const m4 = str.match(/^(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+  if (m4) {
+    return `${m4[1]}-${String(parseInt(m4[2], 10)).padStart(2, '0')}-${String(parseInt(m4[3], 10)).padStart(2, '0')}`;
+  }
+  const m2 = str.match(/^(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+  if (m2) {
+    return `20${m2[1]}-${String(parseInt(m2[2], 10)).padStart(2, '0')}-${String(parseInt(m2[3], 10)).padStart(2, '0')}`;
+  }
+  const parts = str.split(' ');
+  return parts[0] || '-';
 }
 
 /**
@@ -826,6 +838,27 @@ function loadStateFromStorage() {
               fixedSourcingPrice = true;
             }
           });
+
+          // ⭐ '2026. 11. 15'처럼 공백 포함 날짜가 '2026.'으로 잘리던 기존 저장 날짜 자동 정규화!
+          if (o.orderDate) {
+            const normOrd = normalizeExcelDateStr(o.orderDate);
+            if (normOrd && normOrd !== o.orderDate) {
+              o.orderDate = normOrd;
+              fixedSourcingPrice = true;
+            }
+          }
+          if (o.paymentDate) {
+            const normPay = normalizeExcelDateStr(o.paymentDate);
+            if (normPay && normPay !== o.paymentDate) {
+              o.paymentDate = normPay;
+              fixedSourcingPrice = true;
+            }
+            // 만약 paymentDate가 '2026.'처럼 불완전한 값이면 주문일자(orderDate)로 보정
+            if (!/^\d{4}-\d{2}-\d{2}/.test(formatOrderDateOnly(o.paymentDate)) && o.orderDate && /^\d{4}-\d{2}-\d{2}/.test(formatOrderDateOnly(o.orderDate))) {
+              o.paymentDate = o.orderDate;
+              fixedSourcingPrice = true;
+            }
+          }
         });
         if (fixedSourcingPrice) {
           localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(AppState.rawOrders));
@@ -1000,13 +1033,24 @@ function normalizeExcelDateStr(rawVal) {
     }
   }
 
-  // 2. YYYY.M.D 또는 YYYY/M/D 또는 YYYY-M-D (+ 뒤의 시간 유지)
-  const match = str.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(.*)$/);
+  // 2. YYYY. M. D / YYYY-M-D / YYYY/M/D / YYYY년 M월 D일 (구분자 앞뒤 공백 완벽 허용!)
+  const match = str.match(/^(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*[.일]?(.*)$/);
   if (match) {
     const y = match[1];
     const m = String(parseInt(match[2], 10)).padStart(2, '0');
     const day = String(parseInt(match[3], 10)).padStart(2, '0');
-    return `${y}-${m}-${day}${match[4] || ''}`;
+    const rest = (match[4] || '').trim();
+    return rest ? `${y}-${m}-${day} ${rest}` : `${y}-${m}-${day}`;
+  }
+
+  // 3. 2자리 연도 (예: 26. 11. 15 / 26-11-15)
+  const match2 = str.match(/^(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\s*\.?(.*)$/);
+  if (match2) {
+    const y = `20${match2[1]}`;
+    const m = String(parseInt(match2[2], 10)).padStart(2, '0');
+    const day = String(parseInt(match2[3], 10)).padStart(2, '0');
+    const rest = (match2[4] || '').trim();
+    return rest ? `${y}-${m}-${day} ${rest}` : `${y}-${m}-${day}`;
   }
 
   return str;
@@ -1240,7 +1284,8 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const purchasePrice = Math.max(0, purchaseCost - point);
     // ⭐ 위탁/사입 실매입가(소싱가)는 매출 정산예정가(standardPrice)가 아니라 실매입가(purchasePrice) 기준으로 연결!
     const sourcingStandardPrice = purchasePrice;
-    const paymentDate = normalizeExcelDateStr(get('paymentDate')) || (purchaseCost > 0 ? orderDate : '');
+    const rawPayDate = normalizeExcelDateStr(get('paymentDate'));
+    const paymentDate = (/^\d{4}-\d{2}-\d{2}/.test(formatOrderDateOnly(rawPayDate))) ? rawPayDate : (purchaseCost > 0 ? orderDate : '');
     const courier = get('courier');
     const trackingNo = get('trackingNo');
     const supplierName = get('supplierName');
@@ -2614,7 +2659,7 @@ function shiftYearMonth(year, month, delta) {
  */
 function calcCardBillingSplit(orderDateStr, cardSetting) {
   if (!orderDateStr) return 'CURRENT';
-  const cleanDate = orderDateStr.trim().split(' ')[0].replace(/[./]/g, '-'); // YYYY-MM-DD
+  const cleanDate = formatOrderDateOnly(orderDateStr); // YYYY-MM-DD ('2026. 11. 15'도 안전 변환!)
   const parts = cleanDate.split('-');
   if (parts.length < 3) return 'CURRENT';
 
