@@ -766,7 +766,7 @@ function loadStateFromStorage() {
       AppState.marketSettlements = JSON.parse(savedSettle);
     }
     if (savedCards) {
-      AppState.cardSettings = JSON.parse(savedCards);
+      AppState.cardSettings = JSON.parse(savedCards).filter(s => !isCashPaymentMethod(s && s.name));
     }
     if (savedBankTx) {
       AppState.bankTransactions = JSON.parse(savedBankTx);
@@ -1588,6 +1588,7 @@ function renderDashboardCards(countableOrders) {
   const cardMap = {};
 
   (AppState.cardSettings || []).forEach(s => {
+    if (isCashPaymentMethod(s.name)) return;
     const holderNorm = normalizeCardHolder(s.holder);
     const cardKey = getCardCompositeKey(s.name, holderNorm);
     cardMap[cardKey] = {
@@ -1603,10 +1604,10 @@ function renderDashboardCards(countableOrders) {
     };
   });
 
-  // 2. 주문 결제 데이터 집계 (당월 / 다음월 분할)
+  // 2. 주문 결제 데이터 집계 (당월 / 다음월 분할 - 현금 제외)
   allOrders.forEach(o => {
     const cardName = (o.paymentCard || '').trim();
-    if (!cardName || cardName === '자체재고' || !(o.purchaseCost > 0)) return;
+    if (!cardName || cardName === '자체재고' || isCashPaymentMethod(cardName) || !(o.purchaseCost > 0)) return;
 
     const holderNorm = normalizeCardHolder(o.cardHolder);
     const cardKey = getCardCompositeKey(cardName, holderNorm);
@@ -2715,13 +2716,26 @@ function getCardCompositeKey(cardName, cardHolder) {
 }
 
 /**
+ * 💵 현금성 결제수단(현금, 계좌이체 등) 판별 헬퍼
+ * (카드 결제예정 목록·카드사 설정 목록에서 제외하기 위해 사용)
+ */
+function isCashPaymentMethod(cardName) {
+  const clean = String(cardName || '').trim().replace(/\s+/g, '').toLowerCase();
+  return clean === '현금' || clean === '현금결제' || clean === '계좌이체' || clean === '무통장입금' || clean === 'cash';
+}
+
+/**
  * 💳 주문 내역에서 조회되는 모든 카드를 카드사 설정 목록에 자동 동기화
- * (조회되는 카드가 설정 창에 안 보여 수정하지 못하는 문제 해결)
+ * (조회되는 카드가 설정 창에 안 보여 수정하지 못하는 문제 해결 / 현금은 제외)
  */
 function syncCardSettingsFromOrders() {
   if (!Array.isArray(AppState.cardSettings)) {
     AppState.cardSettings = [];
   }
+  // 기존에 등록돼 있던 현금 항목이 있으면 정리
+  const beforeLen = AppState.cardSettings.length;
+  AppState.cardSettings = AppState.cardSettings.filter(s => !isCashPaymentMethod(s && s.name));
+  let changed = AppState.cardSettings.length !== beforeLen;
 
   const existingKeys = new Set(
     AppState.cardSettings.map(s => getCardCompositeKey(s.name, s.holder))
@@ -2730,7 +2744,7 @@ function syncCardSettingsFromOrders() {
   let added = 0;
   (AppState.rawOrders || []).forEach(o => {
     const cardName = (o.paymentCard || '').trim();
-    if (!cardName || cardName === '-' || cardName === '자체재고') return;
+    if (!cardName || cardName === '-' || cardName === '자체재고' || isCashPaymentMethod(cardName)) return;
 
     const holderNorm = normalizeCardHolder(o.cardHolder);
     const key = getCardCompositeKey(cardName, holderNorm);
@@ -2750,7 +2764,7 @@ function syncCardSettingsFromOrders() {
     }
   });
 
-  if (added > 0) {
+  if (added > 0 || changed) {
     saveStateToStorage();
   }
   return added;
@@ -2798,8 +2812,9 @@ function renderCardsView() {
 
   const cardMap = {};
 
-  // 1. 등록된 카드 세팅 기반으로 기본 맵 구성
+  // 1. 등록된 카드 세팅 기반으로 기본 맵 구성 (현금 제외)
   AppState.cardSettings.forEach(s => {
+    if (isCashPaymentMethod(s.name)) return;
     const holderNorm = normalizeCardHolder(s.holder);
     const cardKey = getCardCompositeKey(s.name, holderNorm);
     const theme = getHolderTheme(holderNorm, s.theme);
@@ -2820,9 +2835,9 @@ function renderCardsView() {
     };
   });
 
-  // 2. 주문 결제 데이터 집계 및 당월/다음월 분할
+  // 2. 주문 결제 데이터 집계 및 당월/다음월 분할 (현금·자체재고 제외)
   allOrders.forEach(o => {
-    if (o.paymentCard && o.purchaseCost > 0) {
+    if (o.paymentCard && o.paymentCard !== '자체재고' && !isCashPaymentMethod(o.paymentCard) && o.purchaseCost > 0) {
       const holderNorm = normalizeCardHolder(o.cardHolder);
       const cardKey = getCardCompositeKey(o.paymentCard, holderNorm);
       if (!cardMap[cardKey]) {
@@ -2977,8 +2992,8 @@ function renderCardsView() {
   if (tbody) {
     let combinedTx = [];
 
-    // 주문 결제 항목 추가
-    allOrders.filter(o => o.purchaseCost > 0 && o.paymentCard).forEach(o => {
+    // 주문 결제 항목 추가 (현금·자체재고 제외)
+    allOrders.filter(o => o.purchaseCost > 0 && o.paymentCard && o.paymentCard !== '자체재고' && !isCashPaymentMethod(o.paymentCard)).forEach(o => {
       const k = getCardCompositeKey(o.paymentCard, o.cardHolder);
       const cSetting = cardMap[k];
       const split = calcCardBillingSplit(o.paymentDate || o.orderDate, cSetting);
