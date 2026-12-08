@@ -2983,53 +2983,100 @@ function renderCardsView() {
     String(a.name || '').localeCompare(String(b.name || ''), 'ko')
   );
 
-  // 3. 카드 그리드 렌더링 (불필요한 누적/주요처/비고 제거 & 명의자별 통일 테마 적용 ⭐)
+  // 3. 카드 그리드 렌더링 (대시보드처럼 사용자별 좌우 분리 + 연한 파스텔톤 컴팩트 카드 ⭐)
   if (grid) {
     if (cards.length === 0) {
-      grid.innerHTML = '<div style="padding:30px;color:#94a3b8;">등록되거나 사용된 결제 카드가 없습니다.</div>';
+      grid.innerHTML = '<div style="padding:30px;color:#94a3b8;text-align:center;">등록되거나 사용된 결제 카드가 없습니다.</div>';
     } else {
-      grid.innerHTML = cards.map(c => {
+      const kangCards = [];
+      const kimCards = [];
+      const otherCards = [];
+
+      cards.forEach(c => {
+        if (c.holder.includes('강우석')) kangCards.push(c);
+        else if (c.holder.includes('김미전')) kimCards.push(c);
+        else otherCards.push(c);
+      });
+
+      const renderMiniCardHtml = (c) => {
         const theme = getHolderTheme(c.holder, c.theme);
         const isSelected = AppState.selectedCardKey === c.displayName;
+        const safeKey = escapeHtml(c.displayName).replace(/'/g, "\\'");
 
         return `
           <div class="card-credit-box ${theme} ${isSelected ? 'selected' : ''}" 
-               onclick="selectCard('${c.displayName}')" 
-               title="${c.displayName} (클릭하시면 아래에 상세 결제 내역이 표시됩니다)${c.note ? ' - [비고] ' + c.note : ''}">
+               onclick="selectCard('${safeKey}')" 
+               title="${escapeHtml(c.displayName)} (클릭하시면 아래에 상세 결제 내역이 표시됩니다)${c.note ? ' - [비고] ' + escapeHtml(c.note) : ''}">
             <div class="credit-box-top">
-              <div>
-                <div class="credit-box-name">${c.name}</div>
-                <div style="font-size:12px;opacity:0.95;margin-top:2px;">
-                  명의자: <strong>${c.holder}</strong>
-                  <span style="margin-left:6px;font-size:11px;background:rgba(255,255,255,0.22);padding:1px 6px;border-radius:4px;">
-                    매월 ${c.payDay}일 결제
-                  </span>
+              <div style="min-width:0;">
+                <div class="credit-box-name">${escapeHtml(c.name)}</div>
+                <div style="font-size:10.5px;opacity:0.85;margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <span style="background:rgba(255,255,255,0.72);padding:1px 6px;border-radius:4px;font-weight:700;">매월 ${c.payDay}일</span>
                 </div>
               </div>
-              <span class="badge" style="background:${isSelected ? '#f59e0b;color:#fff;font-weight:800;' : 'rgba(255,255,255,0.25);color:#fff;'}">
-                ${isSelected ? '⭐ 선택됨' : '선택하기'}
+              <span class="badge" style="font-size:10px;padding:2px 6px;white-space:nowrap;${isSelected ? 'background:#f59e0b;color:#fff;font-weight:800;' : 'background:rgba(255,255,255,0.72);color:inherit;font-weight:700;border:1px solid rgba(15,23,42,0.08);'}">
+                ${isSelected ? '⭐ 선택됨' : '선택'}
               </span>
             </div>
 
-            <!-- 청구기간 안내 -->
-            <div style="font-size:11px;opacity:0.85;margin-top:8px;">
-              청구기간: ${c.billingDesc}
+            <div style="font-size:10px;opacity:0.75;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(c.billingDesc)}
             </div>
 
-            <!-- 당월 / 다음월 결제예정금액 분리 박스 (주문원가 + 카드비용 모두 반영) -->
             <div class="credit-box-dues">
               <div class="due-item">
-                <span class="due-label">💳 당월 결제예정</span>
-                <span class="due-val">${formatKRW(c.currentDue)}</span>
+                <span class="due-label">당월 예정</span>
+                <span class="due-val" style="color:${c.currentDue > 0 ? '#dc2626' : '#94a3b8'};">${formatKRW(c.currentDue)}</span>
               </div>
-              <div class="due-item" style="border-left:1px solid rgba(255,255,255,0.2);padding-left:10px;">
-                <span class="due-label">📆 다음월 결제예정</span>
-                <span class="due-val">${formatKRW(c.nextDue)}</span>
+              <div class="due-item" style="border-left:1px solid rgba(15,23,42,0.08);padding-left:7px;">
+                <span class="due-label">다음월 예정</span>
+                <span class="due-val" style="color:${c.nextDue > 0 ? '#2563eb' : '#94a3b8'};">${formatKRW(c.nextDue)}</span>
               </div>
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      const renderHolderSection = (title, list, headerBg, headerBorder, titleColor, badgeBg) => {
+        const sumCur = list.reduce((acc, c) => acc + c.currentDue, 0);
+        const sumNext = list.reduce((acc, c) => acc + c.nextDue, 0);
+        return `
+          <div class="cards-holder-panel">
+            <div class="cards-holder-panel-header" style="background:${headerBg};border-bottom:1px solid ${headerBorder};">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong style="font-size:14px;color:${titleColor};">${title}</strong>
+                <span class="badge" style="background:${badgeBg};color:${titleColor};font-weight:700;font-size:11px;">${list.length}개</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;flex-wrap:wrap;">
+                <span style="color:#b91c1c;">당월 ${formatKRW(sumCur)}</span>
+                <span style="color:#cbd5e1;">|</span>
+                <span style="color:#1d4ed8;">다음월 ${formatKRW(sumNext)}</span>
+              </div>
+            </div>
+            ${list.length > 0
+              ? `<div class="cards-mini-grid">${list.map(renderMiniCardHtml).join('')}</div>`
+              : `<div style="padding:28px;text-align:center;color:#94a3b8;font-size:12.5px;">등록된 카드가 없습니다.</div>`
+            }
+          </div>
+        `;
+      };
+
+      let finalHtml = `
+        <div class="cards-holder-split-grid">
+          ${renderHolderSection('💳 강우석 카드', kangCards, '#f0f9ff', '#bae6fd', '#0c4a6e', '#e0f2fe')}
+          ${renderHolderSection('💳 김미전 카드', kimCards, '#ecfdf5', '#a7f3d0', '#065f46', '#d1fae5')}
+        </div>
+      `;
+
+      if (otherCards.length > 0) {
+        finalHtml += `
+          <div style="margin-top:14px;">
+            ${renderHolderSection('💳 기타 / 명의미지정 카드', otherCards, '#fffbeb', '#fde68a', '#92400e', '#fef3c7')}
+          </div>
+        `;
+      }
+
+      grid.innerHTML = finalHtml;
     }
   }
 

@@ -834,47 +834,120 @@ body {
 /* 카드 그리드 요약 */
 .grid-cards-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* 💳 사용자별 좌우 분할 카드 패널 (대시보드 스타일 연동) */
+.cards-holder-split-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .cards-holder-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cards-holder-panel {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.cards-holder-panel-header {
+  padding: 11px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cards-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+  padding: 12px;
 }
 
 .card-credit-box {
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  color: var(--white);
-  padding: 24px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  color: #1e293b;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 130px;
-  padding: 18px 20px;
+  min-height: auto;
+  padding: 11px 13px;
   transition: all 0.2s ease;
 }
 
-/* 명의자별 대표 색상 테마 */
+/* 🌸 명의자별 연한 파스텔톤 대표 색상 테마 */
 .card-credit-box.theme-blue,
-.card-credit-box.theme-samsung { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+.card-credit-box.theme-samsung {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #bae6fd;
+  color: #0c4a6e;
+}
 .card-credit-box.theme-emerald,
-.card-credit-box.theme-woori { background: linear-gradient(135deg, #065f46, #059669); }
+.card-credit-box.theme-woori {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+  color: #065f46;
+}
 .card-credit-box.theme-purple,
-.card-credit-box.theme-smile { background: linear-gradient(135deg, #581c87, #7c3aed); }
+.card-credit-box.theme-smile {
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  border-color: #e9d5ff;
+  color: #581c87;
+}
 .card-credit-box.theme-amber,
-.card-credit-box.theme-kb { background: linear-gradient(135deg, #78350f, #d97706); }
-.card-credit-box.theme-rose { background: linear-gradient(135deg, #9f1239, #e11d48); }
-.card-credit-box.theme-teal { background: linear-gradient(135deg, #134e4a, #0d9488); }
-.card-credit-box.theme-slate { background: linear-gradient(135deg, #1e293b, #475569); }
-.card-credit-box.theme-indigo { background: linear-gradient(135deg, #312e81, #4f46e5); }
+.card-credit-box.theme-kb {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fde68a;
+  color: #78350f;
+}
+.card-credit-box.theme-rose {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border-color: #fecdd3;
+  color: #881337;
+}
+.card-credit-box.theme-teal {
+  background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+  border-color: #99f6e4;
+  color: #134e4a;
+}
+.card-credit-box.theme-slate {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border-color: #cbd5e1;
+  color: #334155;
+}
+.card-credit-box.theme-indigo {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  border-color: #c7d2fe;
+  color: #312e81;
+}
 
 .credit-box-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .credit-box-name {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  word-break: keep-all;
 }
 
 .credit-box-val {
@@ -1830,62 +1903,67 @@ body {
   font-size: 12px;
 }
 
-/* 💳 카드사 결제관리 고도화 스타일 */
+/* 💳 카드사 결제관리 고도화 스타일 (파스텔톤 & 컴팩트 카드) */
 .card-credit-box {
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, outline 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, outline 0.18s ease;
   position: relative;
 }
 
 .card-credit-box:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.14);
 }
 
 .card-credit-box.selected {
-  outline: 3.5px solid #f59e0b;
-  box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35), 0 14px 28px -6px rgba(0, 0, 0, 0.3);
-  transform: translateY(-3px);
+  outline: 2.5px solid #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 8px 18px -4px rgba(15, 23, 42, 0.14);
+  transform: translateY(-2px);
 }
 
 .credit-box-dues {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 10px 0 0;
-  background: rgba(0, 0, 0, 0.22);
-  padding: 10px 12px;
+  gap: 6px;
+  margin: 7px 0 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 6px 8px;
   border-radius: 8px;
 }
 
 .due-item {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .due-label {
-  font-size: 11px;
-  opacity: 0.85;
-  margin-bottom: 2px;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: 1px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  white-space: nowrap;
 }
 
 .due-val {
-  font-size: 16px;
+  font-size: 12.5px;
   font-weight: 800;
-  color: #fff;
+  color: #0f172a;
+  white-space: nowrap;
 }
 
 .credit-box-note {
-  font-size: 12px;
-  opacity: 0.95;
-  background: rgba(255, 255, 255, 0.16);
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-top: 10px;
-  line-height: 1.5;
+  font-size: 11px;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.65);
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  line-height: 1.45;
   word-break: break-word;
   white-space: pre-wrap;
 }
