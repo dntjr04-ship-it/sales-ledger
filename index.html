@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>리사님의 만능 매출장부 & 경영 비서</title>
-  <link rel="stylesheet" href="style.css?v=20261207_12">
+  <link rel="stylesheet" href="style.css?v=20261208_01">
   <!-- Chart.js for beautiful charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Feather Icons for clean icons -->
@@ -173,35 +173,66 @@
           </div>
         </div>
 
-        <!-- 2분할 그리드: 카드사 결제예정 vs 차트 -->
-        <div class="grid-2col">
-          <!-- 카드사별 결제예정금액 카드 -->
-          <div class="panel">
-            <div class="panel-header">
-              <div class="panel-title">
-                <i data-feather="credit-card"></i>
-                <h3>💳 이번 달 카드사별 결제예정금액</h3>
-              </div>
-              <span class="badge" id="cardCountBadge">0개 카드사</span>
+        <!-- 2분할 그리드: 은행/카드사별 결제예정현황 (좌: 강우석 / 우: 김미전) -->
+        <div class="panel" style="margin-bottom: 16px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1px solid #bfdbfe;">
+          <div class="panel-body" style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:15px;font-weight:800;color:#1e3a8a;">🏦 카드·은행별 결제예정현황</span>
+              <span class="badge" id="dashboardBillingMonthBadge" style="background:#dbeafe;color:#1d4ed8;font-weight:700;font-size:12px;">당월 / 다음월 기준</span>
+              <span style="font-size:12px;color:#64748b;">(카드사 설정의 결제일·청구기간 기준 자동 분류)</span>
             </div>
-            <div class="panel-body">
-              <p class="panel-desc">소싱처에서 긁은 '결제가' 기준 카드사별 청구 예정액이에요!</p>
-              <div class="card-list" id="dashboardCardList">
+            <div id="dashboardCardGrandTotalBar" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;">
+              <!-- 전체 당월/다음월/합계 요약 동적 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2col" style="align-items: stretch;">
+          <!-- 좌측: 강우석 결제예정현황 -->
+          <div class="panel" style="display:flex;flex-direction:column;">
+            <div class="panel-header" style="background:#f0f9ff;border-bottom:1px solid #bae6fd;">
+              <div class="panel-title">
+                <i data-feather="credit-card" style="color:#0369a1;"></i>
+                <h3 style="color:#0c4a6e;">💳 강우석 결제예정현황</h3>
+              </div>
+              <span class="badge" id="cardCountBadgeKang" style="background:#e0f2fe;color:#0369a1;font-weight:700;">0개 카드</span>
+            </div>
+            <div class="panel-body" style="padding:14px;flex:1;">
+              <div id="dashboardCardListKang">
                 <!-- 동적 렌더링 -->
               </div>
             </div>
           </div>
 
-          <!-- 매출처별 비중 차트 -->
-          <div class="panel">
-            <div class="panel-header">
+          <!-- 우측: 김미전 결제예정현황 -->
+          <div class="panel" style="display:flex;flex-direction:column;">
+            <div class="panel-header" style="background:#faf5ff;border-bottom:1px solid #e9d5ff;">
               <div class="panel-title">
-                <i data-feather="pie-chart"></i>
-                <h3>🛒 판매처별 매출 비중</h3>
+                <i data-feather="credit-card" style="color:#7c3aed;"></i>
+                <h3 style="color:#581c87;">💳 김미전 결제예정현황</h3>
+              </div>
+              <span class="badge" id="cardCountBadgeKim" style="background:#f3e8ff;color:#7c3aed;font-weight:700;">0개 카드</span>
+            </div>
+            <div class="panel-body" style="padding:14px;flex:1;">
+              <div id="dashboardCardListKim">
+                <!-- 동적 렌더링 -->
               </div>
             </div>
-            <div class="panel-body chart-box">
-              <canvas id="marketChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 기타/명의미지정 카드가 존재할 때만 자동 표시되는 보조 패널 -->
+        <div class="panel" id="dashboardCardOtherPanel" style="display:none;margin-top:16px;">
+          <div class="panel-header" style="background:#fffbeb;border-bottom:1px solid #fde68a;">
+            <div class="panel-title">
+              <i data-feather="alert-circle" style="color:#b45309;"></i>
+              <h3 style="color:#92400e;">💳 기타 / 명의미지정 카드 결제예정현황</h3>
+            </div>
+            <span class="badge" id="cardCountBadgeOther" style="background:#fef3c7;color:#b45309;font-weight:700;">0개 카드</span>
+          </div>
+          <div class="panel-body" style="padding:14px;">
+            <div id="dashboardCardListOther">
+              <!-- 동적 렌더링 -->
             </div>
           </div>
         </div>
@@ -2189,7 +2220,7 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261207_12"></script>
-  <script src="app.js?v=20261207_12"></script>
+  <script src="sourcingRadar.js?v=20261208_01"></script>
+  <script src="app.js?v=20261208_01"></script>
 </body>
 </html>

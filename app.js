@@ -1545,57 +1545,266 @@ function renderDashboard() {
   document.getElementById('topExpectedProfit').textContent = formatKRW(totalProfit);
 
   renderDashboardCards(countableOrders);
-  renderMarketChart(countableOrders);
   renderTopTables(countableOrders);
 }
 
 /**
- * 대시보드 카드사 목록 렌더링 (카드명의 구분)
+ * 대시보드 카드 행 클릭 시 카드사 결제 관리 탭의 해당 카드 내역으로 바로 이동
+ */
+function jumpToCardDetail(cardKey) {
+  AppState.selectedCardKey = cardKey;
+  AppState.selectedCardTxTab = 'ALL';
+  switchNav('cardsView');
+  renderCardsView();
+}
+window.jumpToCardDetail = jumpToCardDetail;
+
+/**
+ * 대시보드 은행·카드사별 결제예정현황 렌더링
+ * (우측 파이그래프 제거 ➔ 좌: 강우석 / 우: 김미전 2단 분할 + 당월예정/다음월예정/합계)
  */
 function renderDashboardCards(countableOrders) {
-  const container = document.getElementById('dashboardCardList');
-  const countBadge = document.getElementById('cardCountBadge');
-  if (!container) return;
+  const kangContainer = document.getElementById('dashboardCardListKang');
+  const kimContainer = document.getElementById('dashboardCardListKim');
+  const otherPanel = document.getElementById('dashboardCardOtherPanel');
+  const otherContainer = document.getElementById('dashboardCardListOther');
+  const badgeKang = document.getElementById('cardCountBadgeKang');
+  const badgeKim = document.getElementById('cardCountBadgeKim');
+  const badgeOther = document.getElementById('cardCountBadgeOther');
+  const monthBadge = document.getElementById('dashboardBillingMonthBadge');
+  const grandTotalBar = document.getElementById('dashboardCardGrandTotalBar');
 
+  if (!kangContainer || !kimContainer) return;
+
+  const now = new Date();
+  const curMonth = now.getMonth() + 1;
+  const nextMonth = curMonth === 12 ? 1 : curMonth + 1;
+  if (monthBadge) {
+    monthBadge.textContent = `당월(${curMonth}월) · 다음월(${nextMonth}월) 결제예정`;
+  }
+
+  // 1. 카드사 설정 기반으로 맵 초기화 (결제일/청구기간 연동)
+  const allOrders = getBizOrders().filter(o => o.purchaseStage === '완료');
   const cardMap = {};
-  countableOrders.forEach(o => {
-    if (o.paymentCard && o.purchaseCost > 0) {
-      const holderNorm = normalizeCardHolder(o.cardHolder);
-      const cardKey = getCardCompositeKey(o.paymentCard, holderNorm);
-      if (!cardMap[cardKey]) {
-        cardMap[cardKey] = {
-          name: o.paymentCard,
-          holder: holderNorm,
-          displayName: cardKey,
-          total: 0,
-          count: 0
-        };
-      }
-      cardMap[cardKey].total += o.purchaseCost;
-      cardMap[cardKey].count += 1;
+
+  (AppState.cardSettings || []).forEach(s => {
+    const holderNorm = normalizeCardHolder(s.holder);
+    const cardKey = getCardCompositeKey(s.name, holderNorm);
+    cardMap[cardKey] = {
+      name: s.name,
+      holder: holderNorm,
+      displayName: cardKey,
+      payDay: s.payDay || 14,
+      billingDesc: s.billingDesc || '전월 1일 ~ 전월 말일',
+      currentDue: 0,
+      nextDue: 0,
+      pastTotal: 0,
+      count: 0
+    };
+  });
+
+  // 2. 주문 결제 데이터 집계 (당월 / 다음월 분할)
+  allOrders.forEach(o => {
+    const cardName = (o.paymentCard || '').trim();
+    if (!cardName || cardName === '자체재고' || !(o.purchaseCost > 0)) return;
+
+    const holderNorm = normalizeCardHolder(o.cardHolder);
+    const cardKey = getCardCompositeKey(cardName, holderNorm);
+    if (!cardMap[cardKey]) {
+      cardMap[cardKey] = {
+        name: cardName,
+        holder: holderNorm,
+        displayName: cardKey,
+        payDay: 14,
+        billingDesc: '전월 1일 ~ 전월 말일',
+        currentDue: 0,
+        nextDue: 0,
+        pastTotal: 0,
+        count: 0
+      };
+    }
+
+    const entry = cardMap[cardKey];
+    entry.count += 1;
+    const split = calcCardBillingSplit(o.paymentDate || o.orderDate, entry);
+    if (split === 'CURRENT') {
+      entry.currentDue += o.purchaseCost;
+    } else if (split === 'NEXT') {
+      entry.nextDue += o.purchaseCost;
+    } else {
+      entry.pastTotal += o.purchaseCost;
     }
   });
 
-  const cardList = Object.values(cardMap).sort((a, b) => b.total - a.total);
-  if (countBadge) countBadge.textContent = `${cardList.length}개 카드(명의)`;
+  // 3. 비용(지출 장부) 중 카드 결제 항목도 동일하게 반영
+  (AppState.customExpenses || []).forEach(exp => {
+    const bizOk = (AppState.currentBizFilter === 'ALL' || exp.biz === 'ALL' || exp.biz === AppState.currentBizFilter);
+    if (!bizOk || !(exp.amount > 0)) return;
+    const matched = matchExpenseCard(exp);
+    if (!matched) return;
 
-  if (cardList.length === 0) {
-    container.innerHTML = '<p class="text-gray-400" style="padding:14px;">완료 집계된 카드 결제 내역이 없습니다.</p>';
-    return;
-  }
+    const cardKey = matched.cardKey;
+    if (!cardMap[cardKey]) {
+      const s = matched.setting;
+      const holderNorm = normalizeCardHolder(s.holder);
+      cardMap[cardKey] = {
+        name: s.name,
+        holder: holderNorm,
+        displayName: cardKey,
+        payDay: s.payDay || 14,
+        billingDesc: s.billingDesc || '전월 1일 ~ 전월 말일',
+        currentDue: 0,
+        nextDue: 0,
+        pastTotal: 0,
+        count: 0
+      };
+    }
+    const entry = cardMap[cardKey];
+    entry.count += 1;
+    const split = calcCardBillingSplit(exp.date || exp.month, entry);
+    if (split === 'CURRENT') {
+      entry.currentDue += exp.amount;
+    } else if (split === 'NEXT') {
+      entry.nextDue += exp.amount;
+    } else {
+      entry.pastTotal += exp.amount;
+    }
+  });
 
-  container.innerHTML = cardList.map(c => `
-    <div class="card-item">
-      <div class="card-item-left">
-        <div class="card-logo">${c.name.slice(0, 2)}</div>
-        <div class="card-meta">
-          <div class="card-name">${c.displayName}</div>
-          <div class="card-count">${c.count}건 결제 완료 · 명의자: ${c.holder}</div>
+  // 4. 명의자별 그룹 분류 (강우석 / 김미전 / 기타)
+  const kangList = [];
+  const kimList = [];
+  const otherList = [];
+
+  Object.values(cardMap).forEach(c => {
+    // 예정금액이나 결제건수가 있는 카드만 표시 (단, 강우석/김미전 등록 카드는 예정액 0원이어도 건수 있으면 표시)
+    const hasActivity = (c.currentDue > 0 || c.nextDue > 0 || c.count > 0);
+    if (!hasActivity) return;
+
+    if (c.holder.includes('강우석')) {
+      kangList.push(c);
+    } else if (c.holder.includes('김미전')) {
+      kimList.push(c);
+    } else if (c.currentDue > 0 || c.nextDue > 0) {
+      otherList.push(c);
+    }
+  });
+
+  const sortByDue = (a, b) => ((b.currentDue + b.nextDue) - (a.currentDue + a.nextDue)) || (b.currentDue - a.currentDue) || (a.payDay - b.payDay);
+  kangList.sort(sortByDue);
+  kimList.sort(sortByDue);
+  otherList.sort(sortByDue);
+
+  function renderHolderTable(list, accentColor, softBg) {
+    const sumCurrent = list.reduce((acc, c) => acc + c.currentDue, 0);
+    const sumNext = list.reduce((acc, c) => acc + c.nextDue, 0);
+    const sumTotal = sumCurrent + sumNext;
+
+    if (list.length === 0) {
+      return `
+        <div style="text-align:center;padding:34px 12px;color:#94a3b8;font-size:13px;">
+          집계된 결제 예정 카드가 없습니다.
+        </div>
+      `;
+    }
+
+    const rowsHtml = list.map(c => {
+      const rowTotal = c.currentDue + c.nextDue;
+      const safeKey = escapeHtml(c.displayName).replace(/'/g, "\\'");
+      return `
+        <tr onclick="jumpToCardDetail('${safeKey}')" style="cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''" title="클릭하시면 [카드사 결제 관리]에서 상세 내역을 보실 수 있어요">
+          <td style="padding:9px 8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="color:#0f172a;font-size:13px;">${escapeHtml(c.name)}</strong>
+              <span style="font-size:10.5px;background:#f1f5f9;color:#475569;padding:1px 6px;border-radius:4px;font-weight:600;white-space:nowrap;">매월 ${c.payDay}일</span>
+            </div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${escapeHtml(c.billingDesc)}</div>
+          </td>
+          <td style="text-align:right;padding:9px 8px;white-space:nowrap;">
+            <strong style="color:${c.currentDue > 0 ? '#dc2626' : '#94a3b8'};font-size:13px;">${formatKRW(c.currentDue)}</strong>
+          </td>
+          <td style="text-align:right;padding:9px 8px;white-space:nowrap;">
+            <strong style="color:${c.nextDue > 0 ? '#2563eb' : '#94a3b8'};font-size:13px;">${formatKRW(c.nextDue)}</strong>
+          </td>
+          <td style="text-align:right;padding:9px 8px;white-space:nowrap;">
+            <strong style="color:#0f172a;font-size:13px;">${formatKRW(rowTotal)}</strong>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:11px;color:#b91c1c;font-weight:700;">🔴 당월 예정 (${curMonth}월)</div>
+          <div style="font-size:14.5px;font-weight:800;color:#dc2626;margin-top:2px;">${formatKRW(sumCurrent)}</div>
+        </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:11px;color:#1d4ed8;font-weight:700;">🔵 다음월 예정 (${nextMonth}월)</div>
+          <div style="font-size:14.5px;font-weight:800;color:#2563eb;margin-top:2px;">${formatKRW(sumNext)}</div>
+        </div>
+        <div style="background:${softBg};border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:11px;color:${accentColor};font-weight:700;">💰 합계</div>
+          <div style="font-size:14.5px;font-weight:800;color:#0f172a;margin-top:2px;">${formatKRW(sumTotal)}</div>
         </div>
       </div>
-      <div class="card-amount">${formatKRW(c.total)}</div>
-    </div>
-  `).join('');
+      <div class="table-responsive" style="overflow-x:auto;">
+        <table class="simple-table" style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#f8fafc;border-bottom:1.5px solid #e2e8f0;">
+              <th style="text-align:left;padding:8px;font-size:12px;color:#475569;white-space:nowrap;">카드·은행명</th>
+              <th style="text-align:right;padding:8px;font-size:12px;color:#b91c1c;white-space:nowrap;">당월 예정 (${curMonth}월)</th>
+              <th style="text-align:right;padding:8px;font-size:12px;color:#1d4ed8;white-space:nowrap;">다음월 예정 (${nextMonth}월)</th>
+              <th style="text-align:right;padding:8px;font-size:12px;color:#0f172a;white-space:nowrap;">합계</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr style="background:${softBg};border-top:2px solid #cbd5e1;">
+              <td style="padding:10px 8px;font-weight:800;color:${accentColor};font-size:13px;">합계 (${list.length}개)</td>
+              <td style="text-align:right;padding:10px 8px;font-weight:800;color:#dc2626;font-size:13.5px;white-space:nowrap;">${formatKRW(sumCurrent)}</td>
+              <td style="text-align:right;padding:10px 8px;font-weight:800;color:#2563eb;font-size:13.5px;white-space:nowrap;">${formatKRW(sumNext)}</td>
+              <td style="text-align:right;padding:10px 8px;font-weight:800;color:#0f172a;font-size:14px;white-space:nowrap;">${formatKRW(sumTotal)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  kangContainer.innerHTML = renderHolderTable(kangList, '#0369a1', '#f0f9ff');
+  kimContainer.innerHTML = renderHolderTable(kimList, '#7c3aed', '#faf5ff');
+
+  if (badgeKang) badgeKang.textContent = `${kangList.length}개 카드`;
+  if (badgeKim) badgeKim.textContent = `${kimList.length}개 카드`;
+
+  if (otherPanel && otherContainer) {
+    if (otherList.length > 0) {
+      otherPanel.style.display = 'block';
+      otherContainer.innerHTML = renderHolderTable(otherList, '#b45309', '#fffbeb');
+      if (badgeOther) badgeOther.textContent = `${otherList.length}개 카드`;
+    } else {
+      otherPanel.style.display = 'none';
+    }
+  }
+
+  // 전체 합계 바 렌더링 (강우석 + 김미전 + 기타)
+  if (grandTotalBar) {
+    const allDisplayed = [...kangList, ...kimList, ...otherList];
+    const grandCurrent = allDisplayed.reduce((acc, c) => acc + c.currentDue, 0);
+    const grandNext = allDisplayed.reduce((acc, c) => acc + c.nextDue, 0);
+    const grandAll = grandCurrent + grandNext;
+
+    grandTotalBar.innerHTML = `
+      <span style="color:#475569;font-weight:700;">전체 당월(${curMonth}월): <strong style="color:#dc2626;font-size:14.5px;">${formatKRW(grandCurrent)}</strong></span>
+      <span style="color:#cbd5e1;">|</span>
+      <span style="color:#475569;font-weight:700;">전체 다음월(${nextMonth}월): <strong style="color:#2563eb;font-size:14.5px;">${formatKRW(grandNext)}</strong></span>
+      <span style="color:#cbd5e1;">|</span>
+      <span style="color:#0f172a;font-weight:800;">총 합계: <strong style="color:#1e3a8a;font-size:15.5px;">${formatKRW(grandAll)}</strong></span>
+    `;
+  }
 }
 
 /**
@@ -2384,54 +2593,73 @@ window.clearOrderSearch = clearOrderSearch;
  */
 
 /**
- * 주문 결제일시가 해당 카드의 당월 결제분인지, 다음월 결제분인지 계산
+ * 연/월 이동 헬퍼 (1월/12월 연도 경계 안전 처리)
+ */
+function shiftYearMonth(year, month, delta) {
+  const total = year * 12 + (month - 1) + delta;
+  return {
+    y: Math.floor(total / 12),
+    m: (total % 12) + 1
+  };
+}
+
+/**
+ * 주문 결제일시가 해당 카드의 당월 결제분('CURRENT')인지, 다음월 결제분('NEXT')인지, 이전 결제완료분('PAST')인지 계산
+ * - 실제 현재 연/월 기준으로 카드별 결제일·청구기간에 따라 정확히 분할!
  */
 function calcCardBillingSplit(orderDateStr, cardSetting) {
   if (!orderDateStr) return 'CURRENT';
-  const cleanDate = orderDateStr.trim().split(' ')[0]; // YYYY-MM-DD
+  const cleanDate = orderDateStr.trim().split(' ')[0].replace(/[./]/g, '-'); // YYYY-MM-DD
   const parts = cleanDate.split('-');
   if (parts.length < 3) return 'CURRENT';
 
   const orderYear = parseInt(parts[0], 10);
   const orderMonth = parseInt(parts[1], 10);
   const orderDay = parseInt(parts[2], 10);
+  if (isNaN(orderYear) || isNaN(orderMonth) || isNaN(orderDay)) return 'CURRENT';
 
-  // 현재 시스템 기준 월 (2026년 11월)
-  const curYear = 2026;
-  const curMonth = 11;
+  // ⭐ 실시간 현재 연/월 기준 (예: 2026년 12월 -> 당월=12월 결제, 다음월=1월 결제)
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth() + 1;
 
   const payDay = (cardSetting && cardSetting.payDay) ? parseInt(cardSetting.payDay, 10) : 14;
   const billingDesc = (cardSetting && cardSetting.billingDesc) ? cardSetting.billingDesc : '전월 1일 ~ 전월 말일';
 
-  // 1. 전월 ~ 당월 이용분 (예: 전월 12일 ~ 당월 11일, 전월 13일 ~ 당월 12일 등)
+  const toDateNum = (y, m, d) => y * 10000 + m * 100 + d;
+  const orderNum = toDateNum(orderYear, orderMonth, orderDay);
+
+  const prev1 = shiftYearMonth(curYear, curMonth, -1);
+  const prev2 = shiftYearMonth(curYear, curMonth, -2);
+
+  let curStart = toDateNum(prev1.y, prev1.m, 1);
+  let curEnd = toDateNum(prev1.y, prev1.m, 31);
+
   if (billingDesc.includes('당월')) {
+    // 1. 전월 X일 ~ 당월 Y일 이용분 (예: 전월 12일 ~ 당월 11일, 전월 13일 ~ 당월 12일)
+    const startMatch = billingDesc.match(/전월\s*(\d+)/);
     const endMatch = billingDesc.match(/당월\s*(\d+)/);
+    const startDay = startMatch ? parseInt(startMatch[1], 10) : Math.max(1, payDay - 13);
     const endDay = endMatch ? parseInt(endMatch[1], 10) : Math.max(1, payDay - 14);
-    const orderNum = orderYear * 10000 + orderMonth * 100 + orderDay;
-    const cutoffNum = curYear * 10000 + curMonth * 100 + endDay;
-    return orderNum <= cutoffNum ? 'CURRENT' : 'NEXT';
+    curStart = toDateNum(prev1.y, prev1.m, startDay);
+    curEnd = toDateNum(curYear, curMonth, endDay);
+  } else if (billingDesc.includes('전전월')) {
+    // 2. 전전월 X일 ~ 전월 Y일 이용분 (예: 전전월 14일 ~ 전월 13일, 전전월 28일 ~ 전월 27일)
+    const startMatch = billingDesc.match(/전전월\s*(\d+)/);
+    const endMatch = billingDesc.match(/전월\s*(\d+)/);
+    const startDay = startMatch ? parseInt(startMatch[1], 10) : 14;
+    const endDay = endMatch ? parseInt(endMatch[1], 10) : 13;
+    curStart = toDateNum(prev2.y, prev2.m, startDay);
+    curEnd = toDateNum(prev1.y, prev1.m, endDay);
+  } else {
+    // 3. 표준 전월 1일 ~ 전월 말일 이용분 (13일, 14일 결제 등)
+    curStart = toDateNum(prev1.y, prev1.m, 1);
+    curEnd = toDateNum(prev1.y, prev1.m, 31);
   }
 
-  // 2. 표준 13~14일 전후 결제 (전월 1일 ~ 전월 말일 이용분)
-  if (billingDesc.includes('전월 1일') || payDay <= 15) {
-    if (orderYear === curYear && orderMonth === (curMonth - 1)) {
-      return 'CURRENT'; // 10월 결제분 -> 11월 결제일에 청구
-    } else if (orderYear === curYear && orderMonth === curMonth) {
-      return 'NEXT';    // 11월 결제분 -> 12월 결제일에 청구
-    } else if (orderYear === curYear && orderMonth < (curMonth - 1)) {
-      return 'CURRENT'; // 과거분
-    } else {
-      return 'NEXT';
-    }
-  } else {
-    // 25일 결제 등 (전전월 14일 ~ 전월 13일 이용분)
-    const orderNum = orderMonth * 100 + orderDay;
-    if (orderNum <= (curMonth - 1) * 100 + 13) {
-      return 'CURRENT';
-    } else {
-      return 'NEXT';
-    }
-  }
+  if (orderNum < curStart) return 'PAST';
+  if (orderNum <= curEnd) return 'CURRENT';
+  return 'NEXT';
 }
 
 // 명의자별 대표 색상 맵 (명의자별로 일관된 색상 부여)
@@ -2619,7 +2847,7 @@ function renderCardsView() {
       const split = calcCardBillingSplit(o.paymentDate || o.orderDate, entry);
       if (split === 'CURRENT') {
         entry.currentDue += o.purchaseCost;
-      } else {
+      } else if (split === 'NEXT') {
         entry.nextDue += o.purchaseCost;
       }
     }
@@ -2662,7 +2890,7 @@ function renderCardsView() {
       const split = calcCardBillingSplit(exp.date || exp.month, entry);
       if (split === 'CURRENT') {
         entry.currentDue += exp.amount;
-      } else {
+      } else if (split === 'NEXT') {
         entry.nextDue += exp.amount;
       }
 
@@ -2813,8 +3041,8 @@ function renderCardsView() {
               <div style="font-size:11px;color:#4f46e5;font-weight:700;">명의자: ${escapeHtml(t.cardHolder || '명의미지정')}</div>
             </td>
             <td style="text-align:center;">
-              <span class="badge" style="background:${t.split === 'CURRENT' ? '#ecfdf5;color:#059669;border:1px solid #a7f3d0;' : '#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'}font-weight:700;font-size:11px;">
-                ${t.split === 'CURRENT' ? '🟢 당월 청구' : '🔵 다음월 청구'}
+              <span class="badge" style="background:${t.split === 'CURRENT' ? '#ecfdf5;color:#059669;border:1px solid #a7f3d0;' : (t.split === 'NEXT' ? '#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;' : '#f1f5f9;color:#64748b;border:1px solid #e2e8f0;')}font-weight:700;font-size:11px;">
+                ${t.split === 'CURRENT' ? '🟢 당월 청구' : (t.split === 'NEXT' ? '🔵 다음월 청구' : '⚪ 이전 결제완료')}
               </span>
             </td>
             <td>${platformBadge}</td>
