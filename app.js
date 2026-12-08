@@ -1690,10 +1690,14 @@ function renderDashboardCards(countableOrders) {
     }
   });
 
-  const sortByDue = (a, b) => ((b.currentDue + b.nextDue) - (a.currentDue + a.nextDue)) || (b.currentDue - a.currentDue) || (a.payDay - b.payDay);
-  kangList.sort(sortByDue);
-  kimList.sort(sortByDue);
-  otherList.sort(sortByDue);
+  // ⭐ 리사님 요청: 카드 순서는 결제일 빠른 순서(1일 -> 27일)로 정렬! (같은 결제일이면 합계 큰 순)
+  const sortByPayDay = (a, b) =>
+    ((Number(a.payDay) || 99) - (Number(b.payDay) || 99)) ||
+    ((b.currentDue + b.nextDue) - (a.currentDue + a.nextDue)) ||
+    String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+  kangList.sort(sortByPayDay);
+  kimList.sort(sortByPayDay);
+  otherList.sort(sortByPayDay);
 
   function renderHolderTable(list, accentColor, softBg) {
     const sumCurrent = list.reduce((acc, c) => acc + c.currentDue, 0);
@@ -2912,7 +2916,12 @@ function renderCardsView() {
     }
   });
 
-  const cards = Object.values(cardMap);
+  // ⭐ 결제일 빠른 순서대로 카드 목록 정렬
+  const cards = Object.values(cardMap).sort((a, b) =>
+    ((Number(a.payDay) || 99) - (Number(b.payDay) || 99)) ||
+    ((b.currentDue + b.nextDue) - (a.currentDue + a.nextDue)) ||
+    String(a.name || '').localeCompare(String(b.name || ''), 'ko')
+  );
 
   // 3. 카드 그리드 렌더링 (불필요한 누적/주요처/비고 제거 & 명의자별 통일 테마 적용 ⭐)
   if (grid) {
