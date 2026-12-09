@@ -82,7 +82,7 @@ function parseDanawaLi(liHtml) {
     }
   }
 
-  // 핵심: 각 옵션 링크(<a href="...pcode=XXXXX">)와 그 안의 가격(<span class="text-px16">가격원</span>)을 1:1 쌍(Pair)으로 정확히 추출!
+  // 핵심: 각 옵션 링크(<a href="...pcode=XXXXX">)와 그 안의 가격(<span class="text-px16">가격원</span>) + 수량 라벨(1개/2개/3개 등)을 1:1 쌍(Pair)으로 추출!
   const optionPairs = [];
   const aTagMatches = [...liHtml.matchAll(/<a[^>]+href="([^"]*pcode=(\d+)[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
   for (const m of aTagMatches) {
@@ -93,9 +93,14 @@ function parseDanawaLi(liHtml) {
     if (priceMatch) {
       const priceVal = parseInt(priceMatch[1].replace(/,/g, ''), 10);
       if (priceVal >= 1000) {
+        // 링크 앞뒤 120자 문맥에서 옵션 수량 라벨(예: 1개, 2개, 3개, 24팩, 2박스) 추출
+        const ctxStart = Math.max(0, (m.index || 0) - 120);
+        const ctxText = liHtml.slice(ctxStart, (m.index || 0) + m[0].length + 40).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const lblMatch = ctxText.match(/(?:^|\s)(\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통))(?:[\s/(]|$)/);
         optionPairs.push({
           pcode: optPcode,
           price: priceVal,
+          label: lblMatch ? lblMatch[1].replace(/\s+/g, '') : '',
           url: `https://prod.danawa.com/info/?pcode=${optPcode}&deliveryYN=Y`
         });
       }
@@ -401,30 +406,67 @@ async function fetchDanawaQuery(keyword, targetGmarketPrice = 10000, options = {
 
     let chosen = null;
 
-    // 1순위: 첫 번째(가장 정확도 높은) 후보 상품의 옵션 쌍(optionPairs) 중에서
-    // 지마켓 판매가의 65% ~ 180% 범위에 있는 동일 묶음 규격 최저가 쌍(pcode + price) 선택!
-    for (const c of candidates) {
-      const realisticPairs = c.optionPairs.filter(pair => pair.price >= targetGmarketPrice * 0.65 && pair.price <= targetGmarketPrice * 1.8);
-      if (realisticPairs.length > 0) {
-        realisticPairs.sort((a, b) => a.price - b.price);
-        const bestPair = realisticPairs[0];
-        chosen = {
-          name: c.title || keyword,
-          lowestPrice: bestPair.price,
-          url: `https://prod.danawa.com/info/?pcode=${bestPair.pcode}&deliveryYN=Y`,
-          pcode: bestPair.pcode
-        };
-        break;
+    // 검색어에서 목표 묶음 수량 추출 (예: '120정 3개' -> { n: 3, u: '개' })
+    const extractTargetPackQty = (kw) => {
+      const nums = [...String(kw || '').matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통)(?!월|[가-힣])/gi)]
+        .map(m => ({ n: parseInt(m[1], 10), u: m[2] === '개입' ? '개' : m[2] }));
+      if (nums.length === 0) return null;
+      return nums.find(x => ['개', '입', '박스', '통', '팩', '세트', '병', '캔', '봉', '판'].includes(x.u)) || nums[nums.length - 1];
+    };
+    const isSamePackUnit = (u1, u2) => {
+      if (u1 === u2) return true;
+      const g = new Set(['개', '입', '통', '박스']);
+      return g.has(u1) && g.has(u2);
+    };
+    const targetQty = extractTargetPackQty(keyword);
+
+    // 1순위: 검색어 목표 수량(예: 3개)과 다나와 옵션 라벨(예: 3개)이 정확히 일치하는 옵션 쌍(pcode) 우선 선택!
+    if (targetQty) {
+      for (const c of candidates) {
+        const exactOpt = c.optionPairs.find(pair => {
+          if (!pair.label) return false;
+          const lm = pair.label.match(/^(\d+)(.+)$/);
+          if (!lm) return false;
+          const lu = lm[2] === '개입' ? '개' : lm[2];
+          return parseInt(lm[1], 10) === targetQty.n && isSamePackUnit(lu, targetQty.u);
+        });
+        if (exactOpt) {
+          chosen = {
+            name: c.title || keyword,
+            lowestPrice: exactOpt.price,
+            url: `https://prod.danawa.com/info/?pcode=${exactOpt.pcode}&deliveryYN=Y`,
+            pcode: exactOpt.pcode
+          };
+          break;
+        }
       }
     }
 
-    // 2순위: 지마켓 가격과 가장 가까운 옵션 쌍 선택
+    // 2순위: 라벨이 없을 때는 지마켓 판매가의 75% ~ 140% 범위에서 지마켓 가격에 가장 가까운 동일 규격 옵션 선택 (적은 개수 저가 옵션 오매칭 방지!)
+    if (!chosen) {
+      for (const c of candidates) {
+        const realisticPairs = c.optionPairs.filter(pair => pair.price >= targetGmarketPrice * 0.75 && pair.price <= targetGmarketPrice * 1.4);
+        if (realisticPairs.length > 0) {
+          realisticPairs.sort((a, b) => Math.abs(a.price - targetGmarketPrice) - Math.abs(b.price - targetGmarketPrice));
+          const bestPair = realisticPairs[0];
+          chosen = {
+            name: c.title || keyword,
+            lowestPrice: bestPair.price,
+            url: `https://prod.danawa.com/info/?pcode=${bestPair.pcode}&deliveryYN=Y`,
+            pcode: bestPair.pcode
+          };
+          break;
+        }
+      }
+    }
+
+    // 3순위: 지마켓 가격과 가장 가까운 옵션 쌍 선택 (단, 75% 이상만 허용)
     if (!chosen) {
       const top = candidates[0];
       const sortedByDiff = [...top.optionPairs].sort((a, b) => Math.abs(a.price - targetGmarketPrice) - Math.abs(b.price - targetGmarketPrice));
       const closestPair = sortedByDiff[0];
 
-      if (closestPair && closestPair.price >= targetGmarketPrice * 0.65) {
+      if (closestPair && closestPair.price >= targetGmarketPrice * 0.75) {
         chosen = {
           name: top.title || keyword,
           lowestPrice: closestPair.price,

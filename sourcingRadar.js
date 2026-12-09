@@ -3136,6 +3136,31 @@ function getRadarProductOverrideKey(prod) {
   return 'nm_' + String(prod.name || '').trim().slice(0, 60);
 }
 
+// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량이 명백히 충돌하는지 검사 (예: 3개 상품에 (2개) 카탈로그 매칭 차단)
+function hasCatalogQuantityConflict(kw, title) {
+  if (!kw || !title) return false;
+  const normU = (u) => (u === '개입' ? '개' : u);
+  const parseNums = (txt) => [...String(txt).replace(/\([^)]*(?:증정|사은품|덤|리뷰|개월|일분)[^)]*\)/gi, ' ')
+    .matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|알)(?!월|[가-힣])/gi)]
+    .map(m => ({ n: parseInt(m[1], 10), u: normU(m[2]) }));
+  const kwNums = parseNums(kw);
+  const titleNums = parseNums(title);
+  if (kwNums.length === 0 || titleNums.length === 0) return false;
+
+  const parenQty = String(title).match(/\((\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통)\)/);
+  if (parenQty) {
+    const hn = parseInt(parenQty[1], 10);
+    const hu = normU(parenQty[2]);
+    const outer = kwNums.find(x => ['개', '입', '박스', '통', '팩', '세트', '병', '캔', '봉', '판'].includes(x.u)) || kwNums[kwNums.length - 1];
+    const sameG = (a, b) => a === b || (['개', '입', '통', '박스'].includes(a) && ['개', '입', '통', '박스'].includes(b));
+    if (outer && sameG(outer.u, hu) && outer.n !== hn) {
+      const inner = titleNums.find(x => x.u === outer.u && x.n !== hn);
+      if (!(inner && inner.n * hn === outer.n)) return true;
+    }
+  }
+  return false;
+}
+
 function buildSourcingPriceComparison(baseProduct) {
   // 1. 리사님이 수정해서 저장한 실제 확인가 및 커스텀 검색어(localStorage) 확인
   // ⭐ 순위(rank)가 아닌 상품 고유코드(goodsCode/상품명) 기준으로 조회하여 카테고리·순위 변동 시 다른 상품에 덮어씌워지는 충돌 완전 방지!
@@ -3154,14 +3179,15 @@ function buildSourcingPriceComparison(baseProduct) {
   // 1. 지마켓 검색어로 다나와 실시간 가격비교 화면 열기 (배송비 포함 ON)
   const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}&addDelivery=Y`;
   // 2. 다나와에서 검색된 최저가 상세 링크 (1:1 카탈로그가 있으면 배송비포함 ON 카탈로그, 없으면 배송비포함 ON 검색결과)
-  // 중요: 사용자가 검색어를 수정한 경우 예전 pcode 링크는 무효이므로, 수동 링크가 없다면 새 검색결과로 즉시 연결!
+  // 중요: 사용자가 검색어를 수정한 경우 또는 기존 카탈로그 수량이 검색어와 명백히 충돌하는 경우 새 검색결과로 안전하게 연결!
+  const catalogQtyConflict = !userDetailUrls[pKey] && hasCatalogQuantityConflict(cleanKw, baseProduct.sourcingTitle);
   let danawaDetailUrl;
   let isDanawaDirect = false;
 
   if (pKey && userDetailUrls[pKey]) {
     danawaDetailUrl = ensureDanawaDeliveryUrl(userDetailUrls[pKey]);
     isDanawaDirect = danawaDetailUrl.includes('prod.danawa.com');
-  } else if (userCustomKw && userCustomKw !== baseProduct.cleanKeyword) {
+  } else if (catalogQtyConflict || (userCustomKw && userCustomKw !== baseProduct.cleanKeyword)) {
     danawaDetailUrl = danawaSearchUrl;
     isDanawaDirect = false;
   } else if (baseProduct.danawaDetailUrl && baseProduct.danawaDetailUrl.includes('prod.danawa.com')) {
@@ -3184,6 +3210,8 @@ function buildSourcingPriceComparison(baseProduct) {
   if (pKey && userDanawaPrices[pKey]) {
     danawaPrice = userDanawaPrices[pKey];
     isDanawaConfirmed = true;
+  } else if (catalogQtyConflict) {
+    danawaPrice = gPrice;
   } else if (baseProduct.danawaPrice && baseProduct.danawaPrice > 0) {
     danawaPrice = baseProduct.danawaPrice;
   } else if (baseProduct.lowestPlatform === '다나와' && baseProduct.lowestPrice > 0) {
