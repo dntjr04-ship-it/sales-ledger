@@ -213,30 +213,144 @@ function enrichKeywordWithCount(name, oldKw) {
     if (/^box$/i.test(low)) return '박스';
     return low;
   };
+  const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   const FINE_UNITS = new Set(['개', '입', '팩', '봉', '캔', '병', '롤', '매', '구', '포', '정', '캡슐', '스틱', 'T', '마리', '미', 'P', '조', '알', '장']);
   const PACK_UNITS = new Set(['박스', '세트', '판', '통', '묶음', '번들', '곽']);
 
-  const decVol = name.match(/(\d+\.\d+)\s*(kg|g|ml|l|L)(?![가-힣])/i);
+  const coreName = String(name || '')
+    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
+    .replace(/\+\s*(?:네이버페이|N\s*pay|포인트|적립|쿠폰|사은품|추가특전|쇼핑백|증정|리뷰)[^+()\[\]]*/gi, ' ')
+    .replace(/\+[^+()\[\]]*(?:증정|사은품|덤|무료|특전|쇼핑백)[^+()\[\]]*/gi, ' ')
+    .replace(/\([^)]*(?:할인|쿠폰|카드|증정|사은품|덤|리뷰|배송|적립|혜택|사용기한|유통기한|네이버페이|N\s*pay|특가|단독|행사)[^)]*\)/gi, ' ')
+    .replace(/\[[^\]]*(?:할인|쿠폰|카드|증정|사은품|덤|리뷰|배송|적립|혜택|사용기한|유통기한|네이버페이|N\s*pay|특가|단독|행사)[^\]]*\]/gi, ' ');
+
+  const gaewolMatches = [...name.matchAll(/(\d+)\s*개월/g)];
+  for (const gm of gaewolMatches) {
+    const n = gm[1];
+    const hasRealNCount = new RegExp('(?<!\\d)' + n + '\\s*개(?!월)').test(coreName);
+    if (!hasRealNCount) {
+      kw = kw.replace(new RegExp('(?:^|\\s)' + n + '개(?=\\s|$)', 'g'), ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  const decVol = coreName.match(/(?<![가-힣a-zA-Z0-9.])(\d+\.\d+)\s*(kg|g|ml|l|L)(?![가-힣a-zA-Z])/i);
   if (decVol) {
     const fullVol = decVol[1] + decVol[2];
     const brokenVol = decVol[1].split('.')[1] + decVol[2];
     if (!kw.toLowerCase().includes(fullVol.toLowerCase()) && kw.toLowerCase().includes(brokenVol.toLowerCase())) {
-      kw = kw.replace(new RegExp('(?<![0-9.])' + brokenVol.replace('.', '\\.'), 'i'), fullVol);
+      kw = kw.replace(new RegExp('(?<![0-9.])' + escapeRegExp(brokenVol), 'i'), fullVol);
     }
   }
 
-  const cleanName = name
-    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
-    .replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ')
-    .replace(/\([^)]*(?:증정|사은품|덤|리뷰이벤트)[^)]*\)/gi, ' ');
+  const kwHasVol = /\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L)(?![가-힣a-zA-Z])/i.test(kw);
+  if (!kwHasVol) {
+    const vols = [...coreName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+(?:\.\d+)?)\s*(kg|g|ml|l|L)(?![가-힣a-zA-Z])/gi)]
+      .map(m => m[1] + m[2]);
+    if (vols.length > 0) {
+      kw = (kw + ' ' + vols[0]).replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  let plusExpr = '';
+  const parenMatches = [...coreName.matchAll(/\(([^()]*\+[^()]*)\)/g)];
+  for (const pm of parenMatches) {
+    const inner = pm[1].trim();
+    if (!inner || inner.length > 42) continue;
+    if (/(?:할인|쿠폰|카드|증정|사은품|덤|배송|적립|골라담기|선택|분리배송|외\s*\d|개월)/i.test(inner)) continue;
+    const normalized = inner.replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
+    if (/\d+\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알|장)?\s*\+\s*[가-힣a-zA-Z0-9.]+/i.test(normalized)) {
+      plusExpr = normalized;
+      break;
+    }
+  }
+  if (!plusExpr) {
+    const itemPlusRe = /([가-힣][가-힣a-zA-Z0-9]*\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?:\s*\+\s*[가-힣][가-힣a-zA-Z0-9]*\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알))+)/gi;
+    const ipm = coreName.match(itemPlusRe);
+    if (ipm && ipm[0].length <= 45) {
+      plusExpr = ipm[0].replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
+    }
+  }
+  if (!plusExpr) {
+    const specPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알))+)(?![가-힣])/gi;
+    const spm = coreName.match(specPlusRe);
+    if (spm) plusExpr = spm[0].replace(/\s*\+\s*/g, '+').replace(/\s+/g, '');
+  }
+  if (!plusExpr) {
+    const numPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\s*\+\s*\d+)+(?:팩|개|입|봉|병|캔|박스|세트)?)(?![가-힣a-zA-Z0-9.])/g;
+    const npm = coreName.match(numPlusRe);
+    if (npm) plusExpr = npm[0].replace(/\s+/g, '');
+  }
+
+  if (plusExpr) {
+    if (!kw.includes('+')) {
+      if (/^1\+1(?:\+1)*$/.test(plusExpr) && !/(?<!\d)2\s*개(?!월)/.test(coreName)) {
+        kw = kw.replace(/(?:^|\s)2개(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+      const sameVolPlus = plusExpr.match(/^(\d+(?:\.\d+)?(?:kg|g|ml|l|L))\+\1$/i);
+      if (sameVolPlus) {
+        kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(sameVolPlus[1]) + '\\s+2개(?=\\s|$)', 'gi'), ' ');
+        kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(sameVolPlus[1]) + '(?=\\s|$)', 'gi'), ' ');
+      }
+      const volPlusParts = plusExpr.split('+').filter(p => /^\d+(?:\.\d+)?(?:kg|g|ml|l|L)$/i.test(p));
+      if (volPlusParts.length >= 2) {
+        volPlusParts.forEach(vp => {
+          kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(vp) + '(?=\\s|$)', 'gi'), ' ');
+        });
+      }
+      const qtyParts = [...plusExpr.matchAll(/(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)/gi)];
+      if (qtyParts.length >= 2) {
+        const units = new Set(qtyParts.map(p => normUnit(p[2])));
+        qtyParts.forEach(p => {
+          const partTok = p[1] + normUnit(p[2]);
+          kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(partTok) + '(?=\\s|$)', 'gi'), ' ');
+        });
+        if (units.size === 1) {
+          const sumVal = qtyParts.reduce((a, p) => a + parseInt(p[1], 10), 0);
+          const u = normUnit(qtyParts[0][2]);
+          kw = kw.replace(new RegExp('(?:^|\\s)' + sumVal + escapeRegExp(u) + '(?=\\s|$)', 'gi'), ' ');
+        }
+      }
+      const plusWords = plusExpr.split('+').map(s => s.trim()).filter(Boolean);
+      const isItemPlus = plusWords.length >= 2 && plusWords.every(w => /[가-힣]/.test(w) && /\d+/.test(w));
+      if (isItemPlus) {
+        let candidate = kw;
+        plusWords.forEach(pw => {
+          candidate = candidate.replace(new RegExp('(?:^|\\s)' + escapeRegExp(pw) + '(?=\\s|$)', 'gi'), ' ');
+          const wordOnly = pw.replace(/\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T).*/i, '').trim();
+          if (wordOnly.length >= 2) {
+            candidate = candidate.replace(new RegExp('(?:^|\\s)' + escapeRegExp(wordOnly) + '(?=\\s|$)', 'gi'), ' ');
+          }
+        });
+        candidate = candidate.replace(/\s+/g, ' ').trim();
+        if (!candidate) {
+          kw = plusExpr;
+        } else if (/^\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트)$/i.test(candidate)) {
+          kw = plusExpr + ' ' + candidate;
+        } else {
+          kw = candidate + ' ' + plusExpr;
+        }
+      } else {
+        kw = (kw + ' ' + plusExpr).replace(/\s+/g, ' ').trim();
+      }
+    }
+    const extraQty = [...coreName.replace(plusExpr, ' ').matchAll(/(?<![가-힣a-zA-Z0-9.+])(\d+)\s*(개|병|박스|팩|세트|통)(?!월|[가-힣])/gi)];
+    if (extraQty.length > 0 && /^(?:\d+(?:\.\d+)?(?:kg|g|ml|l|L)\+)+/i.test(plusExpr)) {
+      const qTok = extraQty[0][1] + extraQty[0][2];
+      if (!new RegExp('(?<!\\d)' + extraQty[0][1] + '(?!\\d)').test(kw)) {
+        kw = kw.replace(/(?:^|\s)2개(?=\s|$)/g, ' ');
+        kw = (kw + ' ' + qTok).replace(/\s+/g, ' ').trim();
+      }
+    }
+    return kw.replace(/\s+/g, ' ').trim();
+  }
 
   let rec = null;
 
   const totalMatches = [];
-  const totalRe = /총\s*(?:(\d+(?:\.\d+)?)\s*(박스|세트|판|통|팩)(?![가-힣])\s*)?(\d+(?:\.\d+)?)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|kg|g|ml|l|L)(?![가-힣])/gi;
+  const totalRe = /총\s*(?:(\d+(?:\.\d+)?)\s*(박스|세트|판|통|팩)(?![가-힣])\s*)?(\d+(?:\.\d+)?)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알|kg|g|ml|l|L)(?![가-힣])/gi;
   let m;
-  while ((m = totalRe.exec(cleanName)) !== null) {
+  while ((m = totalRe.exec(coreName)) !== null) {
     if (m[1] && m[2]) {
       totalMatches.push({ num: Number(m[1]), unit: normUnit(m[2]), raw: m[1] + normUnit(m[2]) });
     }
@@ -250,8 +364,8 @@ function enrichKeywordWithCount(name, oldKw) {
   }
 
   if (!rec) {
-    const multRe = /(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통|묶음|번들)?(?![가-힣])/i;
-    const mm = cleanName.match(multRe);
+    const multRe = /(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|알)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통|묶음|번들)?(?![가-힣])/i;
+    const mm = coreName.match(multRe);
     if (mm) {
       const a = parseInt(mm[1], 10);
       const u1 = normUnit(mm[2]);
@@ -268,75 +382,108 @@ function enrichKeywordWithCount(name, oldKw) {
   }
 
   if (!rec) {
-    const addRe = /(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*(?:\+\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣]))+/gi;
-    const am = cleanName.match(addRe);
-    if (am) {
-      const parts = [...am[0].matchAll(/(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)/gi)];
-      if (parts.length >= 2) {
-        const units = new Set(parts.map(p => normUnit(p[2])));
-        if (units.size === 1) {
-          const sum = parts.reduce((acc, p) => acc + parseInt(p[1], 10), 0);
-          const u = normUnit(parts[0][2]);
-          rec = { type: 'sum', token: sum + u, num: sum, unit: u };
-        }
+    const pairRe = /(?<![가-힣0-9.])(\d+)\s*(캡슐|정|포|스틱|병|개입|개|입|팩|봉|캔|롤|매|구|T|알)(?![가-힣])\s+(\d+)\s*(박스|box|통|개|팩|세트|판)(?![가-힣])/i;
+    const pm = coreName.match(pairRe);
+    if (pm) {
+      const a = parseInt(pm[1], 10);
+      const u1 = normUnit(pm[2]);
+      const b = parseInt(pm[3], 10);
+      const u2 = normUnit(pm[4]);
+      if (u1 === '캡슐' || u1 === '정' || u1 === '포' || u1 === '스틱') {
+        rec = {
+          type: 'pairKeep',
+          token: b === 1 && u2 === '개' ? (a + u1) : (a + u1 + ' ' + b + u2),
+          num: a,
+          unit: u1,
+          rightTok: b + u2
+        };
       }
     }
   }
 
   if (!rec) {
-    const simpleQty = [...cleanName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미)(?![가-힣])/gi)]
+    const allFine = [...coreName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|알|마리|미)(?![가-힣])/gi)]
+      .filter(x => !(x[2] === '개' && coreName.slice(x.index + x[0].length, x.index + x[0].length + 1) === '월'))
       .map(x => ({ num: parseInt(x[1], 10), unit: normUnit(x[2]), raw: x[1] + normUnit(x[2]) }));
-    if (simpleQty.length > 0) {
-      const fine = simpleQty.find(x => FINE_UNITS.has(x.unit)) || simpleQty[0];
-      rec = { type: 'simple', token: fine.raw, num: fine.num, unit: fine.unit };
+
+    if (allFine.length > 0) {
+      allFine.sort((x, y) => y.num - x.num);
+      const top = allFine[0];
+      const hasTopNum = new RegExp('(?<!\\d)' + top.num + '(?!\\d)').test(kw);
+      if (!hasTopNum) {
+        rec = { type: 'topFine', token: top.raw, num: top.num, unit: top.unit };
+      }
+    }
+  }
+
+  if (!rec) {
+    const allPack = [...coreName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(박스|세트|판|통)(?![가-힣])/gi)]
+      .map(x => ({ num: parseInt(x[1], 10), unit: normUnit(x[2]), raw: x[1] + normUnit(x[2]) }));
+    if (allPack.length > 0) {
+      const kwHasAnyCount = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?![가-힣])/i.test(kw);
+      if (!kwHasAnyCount) {
+        rec = { type: 'simple', token: allPack[0].raw, num: allPack[0].num, unit: allPack[0].unit };
+      }
     }
   }
 
   if (!rec) return kw;
 
-  const kwHasFineUnit = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|마리|미)(?![가-힣])/i.test(kw);
+  const kwHasFineUnit = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|마리|미|알)(?![가-힣])/i.test(kw);
   if (PACK_UNITS.has(rec.unit) && kwHasFineUnit) {
     return kw;
   }
 
-  const hasExact = new RegExp('(?<!\\d)' + rec.token.replace(/\s+/g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw);
-
-  if (rec.type === 'total' || rec.type === 'multTotal' || rec.type === 'mult1' || rec.type === 'multKeep' || rec.type === 'sum') {
+  if (rec.type === 'total' || rec.type === 'multTotal' || rec.type === 'mult1' || rec.type === 'multKeep') {
     kw = kw
-      .replace(/\b\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)\s*[xX\*×]\s*\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?/gi, ' ')
+      .replace(/\b\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|알)\s*[xX\*×]\s*\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?/gi, ' ')
       .replace(/\s+/g, ' ').trim();
 
-    const trailingMult = cleanName.match(/(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?(?![가-힣])/i);
+    const trailingMult = coreName.match(/(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|알)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?(?![가-힣])/i);
     if (trailingMult) {
       const rightTok = trailingMult[3] + normUnit(trailingMult[4] || '개');
       const leftTok = trailingMult[1] + normUnit(trailingMult[2]);
       if (rightTok !== rec.token) {
-        kw = kw.replace(new RegExp('(?:^|\\s)' + rightTok + '(?=\\s|$)', 'gi'), ' ');
+        kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(rightTok) + '(?=\\s|$)', 'gi'), ' ');
       }
       if (leftTok !== rec.token && rec.type !== 'multKeep') {
-        kw = kw.replace(new RegExp('(?:^|\\s)' + leftTok + '(?=\\s|$)', 'gi'), ' ');
+        kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(leftTok) + '(?=\\s|$)', 'gi'), ' ');
       }
     }
 
-    if ((rec.type === 'total' || rec.type === 'sum') && !hasExact) {
-      const unitPattern = (rec.unit === '개' || rec.unit === '입') ? '(?:개입|개|입)' : rec.unit;
+    if (rec.type === 'total') {
+      const unitPattern = (rec.unit === '개' || rec.unit === '입') ? '(?:개입|개|입)' : escapeRegExp(rec.unit);
       kw = kw.replace(new RegExp('(?:^|\\s)(\\d+)' + unitPattern + '(?=\\s|$)', 'gi'), (m0, nStr) => {
         return Number(nStr) < rec.num ? ' ' : m0;
       });
     }
 
     kw = kw.replace(/\s+/g, ' ').trim();
-    if (!new RegExp('(?<!\\d)' + rec.token.replace(/\s+/g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw)) {
+    if (!new RegExp('(?<!\\d)' + escapeRegExp(rec.token).replace(/\\ /g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw)) {
       kw = (kw + ' ' + rec.token).trim();
     }
     return kw.replace(/\s+/g, ' ').trim();
   }
 
-  const kwHasAnyCount = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미)(?![가-힣])/i.test(kw);
-  if (!kwHasAnyCount) {
-    return (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
+  if (rec.type === 'pairKeep') {
+    if (rec.rightTok) {
+      kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(rec.rightTok) + '(?=\\s|$)', 'gi'), ' ');
+    }
+    kw = kw.replace(new RegExp('(?:^|\\s)' + rec.num + escapeRegExp(rec.unit) + '(?=\\s|$)', 'gi'), ' ');
+    kw = (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
+    return kw;
   }
-  return kw;
+
+  if (rec.type === 'topFine') {
+    const unitPattern = (rec.unit === '개' || rec.unit === '입') ? '(?:개입|개|입)' : escapeRegExp(rec.unit);
+    kw = kw.replace(new RegExp('(?:^|\\s)(\\d+)' + unitPattern + '(?=\\s|$)', 'gi'), (m0, nStr) => {
+      return Number(nStr) < rec.num ? ' ' : m0;
+    });
+    kw = (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
+    return kw;
+  }
+
+  return (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
 }
 
 function classifyGmarketItem(name, defaultGroupLabel = '') {
