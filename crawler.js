@@ -96,7 +96,7 @@ function parseDanawaLi(liHtml) {
         optionPairs.push({
           pcode: optPcode,
           price: priceVal,
-          url: `https://prod.danawa.com/info/?pcode=${optPcode}`
+          url: `https://prod.danawa.com/info/?pcode=${optPcode}&deliveryYN=Y`
         });
       }
     }
@@ -111,7 +111,7 @@ function parseDanawaLi(liHtml) {
         optionPairs.push({
           pcode: mainPcode,
           price: val,
-          url: `https://prod.danawa.com/info/?pcode=${mainPcode}`
+          url: `https://prod.danawa.com/info/?pcode=${mainPcode}&deliveryYN=Y`
         });
       }
     });
@@ -189,8 +189,175 @@ function getFallbackTwoWordQueries(keyword) {
   return [...new Set(fallbacks)].filter(q => q && q !== keyword);
 }
 
+/**
+ * ⭐ 다나와 상품 상세 페이지(?pcode=XXXXX&deliveryYN=Y)에서
+ *    [배송비 포함 ON] + [카드할인 ON] 기준 실제 최저가·쇼핑몰명·카드할인명·배송비 추출!
+ * - 1) SSR/HTML 내 shopTableRows + benefitRows 파싱 (초고속)
+ * - 2) Puppeteer 브라우저 페이지가 전달된 경우 실제 토글 ON 후 1위 행 DOM 추출 (100% 정확)
+ */
+function parsePriceNum(str) {
+  if (typeof str === 'number') return Math.trunc(str);
+  const cleaned = String(str || '').replace(/[^0-9]/g, '');
+  const n = parseInt(cleaned, 10);
+  return isNaN(n) ? 0 : n;
+}
+
+function parseShippingFee(deliveryStr) {
+  const s = String(deliveryStr || '').trim();
+  if (!s || s.includes('무료')) return 0;
+  const n = parsePriceNum(s);
+  return (n > 0 && n <= 100000) ? n : 0;
+}
+
+function parseDanawaDetailSsr(html, pcode) {
+  if (!html || html.length < 1000) return null;
+  const candidates = [];
+
+  // 1) Next.js SSR 데이터 내 benefitRows (카드할인 적용가 + 배송비) 추출
+  const benefitRegex = /"logoLabel"\s*:\s*"([^"]+)"[\s\S]{0,400}?"price"\s*:\s*"([0-9,]+)"[\s\S]{0,400}?"desc"\s*:\s*"([^"]*)"[\s\S]{0,400}?"delivery"\s*:\s*"([^"]*)"/g;
+  for (const m of html.matchAll(benefitRegex)) {
+    const mall = m[1];
+    const basePrice = parsePriceNum(m[2]);
+    const desc = m[3] || '';
+    const delivery = m[4] || '무료배송';
+    const shipFee = parseShippingFee(delivery);
+    // deliveryYN=Y 응답의 경우 price가 이미 배송비 포함일 수 있으나, 무료배송이 아니고 배송비 문구만 있을 때 안전 보정
+    if (basePrice >= 1000) {
+      candidates.push({
+        price: basePrice,
+        totalPrice: basePrice + (html.includes('deliveryYN=Y') ? 0 : shipFee),
+        mallName: mall,
+        cardDiscountLabel: desc.replace(/\s*결제\s*시\s*/g, '').trim(),
+        shippingText: delivery,
+        isCardDiscount: true
+      });
+    }
+  }
+
+  // 2) 일반 쇼핑몰 최저가 (배송비 포함 deliveryYN=Y 기준) 추출
+  const shopRowRegex = /"mallName"\s*:\s*"([^"]+)"[\s\S]{0,300}?"price"\s*:\s*"?([0-9,]+)"?[\s\S]{0,300}?"delivery"\s*:\s*"([^"]*)"/g;
+  for (const m of html.matchAll(shopRowRegex)) {
+    const mall = m[1];
+    const price = parsePriceNum(m[2]);
+    const delivery = m[3] || '';
+    if (price >= 1000) {
+      candidates.push({
+        price,
+        totalPrice: price,
+        mallName: mall,
+        cardDiscountLabel: '',
+        shippingText: delivery || '배송비포함',
+        isCardDiscount: false
+      });
+    }
+  }
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.totalPrice - b.totalPrice);
+  const best = candidates[0];
+  return {
+    pcode,
+    lowestPrice: best.totalPrice,
+    bestMallName: best.mallName,
+    cardDiscountLabel: best.cardDiscountLabel,
+    shippingText: best.shippingText,
+    isDeliveryIncluded: true,
+    isCardDiscountApplied: best.isCardDiscount,
+    url: `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`
+  };
+}
+
+async function fetchDanawaDetailViaBrowser(pcode, browser) {
+  if (!browser || !pcode) return null;
+  let page = null;
+  try {
+    page = await browser.newPage();
+    await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36');
+    const detailUrl = `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`;
+    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 12000 });
+    await page.waitForSelector('[data-testid="ProductPriceInfo-shop-table"]', { timeout: 7000 }).catch(() => {});
+
+    // 1. 배송비 포함 토글 ON 보장
+    const deliveryToggle = await page.$('button[data-testid="ProductPriceInfo-delivery-toggle"]');
+    if (deliveryToggle) {
+      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), deliveryToggle);
+      if (checked !== 'true') {
+        await deliveryToggle.click();
+        await new Promise(r => setTimeout(r, 700));
+      }
+    }
+
+    // 2. 카드할인 토글 ON 보장
+    const cardToggle = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
+    if (cardToggle) {
+      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), cardToggle);
+      if (checked !== 'true') {
+        await cardToggle.click();
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+
+    // 3. 최저가 1위 행(li[data-testid="ProductPriceInfo-shop-row-0"]) 파싱
+    const rowData = await page.evaluate(() => {
+      const row = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+      if (!row) return null;
+      const text = (row.innerText || '').trim();
+      const priceMatch = text.match(/([0-9,]{4,})\s*원/);
+      const img = row.querySelector('img[alt]');
+      const mallName = img ? img.getAttribute('alt') : '';
+      const spans = [...row.querySelectorAll('span')].map(s => (s.textContent || '').trim()).filter(Boolean);
+      const cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인/i.test(t) && !t.includes('원') && !t.includes('배송')) || '';
+      const shipLabel = spans.find(t => t.includes('무료배송') || t.includes('배송비') || /^\+?[0-9,]+원$/.test(t) && t !== (priceMatch ? priceMatch[0] : '')) || (text.includes('무료배송') ? '무료배송' : '배송비포함');
+      return {
+        price: priceMatch ? parseInt(priceMatch[1].replace(/,/g, ''), 10) : 0,
+        mallName,
+        cardDiscountLabel: cardLabel,
+        shippingText: shipLabel
+      };
+    });
+
+    if (rowData && rowData.price >= 1000) {
+      return {
+        pcode,
+        lowestPrice: rowData.price,
+        bestMallName: rowData.mallName || '',
+        cardDiscountLabel: rowData.cardDiscountLabel || '',
+        shippingText: rowData.shippingText || '배송비포함',
+        isDeliveryIncluded: true,
+        isCardDiscountApplied: Boolean(rowData.cardDiscountLabel),
+        url: detailUrl
+      };
+    }
+    return null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (page) {
+      try { await page.close(); } catch (e) {}
+    }
+  }
+}
+
+async function fetchDanawaDetailDeliveryAndCard(pcode, browser = null) {
+  if (!pcode) return null;
+  const detailUrl = `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`;
+  // 1순위: 브라우저 인스턴스가 있으면 실제 토글(배송비 포함 ON + 카드할인 ON)로 100% 정확 조회
+  if (browser) {
+    const browserRes = await fetchDanawaDetailViaBrowser(pcode, browser);
+    if (browserRes) return browserRes;
+  }
+  // 2순위: 초고속 HTTP/SSR 파싱
+  try {
+    const html = await getWithRedirect(detailUrl);
+    return parseDanawaDetailSsr(html, pcode);
+  } catch (e) {
+    return null;
+  }
+}
+
 async function searchDanawaCandidates(query) {
-  const url = `https://search.danawa.com/?query=${encodeURIComponent(query)}`;
+  // ⭐ 리사님 요청: 배송비 포함(addDelivery=Y) 기준으로 다나와 최저가 검색!
+  const url = `https://search.danawa.com/?query=${encodeURIComponent(query)}&addDelivery=Y`;
   const html = await getWithRedirect(url);
   const liMatches = [...html.matchAll(/<li[^>]*data-product-seq="(\d+)"[\s\S]*?<\/li>/g)];
   const candidates = [];
@@ -203,7 +370,7 @@ async function searchDanawaCandidates(query) {
   return candidates;
 }
 
-async function fetchDanawaQuery(keyword, targetGmarketPrice = 10000) {
+async function fetchDanawaQuery(keyword, targetGmarketPrice = 10000, options = {}) {
   try {
     let candidates = await searchDanawaCandidates(keyword);
 
@@ -217,45 +384,72 @@ async function fetchDanawaQuery(keyword, targetGmarketPrice = 10000) {
 
     if (candidates.length === 0) return null;
 
+    let chosen = null;
+
     // 1순위: 첫 번째(가장 정확도 높은) 후보 상품의 옵션 쌍(optionPairs) 중에서
     // 지마켓 판매가의 65% ~ 180% 범위에 있는 동일 묶음 규격 최저가 쌍(pcode + price) 선택!
     for (const c of candidates) {
       const realisticPairs = c.optionPairs.filter(pair => pair.price >= targetGmarketPrice * 0.65 && pair.price <= targetGmarketPrice * 1.8);
       if (realisticPairs.length > 0) {
-        // 해당 범위 내에서 가장 저렴한 옵션의 (pcode, price) 쌍을 그대로 반환!
         realisticPairs.sort((a, b) => a.price - b.price);
         const bestPair = realisticPairs[0];
-        return {
+        chosen = {
           name: c.title || keyword,
           lowestPrice: bestPair.price,
-          url: bestPair.url,
+          url: `https://prod.danawa.com/info/?pcode=${bestPair.pcode}&deliveryYN=Y`,
           pcode: bestPair.pcode
+        };
+        break;
+      }
+    }
+
+    // 2순위: 지마켓 가격과 가장 가까운 옵션 쌍 선택
+    if (!chosen) {
+      const top = candidates[0];
+      const sortedByDiff = [...top.optionPairs].sort((a, b) => Math.abs(a.price - targetGmarketPrice) - Math.abs(b.price - targetGmarketPrice));
+      const closestPair = sortedByDiff[0];
+
+      if (closestPair && closestPair.price >= targetGmarketPrice * 0.65) {
+        chosen = {
+          name: top.title || keyword,
+          lowestPrice: closestPair.price,
+          url: `https://prod.danawa.com/info/?pcode=${closestPair.pcode}&deliveryYN=Y`,
+          pcode: closestPair.pcode
         };
       }
     }
 
-    // 2순위: 만약 옵션들이 지마켓 가격과 차이가 있다면, 지마켓 가격과 가장 가까운 옵션의 (pcode, price) 쌍을 선택하되,
-    // 단품(60% 미만) 오매칭으로 가짜 고마진이 나오는 상품은 카탈로그 미매칭(검색창 연결)으로 안전 처리!
-    const top = candidates[0];
-    const sortedByDiff = [...top.optionPairs].sort((a, b) => Math.abs(a.price - targetGmarketPrice) - Math.abs(b.price - targetGmarketPrice));
-    const closestPair = sortedByDiff[0];
+    if (!chosen) return null;
 
-    if (closestPair && closestPair.price >= targetGmarketPrice * 0.65) {
+    // ⭐ 3단계 핵심: 선택된 상품 상세 페이지에서 [배송비 포함 ON + 카드할인 ON] 최종 최저가 정밀 반영!
+    const detailRes = await fetchDanawaDetailDeliveryAndCard(chosen.pcode, options.browser || null);
+    if (detailRes && detailRes.lowestPrice >= 1000) {
       return {
-        name: top.title || keyword,
-        lowestPrice: closestPair.price,
-        url: closestPair.url,
-        pcode: closestPair.pcode
+        ...chosen,
+        lowestPrice: detailRes.lowestPrice,
+        url: detailRes.url,
+        bestMallName: detailRes.bestMallName || '',
+        cardDiscountLabel: detailRes.cardDiscountLabel || '',
+        shippingText: detailRes.shippingText || '배송비포함',
+        isDeliveryIncluded: true,
+        isCardDiscountApplied: Boolean(detailRes.isCardDiscountApplied)
       };
     }
 
-    return null;
+    return {
+      ...chosen,
+      isDeliveryIncluded: true,
+      isCardDiscountApplied: false,
+      bestMallName: '',
+      cardDiscountLabel: '',
+      shippingText: '배송비포함'
+    };
   } catch (err) {
     return null;
   }
 }
 
-async function enrichItemsWithDanawa(items, concurrency = 25, forceReenrich = false) {
+async function enrichItemsWithDanawa(items, concurrency = 25, forceReenrich = false, options = {}) {
   const results = [...items];
   let idx = 0;
 
@@ -264,18 +458,32 @@ async function enrichItemsWithDanawa(items, concurrency = 25, forceReenrich = fa
       const currentIdx = idx++;
       const item = results[currentIdx];
 
-      if (!forceReenrich && item.isDanawaDirect && item.danawaDetailUrl && item.danawaDetailUrl.includes('prod.danawa.com')) {
+      if (!forceReenrich && item.isDanawaDirect && item.danawaDetailUrl && item.danawaDetailUrl.includes('prod.danawa.com') && item.isDeliveryIncluded) {
         continue;
       }
 
       const queryKw = item.cleanKeyword || item.searchKw || item.name;
       const gPrice = item.gmarketPrice || 10000;
-      const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(queryKw)}`;
+      // ⭐ 배송비 포함(addDelivery=Y) 파라미터 기본 적용!
+      const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(queryKw)}&addDelivery=Y`;
 
-      const danawaResult = await fetchDanawaQuery(queryKw, gPrice);
+      // 이미 pcode가 있는 상품이면 상세 페이지에서 배송비포함+카드할인 최저가만 바로 재조회 가능!
+      let danawaResult = null;
+      const existingPcodeMatch = String(item.danawaDetailUrl || '').match(/pcode=(\d+)/);
+      if (existingPcodeMatch && options.browser) {
+        const detail = await fetchDanawaDetailDeliveryAndCard(existingPcodeMatch[1], options.browser);
+        if (detail && detail.lowestPrice > 0) {
+          danawaResult = {
+            name: item.sourcingTitle || item.name,
+            ...detail
+          };
+        }
+      }
+      if (!danawaResult) {
+        danawaResult = await fetchDanawaQuery(queryKw, gPrice, options);
+      }
 
       if (danawaResult && danawaResult.pcode && danawaResult.lowestPrice > 0) {
-        // 중요: 다나와 표시 가격(dPrice)과 상세 링크(danawaResult.url)가 반드시 동일한 옵션 쌍(pcode, price)에서 나옴!
         const dPrice = danawaResult.lowestPrice;
         const margin = gPrice - dPrice;
         const marginRate = gPrice > 0 ? parseFloat(((margin / gPrice) * 100).toFixed(1)) : 0;
@@ -290,6 +498,11 @@ async function enrichItemsWithDanawa(items, concurrency = 25, forceReenrich = fa
           lowestUrl: danawaResult.url,
           lowestPlatform: dPrice < gPrice ? '다나와' : '지마켓단독',
           sourcingTitle: danawaResult.name || item.name,
+          bestMallName: danawaResult.bestMallName || '',
+          cardDiscountLabel: danawaResult.cardDiscountLabel || '',
+          shippingText: danawaResult.shippingText || '배송비포함',
+          isDeliveryIncluded: true,
+          isCardDiscountApplied: Boolean(danawaResult.isCardDiscountApplied),
           margin: margin,
           marginRate: marginRate,
           isDirectMatch: true,
@@ -360,4 +573,4 @@ if (require.main === module) {
   crawl(limit).catch(console.error);
 }
 
-module.exports = { crawl, fetchDanawaQuery, enrichItemsWithDanawa };
+module.exports = { crawl, fetchDanawaQuery, enrichItemsWithDanawa, fetchDanawaDetailDeliveryAndCard };

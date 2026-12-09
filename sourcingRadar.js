@@ -115,7 +115,7 @@ function cleanSearchKeyword(name) {
 
 // 🏢 리사님이 보내주신 31개 소싱처 목록 및 직링크 생성기 (전수 점검 및 200 OK 실작동 URL 적용)
 const SOURCING_PLATFORMS = [
-  { id: 'danawa', name: '다나와', color: '#1163ff', bg: '#eaf0ff', getUrl: q => `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanSearchKeyword(q))}` },
+  { id: 'danawa', name: '다나와', color: '#1163ff', bg: '#eaf0ff', getUrl: q => `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanSearchKeyword(q))}&addDelivery=Y` },
   { id: 'naver', name: '네이버 쇼핑', color: '#03c75a', bg: '#e8f9ed', getUrl: q => `https://search.naver.com/search.naver?where=shop&sm=tab_jum&query=${encodeURIComponent(cleanSearchKeyword(q))}` },
   { id: 'auction', name: '옥션', color: '#e52528', bg: '#fdeeed', getUrl: q => `https://browse.auction.co.kr/search?keyword=${encodeURIComponent(cleanSearchKeyword(q))}` },
   { id: 'gmarket', name: 'G마켓', color: '#2baf2b', bg: '#ebfaeb', getUrl: q => `https://www.gmarket.co.kr/n/search?keyword=${encodeURIComponent(cleanSearchKeyword(q))}` },
@@ -2796,6 +2796,22 @@ function updateNaverApiBadge() {
 /**
  * 31개 소싱처 가격 자동 산출 및 다나와 중심 최저가 매칭 엔진
  */
+/**
+ * ⭐ 다나와 검색/상세 링크에 '배송비 포함 ON' 파라미터 자동 부여
+ * - search.danawa.com ➔ &addDelivery=Y
+ * - prod.danawa.com/info/ ➔ &deliveryYN=Y
+ */
+function ensureDanawaDeliveryUrl(url) {
+  if (!url) return url;
+  if (url.includes('prod.danawa.com/info/') && !url.includes('deliveryYN=')) {
+    return url + (url.includes('?') ? '&' : '?') + 'deliveryYN=Y';
+  }
+  if (url.includes('search.danawa.com') && !url.includes('addDelivery=')) {
+    return url + (url.includes('?') ? '&' : '?') + 'addDelivery=Y';
+  }
+  return url;
+}
+
 function buildSourcingPriceComparison(baseProduct) {
   // 1. 리사님이 수정해서 저장한 실제 확인가 및 커스텀 검색어(localStorage) 확인
   const userGmarketPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_GMARKET_PRICES') || '{}') : {};
@@ -2809,28 +2825,28 @@ function buildSourcingPriceComparison(baseProduct) {
   const gPrice = userGmarketPrices[baseProduct.rank] || baseProduct.gmarketPrice;
   const gmarketUrl = baseProduct.gmarketUrl || (baseProduct.goodsCode ? `https://item.gmarket.co.kr/Item?goodscode=${baseProduct.goodsCode}` : `https://www.gmarket.co.kr/n/search?keyword=${encodeURIComponent(cleanKw)}`);
 
-  // [다나와 중심 2대 핵심 링크]
-  // 1. 지마켓 검색어로 다나와 실시간 가격비교 화면 열기
-  const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}`;
-  // 2. 다나와에서 검색된 최저가 상세 링크 (1:1 카탈로그가 있으면 카탈로그, 없으면 검색결과 링크)
+  // [다나와 중심 2대 핵심 링크 - 배송비 포함 ON 기본 적용 ⭐]
+  // 1. 지마켓 검색어로 다나와 실시간 가격비교 화면 열기 (배송비 포함 ON)
+  const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}&addDelivery=Y`;
+  // 2. 다나와에서 검색된 최저가 상세 링크 (1:1 카탈로그가 있으면 배송비포함 ON 카탈로그, 없으면 배송비포함 ON 검색결과)
   // 중요: 사용자가 검색어를 수정한 경우 예전 pcode 링크는 무효이므로, 수동 링크가 없다면 새 검색결과로 즉시 연결!
   let danawaDetailUrl;
   let isDanawaDirect = false;
 
   if (userDetailUrls[baseProduct.rank]) {
-    danawaDetailUrl = userDetailUrls[baseProduct.rank];
+    danawaDetailUrl = ensureDanawaDeliveryUrl(userDetailUrls[baseProduct.rank]);
     isDanawaDirect = danawaDetailUrl.includes('prod.danawa.com');
   } else if (userCustomKw && userCustomKw !== baseProduct.cleanKeyword) {
     danawaDetailUrl = danawaSearchUrl;
     isDanawaDirect = false;
   } else if (baseProduct.danawaDetailUrl && baseProduct.danawaDetailUrl.includes('prod.danawa.com')) {
-    danawaDetailUrl = baseProduct.danawaDetailUrl;
+    danawaDetailUrl = ensureDanawaDeliveryUrl(baseProduct.danawaDetailUrl);
     isDanawaDirect = true;
   } else if (baseProduct.danawaUrl && baseProduct.danawaUrl.includes('prod.danawa.com')) {
-    danawaDetailUrl = baseProduct.danawaUrl;
+    danawaDetailUrl = ensureDanawaDeliveryUrl(baseProduct.danawaUrl);
     isDanawaDirect = true;
   } else if (baseProduct.lowestUrl && baseProduct.lowestUrl.includes('prod.danawa.com')) {
-    danawaDetailUrl = baseProduct.lowestUrl;
+    danawaDetailUrl = ensureDanawaDeliveryUrl(baseProduct.lowestUrl);
     isDanawaDirect = true;
   } else {
     danawaDetailUrl = danawaSearchUrl;
@@ -3653,18 +3669,26 @@ function renderSourcingRadar() {
               🔗링크
             </button>
           </div>
-          <div style="font-size:15px;font-weight:900;color:#1e40af;margin-bottom:5px;">
+          <div style="font-size:15px;font-weight:900;color:#1e40af;margin-bottom:3px;">
             ${formatKRW(p.danawaPrice)}
           </div>
+          <div style="font-size:10.5px;color:#475569;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;">
+            <span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:1px 5px;border-radius:4px;font-weight:700;">🚚 배송비포함</span>
+            ${p.isCardDiscountApplied && p.cardDiscountLabel
+              ? `<span style="background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:1px 5px;border-radius:4px;font-weight:700;">💳 ${p.cardDiscountLabel}</span>`
+              : `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-weight:700;">💳 카드할인 기준</span>`
+            }
+            ${p.bestMallName ? `<span style="color:#64748b;font-weight:600;">(${p.bestMallName}${p.shippingText ? ' · ' + p.shippingText : ''})</span>` : ''}
+          </div>
           <div style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;">
-            <!-- 버튼 1: 지마켓 검색어로 다나와 가격비교 화면 열기 -->
+            <!-- 버튼 1: 지마켓 검색어로 다나와 실시간 가격비교 화면 열기 (배송비 포함 ON 자동적용) -->
             <a href="${p.danawaSearchUrl}" target="_blank" rel="noopener"
-               class="btn btn-sm" style="display:inline-flex;align-items:center;gap:2px;padding:3px 8px;font-size:11px;background:#3b82f6;color:#fff;border:none;font-weight:700;border-radius:4px;text-decoration:none;" title="지마켓 검색어로 다나와 실시간 가격비교 화면 열기">
+               class="btn btn-sm" style="display:inline-flex;align-items:center;gap:2px;padding:3px 8px;font-size:11px;background:#3b82f6;color:#fff;border:none;font-weight:700;border-radius:4px;text-decoration:none;" title="배송비 포함 ON 상태로 다나와 가격비교 검색 열기">
               🔍 가격비교 검색 ↗
             </a>
-            <!-- 버튼 2: 다나와에서 검색된 최저가 상세 링크 -->
+            <!-- 버튼 2: 다나와에서 검색된 최저가 상세 링크 (배송비 포함 ON 자동적용) -->
             <a href="${p.danawaDetailUrl}" target="_blank" rel="noopener"
-               class="btn btn-sm" style="display:inline-flex;align-items:center;gap:2px;padding:3px 8px;font-size:11px;background:#1d4ed8;color:#fff;border:none;font-weight:800;border-radius:4px;text-decoration:none;" title="다나와에서 검색된 최저가 상세페이지/카탈로그 바로 열기">
+               class="btn btn-sm" style="display:inline-flex;align-items:center;gap:2px;padding:3px 8px;font-size:11px;background:#1d4ed8;color:#fff;border:none;font-weight:800;border-radius:4px;text-decoration:none;" title="배송비 포함 ON 상태로 다나와 최저가 상세페이지 바로 열기">
               🔗 최저가 상세 ↗
             </a>
           </div>

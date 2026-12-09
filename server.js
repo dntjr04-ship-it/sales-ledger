@@ -193,7 +193,7 @@ function fetchNaverShoppingHtml(query) {
 
 function fetchDanawaShoppingHtml(query) {
   return new Promise((resolve, reject) => {
-    const danawaUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(query)}&sort=savemin`;
+    const danawaUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(query)}&sort=priceASC&addDelivery=Y`;
     const reqOptions = {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',

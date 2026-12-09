@@ -354,8 +354,13 @@ async function scrapeGmarketBest100(limit = 100, groupCode = '100000000', subGro
         const cleanKw = (prevMatch && prevMatch.cleanKeyword) ? prevMatch.cleanKeyword : deriveCleanKeyword(name);
         const category = classifyGmarketItem(name, categoryLabel.split('>')[0].trim());
 
-        const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}`;
-        const danawaDetailUrl = (prevMatch && prevMatch.danawaDetailUrl) ? prevMatch.danawaDetailUrl : danawaSearchUrl;
+        const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}&addDelivery=Y`;
+        let danawaDetailUrl = (prevMatch && prevMatch.danawaDetailUrl) ? prevMatch.danawaDetailUrl : danawaSearchUrl;
+        if (danawaDetailUrl.includes('prod.danawa.com/info/') && !danawaDetailUrl.includes('deliveryYN=')) {
+          danawaDetailUrl += (danawaDetailUrl.includes('?') ? '&' : '?') + 'deliveryYN=Y';
+        } else if (danawaDetailUrl.includes('search.danawa.com') && !danawaDetailUrl.includes('addDelivery=')) {
+          danawaDetailUrl += (danawaDetailUrl.includes('?') ? '&' : '?') + 'addDelivery=Y';
+        }
         const isDanawaDirect = Boolean(prevMatch && prevMatch.isDanawaDirect);
         const danawaPrice = (prevMatch && prevMatch.danawaPrice) ? prevMatch.danawaPrice : realGmarketPrice;
 
@@ -397,7 +402,7 @@ async function scrapeGmarketBest100(limit = 100, groupCode = '100000000', subGro
       try {
         const { enrichItemsWithDanawa } = require('./crawler.js');
         if (typeof enrichItemsWithDanawa === 'function') {
-          const top20 = await enrichItemsWithDanawa(finalItems.slice(0, 20), 20);
+          const top20 = await enrichItemsWithDanawa(finalItems.slice(0, 20), 4, false, { browser });
           finalItems = [...top20, ...finalItems.slice(20)];
         }
       } catch (danawaErr) {
