@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T10:39:07.214Z",
+  "updatedAt": "2026-12-09T12:08:55.301Z",
   "categoryLabel": "전체 베스트 100위",
   "groupCode": "100000000",
   "subGroupCode": "ALL",
@@ -52,14 +52,15 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=3924195&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=3924195&deliveryYN=Y",
       "lowestPlatform": "다나와",
-      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 400개입",
+      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 400개입 (1개)",
       "margin": -1940,
       "marginRate": -3.8,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "imageUrl": "https://gdimg.gmarket.co.kr/3034651978/still",
       "deliveryFee": 0,
-      "collectedAt": "2026-11-23T04:54:48.515Z"
+      "collectedAt": "2026-11-23T04:54:48.515Z",
+      "qtyVerified": true
     },
     {
       "rank": 3,
@@ -258,7 +259,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=104694650&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=104694650&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "대건명가 엄마가 보낸 돼지국밥 630g",
+      "sourcingTitle": "대건명가 엄마가 보낸 돼지국밥 630g (5개)",
       "margin": -290,
       "marginRate": -1.5,
       "isDirectMatch": true,
@@ -270,7 +271,8 @@
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 10,
@@ -352,7 +354,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=109549889&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=109549889&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "더싱싱 HACCP 난각번호 1번 유정란 60구",
+      "sourcingTitle": "더싱싱 HACCP 난각번호 1번 유정란 60구 (1개)",
       "margin": -2930,
       "marginRate": -14.4,
       "isDirectMatch": true,
@@ -364,7 +366,8 @@
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 13,
@@ -418,7 +421,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=4717661&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=4717661&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "동서식품 맥심 화이트골드 믹스 스틱 400개입",
+      "sourcingTitle": "동서식품 맥심 화이트골드 믹스 스틱 400개입 (1개)",
       "margin": -810,
       "marginRate": -1.6,
       "isDirectMatch": true,
@@ -430,7 +433,8 @@
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 15,
@@ -510,18 +514,18 @@
       "badge": "인기",
       "gmarketPrice": 11410,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4691592365",
-      "danawaPrice": 14860,
-      "lowestPrice": 14860,
-      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%B0%B9%EC%8C%80%20%EB%88%84%EB%A3%BD%EC%A7%80%20%EC%8C%80%EA%B3%BC%EC%9E%90%20300g%2012%EB%B4%89&addDelivery=Y",
-      "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124754439&deliveryYN=Y",
-      "danawaUrl": "https://prod.danawa.com/info/?pcode=124754439&deliveryYN=Y",
-      "lowestUrl": "https://prod.danawa.com/info/?pcode=124754439&deliveryYN=Y",
+      "danawaPrice": 11410,
+      "lowestPrice": 11410,
+      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%B0%B9%EC%8C%80%20%EB%88%84%EB%A3%BD%EC%A7%80%20%EC%8C%80%EA%B3%BC%EC%9E%90%20300g%2060%EB%B4%89%202%2B2%2B1%ED%8C%A9&addDelivery=Y",
+      "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%B0%B9%EC%8C%80%20%EB%88%84%EB%A3%BD%EC%A7%80%20%EC%8C%80%EA%B3%BC%EC%9E%90%20300g%2060%EB%B4%89%202%2B2%2B1%ED%8C%A9&addDelivery=Y",
+      "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%B0%B9%EC%8C%80%20%EB%88%84%EB%A3%BD%EC%A7%80%20%EC%8C%80%EA%B3%BC%EC%9E%90%20300g%2060%EB%B4%89%202%2B2%2B1%ED%8C%A9&addDelivery=Y",
+      "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%B0%B9%EC%8C%80%20%EB%88%84%EB%A3%BD%EC%A7%80%20%EC%8C%80%EA%B3%BC%EC%9E%90%20300g%2060%EB%B4%89%202%2B2%2B1%ED%8C%A9&addDelivery=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "가선기획 찹쌀 누룽지 쌀과자 스낵 300g 골라담기",
-      "margin": -3450,
-      "marginRate": -30.2,
+      "sourcingTitle": "",
+      "margin": 0,
+      "marginRate": 0,
       "isDirectMatch": true,
-      "isDanawaDirect": true,
+      "isDanawaDirect": false,
       "imageUrl": "https://gdimg.gmarket.co.kr/4691592365/still",
       "deliveryFee": 0,
       "collectedAt": "2026-12-09T03:33:51.499Z",
@@ -529,7 +533,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 18,
@@ -738,7 +743,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=17010353&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=17010353&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "스파클 생수 무라벨 500ml",
+      "sourcingTitle": "스파클 생수 무라벨 500ml (100개)",
       "margin": -600,
       "marginRate": -3.6,
       "isDirectMatch": true,
@@ -750,7 +755,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 25,
@@ -797,18 +803,18 @@
       "badge": "인기",
       "gmarketPrice": 28800,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4845742598",
-      "danawaPrice": 48300,
-      "lowestPrice": 48300,
-      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%93%9D%EA%B7%BC%ED%8C%8C%ED%8B%B0%20%EC%8A%A4%ED%8C%80%20%ED%86%B5%20100g%2012%ED%8C%A9&addDelivery=Y",
-      "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=76400084&deliveryYN=Y",
-      "danawaUrl": "https://prod.danawa.com/info/?pcode=76400084&deliveryYN=Y",
-      "lowestUrl": "https://prod.danawa.com/info/?pcode=76400084&deliveryYN=Y",
+      "danawaPrice": 28800,
+      "lowestPrice": 28800,
+      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%93%9D%EA%B7%BC%ED%8C%8C%ED%8B%B0%20%EC%8A%A4%ED%8C%80%20%ED%86%B5%20100g%2012%ED%8C%A9%2B12%ED%8C%A9&addDelivery=Y",
+      "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%93%9D%EA%B7%BC%ED%8C%8C%ED%8B%B0%20%EC%8A%A4%ED%8C%80%20%ED%86%B5%20100g%2012%ED%8C%A9%2B12%ED%8C%A9&addDelivery=Y",
+      "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%93%9D%EA%B7%BC%ED%8C%8C%ED%8B%B0%20%EC%8A%A4%ED%8C%80%20%ED%86%B5%20100g%2012%ED%8C%A9%2B12%ED%8C%A9&addDelivery=Y",
+      "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%93%9D%EA%B7%BC%ED%8C%8C%ED%8B%B0%20%EC%8A%A4%ED%8C%80%20%ED%86%B5%20100g%2012%ED%8C%A9%2B12%ED%8C%A9&addDelivery=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "이지쿡 득근파티 스팀 슬라이스 닭가슴살 블랙페퍼 100g",
-      "margin": -19500,
-      "marginRate": -67.7,
+      "sourcingTitle": "",
+      "margin": 0,
+      "marginRate": 0,
       "isDirectMatch": true,
-      "isDanawaDirect": true,
+      "isDanawaDirect": false,
       "imageUrl": "https://gdimg.gmarket.co.kr/4845742598/still",
       "deliveryFee": 0,
       "collectedAt": "2026-12-09T03:33:51.499Z",
@@ -816,7 +822,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 27,
@@ -931,14 +938,15 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=3924195&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=3924195&deliveryYN=Y",
       "lowestPlatform": "다나와",
-      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 400개입",
+      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 400개입 (1개)",
       "margin": -1940,
       "marginRate": -3.8,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "imageUrl": "https://gdimg.gmarket.co.kr/1918397845/still",
       "deliveryFee": 0,
-      "collectedAt": "2026-11-23T04:54:48.518Z"
+      "collectedAt": "2026-11-23T04:54:48.518Z",
+      "qtyVerified": true
     },
     {
       "rank": 31,
@@ -1147,7 +1155,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=122829291&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=122829291&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "나비잠 NEW 슈퍼드라이 오버나이트 팬티 점보형-공용",
+      "sourcingTitle": "나비잠 NEW 슈퍼드라이 오버나이트 팬티 점보형-공용 (108매)",
       "margin": -11070,
       "marginRate": -31.1,
       "isDirectMatch": true,
@@ -1159,7 +1167,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 38,
@@ -1180,7 +1189,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=1239708&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=1239708&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "농심 육개장 사발면 86g",
+      "sourcingTitle": "농심 육개장 사발면 86g (24개)",
       "margin": -90,
       "marginRate": -0.5,
       "isDirectMatch": true,
@@ -1192,7 +1201,8 @@
       "cardDiscountLabel": "삼성카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 39,
@@ -1352,7 +1362,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 44,
@@ -1521,21 +1532,25 @@
       "badge": "인기",
       "gmarketPrice": 17360,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2576135581",
-      "danawaPrice": 32040,
-      "lowestPrice": 32040,
+      "danawaPrice": 17360,
+      "lowestPrice": 17360,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%88%A8%20%ED%95%B8%EB%93%9C%ED%83%80%EC%98%AC%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC%205000%EB%A7%A4&addDelivery=Y",
-      "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=115094864&deliveryYN=Y",
-      "danawaUrl": "https://prod.danawa.com/info/?pcode=115094864&deliveryYN=Y",
-      "lowestUrl": "https://prod.danawa.com/info/?pcode=115094864&deliveryYN=Y",
-      "lowestPlatform": "다나와",
-      "sourcingTitle": "숨 천연펄프 핸드타월 (초록)",
-      "margin": -14680,
-      "marginRate": -84.6,
+      "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%88%A8%20%ED%95%B8%EB%93%9C%ED%83%80%EC%98%AC%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC%205000%EB%A7%A4&addDelivery=Y",
+      "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%88%A8%20%ED%95%B8%EB%93%9C%ED%83%80%EC%98%AC%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC%205000%EB%A7%A4&addDelivery=Y",
+      "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%88%A8%20%ED%95%B8%EB%93%9C%ED%83%80%EC%98%AC%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC%205000%EB%A7%A4&addDelivery=Y",
+      "lowestPlatform": "지마켓단독",
+      "sourcingTitle": "",
+      "margin": 0,
+      "marginRate": 0,
       "isDirectMatch": true,
-      "isDanawaDirect": true,
+      "isDanawaDirect": false,
       "imageUrl": "https://gdimg.gmarket.co.kr/2576135581/still",
       "deliveryFee": 0,
-      "collectedAt": "2026-11-23T04:54:48.519Z"
+      "collectedAt": "2026-11-23T04:54:48.519Z",
+      "qtyVerified": true,
+      "bestMallName": "",
+      "cardDiscountLabel": "",
+      "isCardDiscountApplied": false
     },
     {
       "rank": 50,
@@ -1568,7 +1583,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 51,
@@ -1582,26 +1598,27 @@
       "badge": "인기",
       "gmarketPrice": 11450,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2353495594",
-      "danawaPrice": 16000,
-      "lowestPrice": 16000,
-      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%98%AC%EB%B0%98%20%EC%96%87%EC%9D%80%ED%94%BC%EC%9D%B8%EC%83%9D%EC%99%95%EA%B5%90%EC%9E%90%20455gx4%ED%8C%A9&addDelivery=Y",
-      "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=12706103&deliveryYN=Y",
-      "danawaUrl": "https://prod.danawa.com/info/?pcode=12706103&deliveryYN=Y",
-      "lowestUrl": "https://prod.danawa.com/info/?pcode=12706103&deliveryYN=Y",
+      "danawaPrice": 11450,
+      "lowestPrice": 11450,
+      "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%98%AC%EB%B0%98%20%EC%96%87%EC%9D%80%ED%94%BC%EC%9D%B8%EC%83%9D%EC%99%95%EA%B5%90%EC%9E%90%20455g%204%ED%8C%A9&addDelivery=Y",
+      "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%98%AC%EB%B0%98%20%EC%96%87%EC%9D%80%ED%94%BC%EC%9D%B8%EC%83%9D%EC%99%95%EA%B5%90%EC%9E%90%20455g%204%ED%8C%A9&addDelivery=Y",
+      "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%98%AC%EB%B0%98%20%EC%96%87%EC%9D%80%ED%94%BC%EC%9D%B8%EC%83%9D%EC%99%95%EA%B5%90%EC%9E%90%20455g%204%ED%8C%A9&addDelivery=Y",
+      "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%98%AC%EB%B0%98%20%EC%96%87%EC%9D%80%ED%94%BC%EC%9D%B8%EC%83%9D%EC%99%95%EA%B5%90%EC%9E%90%20455g%204%ED%8C%A9&addDelivery=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "신세계푸드 올반 얇은피 인생왕교자 210g",
-      "margin": -4550,
-      "marginRate": -39.7,
+      "sourcingTitle": "",
+      "margin": 0,
+      "marginRate": 0,
       "isDirectMatch": true,
-      "isDanawaDirect": true,
+      "isDanawaDirect": false,
       "imageUrl": "https://gdimg.gmarket.co.kr/2353495594/still",
       "deliveryFee": 0,
       "collectedAt": "2026-12-09T03:33:51.499Z",
       "bestMallName": "",
-      "cardDiscountLabel": "삼성카드",
+      "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 52,
@@ -1629,7 +1646,8 @@
       "isDanawaDirect": true,
       "imageUrl": "https://gdimg.gmarket.co.kr/4909413591/still",
       "deliveryFee": 0,
-      "collectedAt": "2026-11-23T04:54:59.264Z"
+      "collectedAt": "2026-11-23T04:54:59.264Z",
+      "qtyVerified": true
     },
     {
       "rank": 53,
@@ -1909,7 +1927,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=32579327&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=32579327&deliveryYN=Y",
       "lowestPlatform": "다나와",
-      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 190개입",
+      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 190개입 (1개)",
       "margin": 270,
       "marginRate": 1,
       "isDirectMatch": true,
@@ -1921,7 +1939,8 @@
       "cardDiscountLabel": "삼성카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 62,
@@ -2092,7 +2111,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=4230059&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=4230059&deliveryYN=Y",
       "lowestPlatform": "다나와",
-      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 210개입",
+      "sourcingTitle": "동서식품 맥심 모카골드 마일드 커피믹스 스틱 210개입 (1개)",
       "margin": 1900,
       "marginRate": 6.2,
       "isDirectMatch": true,
@@ -2104,7 +2123,8 @@
       "cardDiscountLabel": "삼성카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 68,
@@ -2379,7 +2399,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=16468715&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=16468715&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "사미헌 한끼 갈비탕 700g",
+      "sourcingTitle": "사미헌 한끼 갈비탕 700g (5개)",
       "margin": -3880,
       "marginRate": -10.7,
       "isDirectMatch": true,
@@ -2391,7 +2411,8 @@
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 77,
@@ -2405,26 +2426,27 @@
       "badge": "인기",
       "gmarketPrice": 22500,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2260661525",
-      "danawaPrice": 29800,
-      "lowestPrice": 29800,
+      "danawaPrice": 22500,
+      "lowestPrice": 22500,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%A0%88%EC%93%B0%EB%B9%84%20%EB%A7%88%EC%9D%BC%EB%93%9C%20%EC%BA%94%EC%BB%A4%ED%94%BC%20175ml%2060%EC%BA%94&addDelivery=Y",
-      "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=1721580&deliveryYN=Y",
-      "danawaUrl": "https://prod.danawa.com/info/?pcode=1721580&deliveryYN=Y",
-      "lowestUrl": "https://prod.danawa.com/info/?pcode=1721580&deliveryYN=Y",
+      "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%A0%88%EC%93%B0%EB%B9%84%20%EB%A7%88%EC%9D%BC%EB%93%9C%20%EC%BA%94%EC%BB%A4%ED%94%BC%20175ml%2060%EC%BA%94&addDelivery=Y",
+      "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%A0%88%EC%93%B0%EB%B9%84%20%EB%A7%88%EC%9D%BC%EB%93%9C%20%EC%BA%94%EC%BB%A4%ED%94%BC%20175ml%2060%EC%BA%94&addDelivery=Y",
+      "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%A0%88%EC%93%B0%EB%B9%84%20%EB%A7%88%EC%9D%BC%EB%93%9C%20%EC%BA%94%EC%BB%A4%ED%94%BC%20175ml%2060%EC%BA%94&addDelivery=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "롯데칠성음료 레쓰비 마일드 175ml",
-      "margin": -7300,
-      "marginRate": -32.4,
+      "sourcingTitle": "",
+      "margin": 0,
+      "marginRate": 0,
       "isDirectMatch": true,
-      "isDanawaDirect": true,
+      "isDanawaDirect": false,
       "imageUrl": "https://gdimg.gmarket.co.kr/2260661525/still",
       "deliveryFee": 0,
       "collectedAt": "2026-12-09T03:33:51.499Z",
       "bestMallName": "",
-      "cardDiscountLabel": "NH농협카드",
+      "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 78,
@@ -2490,7 +2512,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 80,
@@ -2589,7 +2612,8 @@
       "cardDiscountLabel": "",
       "shippingText": "배송비포함",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 83,
@@ -2688,7 +2712,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 86,
@@ -2892,7 +2917,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=14756399&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=14756399&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "광동제약 제주 삼다수 그린 500ml",
+      "sourcingTitle": "광동제약 제주 삼다수 그린 500ml (40개)",
       "margin": -1960,
       "marginRate": -12.3,
       "isDirectMatch": true,
@@ -2904,7 +2929,8 @@
       "cardDiscountLabel": "롯데ON",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 93,
@@ -2958,7 +2984,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=122829291&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=122829291&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "나비잠 NEW 슈퍼드라이 오버나이트 팬티 점보형-공용",
+      "sourcingTitle": "나비잠 NEW 슈퍼드라이 오버나이트 팬티 점보형-공용 (108매)",
       "margin": -11070,
       "marginRate": -31.1,
       "isDirectMatch": true,
@@ -2970,7 +2996,8 @@
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": false
+      "isCardDiscountApplied": false,
+      "qtyVerified": true
     },
     {
       "rank": 95,
@@ -2991,7 +3018,7 @@
       "danawaUrl": "https://prod.danawa.com/info/?pcode=3601265&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=3601265&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
-      "sourcingTitle": "동화약품 부채표 까스활 75ml",
+      "sourcingTitle": "동화약품 부채표 까스활 75ml (20개)",
       "margin": -1420,
       "marginRate": -10.3,
       "isDirectMatch": true,
@@ -3003,7 +3030,8 @@
       "cardDiscountLabel": "삼성카드",
       "shippingText": "무료배송",
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true
+      "isCardDiscountApplied": true,
+      "qtyVerified": true
     },
     {
       "rank": 96,
