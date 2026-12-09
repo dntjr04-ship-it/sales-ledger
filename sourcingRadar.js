@@ -3151,8 +3151,9 @@ function hasCatalogQuantityConflict(kw, title) {
   if (parenQty) {
     const hn = parseInt(parenQty[1], 10);
     const hu = normU(parenQty[2]);
-    const outer = kwNums.find(x => ['개', '입', '박스', '통', '팩', '세트', '병', '캔', '봉', '판'].includes(x.u)) || kwNums[kwNums.length - 1];
-    const sameG = (a, b) => a === b || (['개', '입', '통', '박스'].includes(a) && ['개', '입', '통', '박스'].includes(b));
+    const outer = kwNums.find(x => ['팩', '박스', '통', '세트', '병', '캔', '봉', '판', '개', '입'].includes(x.u)) || kwNums[kwNums.length - 1];
+    const packSet = new Set(['개', '입', '팩', '봉', '캔', '병', '통', '박스', '세트', '판']);
+    const sameG = (a, b) => a === b || (packSet.has(a) && packSet.has(b));
     if (outer && sameG(outer.u, hu) && outer.n !== hn) {
       const inner = titleNums.find(x => x.u === outer.u && x.n !== hn);
       if (!(inner && inner.n * hn === outer.n)) return true;

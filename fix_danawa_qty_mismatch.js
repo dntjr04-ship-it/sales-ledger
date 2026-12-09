@@ -28,19 +28,16 @@ function extractUnitNums(text) {
 
 function sameUnitGroup(u1, u2) {
   if (u1 === u2) return true;
-  const g1 = new Set(['개', '입', '통', '병', '봉', '팩', '박스']);
-  // 정/캡슐/포/구/롤/매/T는 고유 단위
-  if ((u1 === '개' || u1 === '입') && (u2 === '개' || u2 === '입')) return true;
-  if ((u1 === '개' || u1 === '통' || u1 === '박스') && (u2 === '개' || u2 === '통' || u2 === '박스')) return true;
-  return false;
+  // 다나와는 팩/봉/캔/병/통/박스/입/세트를 괄호 옵션에서 '(10개)' 또는 '(10팩)' 등으로 혼용 표기함!
+  const packUnits = new Set(['개', '입', '팩', '봉', '캔', '병', '통', '박스', '세트', '판']);
+  return packUnits.has(u1) && packUnits.has(u2);
 }
 
-// 검색어에서 다나와 옵션 수량으로 매칭해야 할 핵심 개수 추출 (예: '120정 3개' -> {n:3, u:'개'}, '200ml 48팩' -> {n:48, u:'팩'})
+// 검색어에서 다나와 옵션 수량으로 매칭해야 할 핵심 개수 추출 (예: '120정 3개' -> {n:3, u:'개'}, '70매 20팩' -> {n:20, u:'팩'})
 function extractTargetPackQty(kw) {
   const nums = extractUnitNums(kw);
   if (nums.length === 0) return null;
-  // '120정 3개', '60캡슐 3개', '30캡슐 3박스'처럼 (정/캡슐/매/롤) + (개/박스/통/팩)이면 뒤의 묶음 수량이 다나와 옵션 수량!
-  const outer = nums.find(x => ['개', '입', '박스', '통', '팩', '세트', '병', '캔', '봉', '판'].includes(x.u));
+  const outer = nums.find(x => ['팩', '박스', '통', '세트', '병', '캔', '봉', '판', '개', '입'].includes(x.u));
   if (outer) return outer;
   return nums[nums.length - 1];
 }
@@ -289,13 +286,12 @@ async function searchCorrectPcodeViaBrowser(query, gPrice, browser) {
 }
 
 async function run() {
+  const liveOnly = process.argv.includes('--live-only');
   const live = JSON.parse(fs.readFileSync(LIVE_JSON_PATH, 'utf8'));
   const cache = JSON.parse(fs.readFileSync(CACHE_JSON_PATH, 'utf8'));
 
-  // 1) 의심 후보 수집:
-  //    (A) sourcingTitle과 cleanKeyword 수량이 이미 다른 항목들
-  //    (B) 검색어에 'X 2개/3개/4개/2박스/3박스/6박스/2통/4통/6통' 등 멀티팩인데 지마켓가 대비 다나와가가 85% 미만인 항목들 (가공식품 + 전체베스트 + 건강식품 우선!)
-  const candidateMap = new Map(); // goodsCode -> item
+  // 마진 플러스(danawaPrice < gmarketPrice)이거나 수량 불일치가 의심되는 모든 멀티팩 상품 검수 (아직 h1 검증 안 된 것 전체!)
+  const candidateMap = new Map();
   const addIfSuspect = (it) => {
     if (!it || !it.name || !it.goodsCode) return;
     const m = String(it.danawaDetailUrl || '').match(/pcode=(\d+)/);
@@ -304,12 +300,12 @@ async function run() {
 
     const kw = it.cleanKeyword || '';
     const title = it.sourcingTitle || '';
-    const ratio = it.gmarketPrice > 0 ? (it.danawaPrice / it.gmarketPrice) : 1;
     const hasTitleMismatch = isDanawaH1QtyMismatch(kw, title);
     const hasMulti = /(?:[2-9]|\d{2,})\s*(?:개|입|팩|봉|캔|병|롤|매|구|포|박스|세트|통|판)(?![가-힣])/.test(kw);
-    const isSuspiciousPrice = hasMulti && ratio < 0.82;
+    const hasPositiveMargin = (it.danawaPrice || 0) > 0 && (it.danawaPrice || 0) < (it.gmarketPrice || 0);
+    const alreadyVerifiedH1 = /\(\d+\s*(?:개|팩|박스|통|병|캔|봉|입|포|정|캡슐|롤|매|구|세트)\)/.test(title);
 
-    if (hasTitleMismatch || isSuspiciousPrice || it.name.includes('메가도스D') || it.name.includes('메가도스B')) {
+    if (hasTitleMismatch || (hasMulti && hasPositiveMargin && !alreadyVerifiedH1)) {
       candidateMap.set(it.goodsCode, {
         goodsCode: it.goodsCode,
         name: it.name,
@@ -323,11 +319,12 @@ async function run() {
   };
 
   (live.items || []).forEach(addIfSuspect);
-  // 가공식품(100000005), 신선식품(100000003), 생필품(100000007) 및 전체 캐시 포함
-  Object.values(cache).forEach(cat => (cat.items || []).forEach(addIfSuspect));
+  if (!liveOnly) {
+    Object.values(cache).forEach(cat => (cat.items || []).forEach(addIfSuspect));
+  }
 
   const targets = [...candidateMap.values()];
-  console.log(`Total suspect items to verify via Edge: ${targets.length}`);
+  console.log(`Mode: ${liveOnly ? 'LIVE-ONLY' : 'ALL-CATEGORIES'} | Total items to verify via Edge: ${targets.length}`);
 
   const { browser, proc, profileDir } = await launchEdge();
   const fixMap = new Map(); // goodsCode -> { action: 'replace'|'detach', ... }
@@ -370,6 +367,9 @@ async function run() {
             detached++;
           }
         } else {
+          if (realH1 && !realH1.includes('Access Denied')) {
+            fixMap.set(t.goodsCode, { action: 'confirm', newTitle: realH1 });
+          }
           confirmedOk++;
         }
 
@@ -389,6 +389,10 @@ async function run() {
       const fx = fixMap.get(it.goodsCode);
       const searchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(it.cleanKeyword || it.name)}&addDelivery=Y`;
       const gPrice = it.gmarketPrice || 0;
+
+      if (fx.action === 'confirm') {
+        return { ...it, sourcingTitle: fx.newTitle || it.sourcingTitle };
+      }
 
       if (fx.action === 'replace') {
         const dPrice = fx.detail.lowestPrice;

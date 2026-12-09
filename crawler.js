@@ -415,7 +415,7 @@ async function fetchDanawaQuery(keyword, targetGmarketPrice = 10000, options = {
     };
     const isSamePackUnit = (u1, u2) => {
       if (u1 === u2) return true;
-      const g = new Set(['개', '입', '통', '박스']);
+      const g = new Set(['개', '입', '팩', '봉', '캔', '병', '통', '박스', '세트', '판']);
       return g.has(u1) && g.has(u2);
     };
     const targetQty = extractTargetPackQty(keyword);
