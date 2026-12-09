@@ -110,7 +110,154 @@ function cleanSearchKeyword(name) {
     if (!res.includes(s)) res += ' ' + s;
   });
 
-  return res.replace(/\s+/g, ' ').trim() || name.substring(0, 20);
+  const baseResult = res.replace(/\s+/g, ' ').trim() || name.substring(0, 20);
+  return enrichSearchKeywordWithCount(name, baseResult);
+}
+
+// 🔢 상품명의 총 개수/곱셈/합산 수량((총24개), 6개입 X4개, 12팩+12팩, 60캡슐 X 3개 등)을 검색어에 정밀 반영
+function enrichSearchKeywordWithCount(name, oldKw) {
+  let kw = String(oldKw || '').trim();
+  if (!name) return kw;
+
+  const normUnit = (u) => {
+    if (!u) return '개';
+    const low = String(u).trim();
+    if (low === '개입') return '개';
+    if (/^ea$/i.test(low)) return '개';
+    if (/^t$/i.test(low)) return 'T';
+    if (/^p$/i.test(low)) return 'P';
+    if (/^box$/i.test(low)) return '박스';
+    return low;
+  };
+
+  const FINE_UNITS = new Set(['개', '입', '팩', '봉', '캔', '병', '롤', '매', '구', '포', '정', '캡슐', '스틱', 'T', '마리', '미', 'P', '조', '알', '장']);
+  const PACK_UNITS = new Set(['박스', '세트', '판', '통', '묶음', '번들', '곽']);
+
+  // 소수점 용량 잘림 보정 (예: 2.3kg -> 3kg, 1.25L -> 25L, 1.8g -> 8g)
+  const decVol = name.match(/(\d+\.\d+)\s*(kg|g|ml|l|L)(?![가-힣])/i);
+  if (decVol) {
+    const fullVol = decVol[1] + decVol[2];
+    const brokenVol = decVol[1].split('.')[1] + decVol[2];
+    if (!kw.toLowerCase().includes(fullVol.toLowerCase()) && kw.toLowerCase().includes(brokenVol.toLowerCase())) {
+      kw = kw.replace(new RegExp('(?<![0-9.])' + brokenVol.replace('.', '\\.'), 'i'), fullVol);
+    }
+  }
+
+  const cleanName = name
+    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
+    .replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ')
+    .replace(/\([^)]*(?:증정|사은품|덤|리뷰이벤트)[^)]*\)/gi, ' ');
+
+  let rec = null;
+
+  // 1) 명시적 '총 N단위'
+  const totalMatches = [];
+  const totalRe = /총\s*(?:(\d+(?:\.\d+)?)\s*(박스|세트|판|통|팩)(?![가-힣])\s*)?(\d+(?:\.\d+)?)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|kg|g|ml|l|L)(?![가-힣])/gi;
+  let m;
+  while ((m = totalRe.exec(cleanName)) !== null) {
+    if (m[1] && m[2]) {
+      totalMatches.push({ num: Number(m[1]), unit: normUnit(m[2]), raw: m[1] + normUnit(m[2]) });
+    }
+    totalMatches.push({ num: Number(m[3]), unit: normUnit(m[4]), raw: m[3] + normUnit(m[4]) });
+  }
+  const totalCountOnly = totalMatches.filter(x => !/^(kg|g|ml|l)$/i.test(x.unit));
+  if (totalCountOnly.length > 0) {
+    const fine = totalCountOnly.find(x => FINE_UNITS.has(x.unit));
+    const best = fine || totalCountOnly[totalCountOnly.length - 1];
+    rec = { type: 'total', token: best.raw, num: best.num, unit: best.unit };
+  }
+
+  // 2) 곱셈 패턴: A(세부단위)[)] x B(승수단위)
+  if (!rec) {
+    const multRe = /(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통|묶음|번들)?(?![가-힣])/i;
+    const mm = cleanName.match(multRe);
+    if (mm) {
+      const a = parseInt(mm[1], 10);
+      const u1 = normUnit(mm[2]);
+      const b = parseInt(mm[3], 10);
+      const u2 = mm[4] ? normUnit(mm[4]) : '개';
+      if (b === 1) {
+        rec = { type: 'mult1', token: a + u1, num: a, unit: u1 };
+      } else if (u1 === '정' || u1 === '캡슐') {
+        rec = { type: 'multKeep', token: a + u1 + ' ' + b + u2, num: a * b, unit: u1 };
+      } else if (a * b <= 1000) {
+        rec = { type: 'multTotal', token: (a * b) + u1, num: a * b, unit: u1 };
+      }
+    }
+  }
+
+  // 3) 동일 단위 덧셈: 170T+20T, 6입+6입, 12팩+12팩, 70매+70매
+  if (!rec) {
+    const addRe = /(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*(?:\+\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣]))+/gi;
+    const am = cleanName.match(addRe);
+    if (am) {
+      const parts = [...am[0].matchAll(/(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)/gi)];
+      if (parts.length >= 2) {
+        const units = new Set(parts.map(p => normUnit(p[2])));
+        if (units.size === 1) {
+          const sum = parts.reduce((acc, p) => acc + parseInt(p[1], 10), 0);
+          const u = normUnit(parts[0][2]);
+          rec = { type: 'sum', token: sum + u, num: sum, unit: u };
+        }
+      }
+    }
+  }
+
+  // 4) 일반 개수 (기존 검색어에 개수가 전혀 없을 때 보강용)
+  if (!rec) {
+    const simpleQty = [...cleanName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미)(?![가-힣])/gi)]
+      .map(x => ({ num: parseInt(x[1], 10), unit: normUnit(x[2]), raw: x[1] + normUnit(x[2]) }));
+    if (simpleQty.length > 0) {
+      const fine = simpleQty.find(x => FINE_UNITS.has(x.unit)) || simpleQty[0];
+      rec = { type: 'simple', token: fine.raw, num: fine.num, unit: fine.unit };
+    }
+  }
+
+  if (!rec) return kw;
+
+  const kwHasFineUnit = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|마리|미)(?![가-힣])/i.test(kw);
+  if (PACK_UNITS.has(rec.unit) && kwHasFineUnit) {
+    return kw;
+  }
+
+  const hasExact = new RegExp('(?<!\\d)' + rec.token.replace(/\s+/g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw);
+
+  if (rec.type === 'total' || rec.type === 'multTotal' || rec.type === 'mult1' || rec.type === 'multKeep' || rec.type === 'sum') {
+    kw = kw
+      .replace(/\b\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)\s*[xX\*×]\s*\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?/gi, ' ')
+      .replace(/\s+/g, ' ').trim();
+
+    const trailingMult = cleanName.match(/(?<![가-힣0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T)(?![가-힣])\s*\)?\s*[xX\*×]\s*(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|박스|box|세트|판|통)?(?![가-힣])/i);
+    if (trailingMult) {
+      const rightTok = trailingMult[3] + normUnit(trailingMult[4] || '개');
+      const leftTok = trailingMult[1] + normUnit(trailingMult[2]);
+      if (rightTok !== rec.token) {
+        kw = kw.replace(new RegExp('(?:^|\\s)' + rightTok + '(?=\\s|$)', 'gi'), ' ');
+      }
+      if (leftTok !== rec.token && rec.type !== 'multKeep') {
+        kw = kw.replace(new RegExp('(?:^|\\s)' + leftTok + '(?=\\s|$)', 'gi'), ' ');
+      }
+    }
+
+    if ((rec.type === 'total' || rec.type === 'sum') && !hasExact) {
+      const unitPattern = (rec.unit === '개' || rec.unit === '입') ? '(?:개입|개|입)' : rec.unit;
+      kw = kw.replace(new RegExp('(?:^|\\s)(\\d+)' + unitPattern + '(?=\\s|$)', 'gi'), (m0, nStr) => {
+        return Number(nStr) < rec.num ? ' ' : m0;
+      });
+    }
+
+    kw = kw.replace(/\s+/g, ' ').trim();
+    if (!new RegExp('(?<!\\d)' + rec.token.replace(/\s+/g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw)) {
+      kw = (kw + ' ' + rec.token).trim();
+    }
+    return kw.replace(/\s+/g, ' ').trim();
+  }
+
+  const kwHasAnyCount = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미)(?![가-힣])/i.test(kw);
+  if (!kwHasAnyCount) {
+    return (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
+  }
+  return kw;
 }
 
 // 🏢 리사님이 보내주신 31개 소싱처 목록 및 직링크 생성기 (전수 점검 및 200 OK 실작동 URL 적용)
@@ -2821,7 +2968,7 @@ function buildSourcingPriceComparison(baseProduct) {
   const legacyUserPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_PRICES') || '{}') : {};
 
   const userCustomKw = userKeywords[baseProduct.rank];
-  const cleanKw = userCustomKw || baseProduct.cleanKeyword || cleanSearchKeyword(baseProduct.name);
+  const cleanKw = userCustomKw || enrichSearchKeywordWithCount(baseProduct.name, baseProduct.cleanKeyword || cleanSearchKeyword(baseProduct.name));
   const gPrice = userGmarketPrices[baseProduct.rank] || baseProduct.gmarketPrice;
   const gmarketUrl = baseProduct.gmarketUrl || (baseProduct.goodsCode ? `https://item.gmarket.co.kr/Item?goodscode=${baseProduct.goodsCode}` : `https://www.gmarket.co.kr/n/search?keyword=${encodeURIComponent(cleanKw)}`);
 
@@ -4909,7 +5056,7 @@ async function syncItemWithNaverApi(rank) {
   showRadarToast(`🔄 [${p.name}] 실시간 최저가를 탐색 중입니다...`);
 
   try {
-    const cleanKw = p.cleanKeyword || cleanSearchKeyword(p.name);
+    const cleanKw = enrichSearchKeywordWithCount(p.name, p.cleanKeyword || cleanSearchKeyword(p.name));
     const apiResult = await fetchNaverPriceFromApi(cleanKw);
 
     if (apiResult && apiResult.price > 0) {
@@ -4970,7 +5117,7 @@ async function syncAllWithNaverApi() {
     }
 
     try {
-      const cleanKw = p.cleanKeyword || cleanSearchKeyword(p.name);
+      const cleanKw = enrichSearchKeywordWithCount(p.name, p.cleanKeyword || cleanSearchKeyword(p.name));
       const apiResult = await fetchNaverPriceFromApi(cleanKw);
 
       if (apiResult && apiResult.price > 0) {
