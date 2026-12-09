@@ -2959,17 +2959,24 @@ function ensureDanawaDeliveryUrl(url) {
   return url;
 }
 
+function getRadarProductOverrideKey(prod) {
+  if (!prod) return '';
+  if (prod.goodsCode) return 'gc_' + String(prod.goodsCode).trim();
+  return 'nm_' + String(prod.name || '').trim().slice(0, 60);
+}
+
 function buildSourcingPriceComparison(baseProduct) {
   // 1. 리사님이 수정해서 저장한 실제 확인가 및 커스텀 검색어(localStorage) 확인
+  // ⭐ 순위(rank)가 아닌 상품 고유코드(goodsCode/상품명) 기준으로 조회하여 카테고리·순위 변동 시 다른 상품에 덮어씌워지는 충돌 완전 방지!
+  const pKey = getRadarProductOverrideKey(baseProduct);
   const userGmarketPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_GMARKET_PRICES') || '{}') : {};
   const userDanawaPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_DANAWA_PRICES') || '{}') : {};
   const userKeywords = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_KEYWORDS') || '{}') : {};
   const userDetailUrls = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_DANAWA_URLS') || '{}') : {};
-  const legacyUserPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_PRICES') || '{}') : {};
 
-  const userCustomKw = userKeywords[baseProduct.rank];
+  const userCustomKw = pKey ? userKeywords[pKey] : '';
   const cleanKw = userCustomKw || enrichSearchKeywordWithCount(baseProduct.name, baseProduct.cleanKeyword || cleanSearchKeyword(baseProduct.name));
-  const gPrice = userGmarketPrices[baseProduct.rank] || baseProduct.gmarketPrice;
+  const gPrice = (pKey && userGmarketPrices[pKey]) || baseProduct.gmarketPrice;
   const gmarketUrl = baseProduct.gmarketUrl || (baseProduct.goodsCode ? `https://item.gmarket.co.kr/Item?goodscode=${baseProduct.goodsCode}` : `https://www.gmarket.co.kr/n/search?keyword=${encodeURIComponent(cleanKw)}`);
 
   // [다나와 중심 2대 핵심 링크 - 배송비 포함 ON 기본 적용 ⭐]
@@ -2980,8 +2987,8 @@ function buildSourcingPriceComparison(baseProduct) {
   let danawaDetailUrl;
   let isDanawaDirect = false;
 
-  if (userDetailUrls[baseProduct.rank]) {
-    danawaDetailUrl = ensureDanawaDeliveryUrl(userDetailUrls[baseProduct.rank]);
+  if (pKey && userDetailUrls[pKey]) {
+    danawaDetailUrl = ensureDanawaDeliveryUrl(userDetailUrls[pKey]);
     isDanawaDirect = danawaDetailUrl.includes('prod.danawa.com');
   } else if (userCustomKw && userCustomKw !== baseProduct.cleanKeyword) {
     danawaDetailUrl = danawaSearchUrl;
@@ -3003,11 +3010,8 @@ function buildSourcingPriceComparison(baseProduct) {
   // 다나와 최저가 산출
   let danawaPrice;
   let isDanawaConfirmed = false;
-  if (userDanawaPrices[baseProduct.rank]) {
-    danawaPrice = userDanawaPrices[baseProduct.rank];
-    isDanawaConfirmed = true;
-  } else if (legacyUserPrices[baseProduct.rank] && legacyUserPrices[baseProduct.rank].price > 0 && isDanawaDirect) {
-    danawaPrice = legacyUserPrices[baseProduct.rank].price;
+  if (pKey && userDanawaPrices[pKey]) {
+    danawaPrice = userDanawaPrices[pKey];
     isDanawaConfirmed = true;
   } else if (baseProduct.danawaPrice && baseProduct.danawaPrice > 0) {
     danawaPrice = baseProduct.danawaPrice;
@@ -3961,6 +3965,7 @@ function recalcProductMargin(prod) {
 function promptEditDanawaPrice(rank) {
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
   if (!prod) return;
+  const pKey = getRadarProductOverrideKey(prod);
   const currentPrice = prod.danawaPrice || prod.gmarketPrice;
   const input = prompt(
     `[${prod.name}]\n\n다나와에서 확인하신 실제 가격을 입력해주세요:\n(예: 32800 / ※ 0을 입력하면 수동 고정을 해제하고 자동 수집가로 돌아갑니다)`,
@@ -3973,10 +3978,12 @@ function promptEditDanawaPrice(rank) {
   const userDanawaPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_DANAWA_PRICES') || '{}') : {};
 
   if (cleanNum === 0) {
+    delete userDanawaPrices[pKey];
     delete userDanawaPrices[rank];
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('RADAR_USER_DANAWA_PRICES', JSON.stringify(userDanawaPrices));
     }
+    if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
     loadLiveBestJson();
     showRadarToast(`🔓 [${prod.name}] 수동 가격 고정이 해제되어 다나와 자동 수집 가격으로 복원되었습니다!`);
     return;
@@ -3987,10 +3994,11 @@ function promptEditDanawaPrice(rank) {
     return;
   }
 
-  userDanawaPrices[rank] = cleanNum;
+  userDanawaPrices[pKey] = cleanNum;
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_USER_DANAWA_PRICES', JSON.stringify(userDanawaPrices));
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
   prod.danawaPrice = cleanNum;
   prod.isDanawaConfirmed = true;
@@ -4005,6 +4013,7 @@ function promptEditDanawaPrice(rank) {
 function promptEditNaverPrice(rank) {
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
   if (!prod) return;
+  const pKey = getRadarProductOverrideKey(prod);
   const currentPrice = prod.naverPrice || prod.gmarketPrice;
   const input = prompt(
     `[${prod.name}]\n\n네이버 쇼핑에서 확인하신 실제 가격을 입력해주세요:\n(예: 32800)`,
@@ -4018,10 +4027,11 @@ function promptEditNaverPrice(rank) {
   }
 
   const userNaverPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_NAVER_PRICES') || '{}') : {};
-  userNaverPrices[rank] = cleanNum;
+  userNaverPrices[pKey] = cleanNum;
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_USER_NAVER_PRICES', JSON.stringify(userNaverPrices));
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
   prod.naverPrice = cleanNum;
   prod.isNaverConfirmed = true;
@@ -4036,6 +4046,7 @@ function promptEditNaverPrice(rank) {
 function promptEditGmarketPrice(rank) {
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
   if (!prod) return;
+  const pKey = getRadarProductOverrideKey(prod);
   const currentPrice = prod.gmarketPrice;
   const input = prompt(
     `[${prod.name}]\n\n실제 지마켓 판매가를 입력해주세요:\n(예: 34900)`,
@@ -4049,10 +4060,11 @@ function promptEditGmarketPrice(rank) {
   }
 
   const userGmarketPrices = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_GMARKET_PRICES') || '{}') : {};
-  userGmarketPrices[rank] = cleanNum;
+  userGmarketPrices[pKey] = cleanNum;
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_USER_GMARKET_PRICES', JSON.stringify(userGmarketPrices));
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
   prod.gmarketPrice = cleanNum;
   recalcProductMargin(prod);
@@ -4071,33 +4083,45 @@ function promptEditPrice(rank) {
 function promptEditRadarKeyword(rank) {
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
   if (!prod) return;
+  const pKey = getRadarProductOverrideKey(prod);
   const currentKw = prod.cleanKeyword || prod.name;
   const input = prompt(
-    `[${prod.name}]\n\n검색어를 더 상세하거나 정확하게 수정해주세요:\n(다나와·네이버·31개처 검색 링크에 즉시 일괄 반영됩니다)`,
+    `[${prod.name}]\n\n검색어를 더 상세하거나 정확하게 수정해주세요:\n(다나와·네이버·31개처 검색 링크에 즉시 일괄 반영됩니다 / 비우면 자동 검색어로 복원)`,
     currentKw
   );
   if (input === null) return;
   const clean = input.trim();
+
+  // 1. 사용자 커스텀 검색어 영구 저장 및 이전 수동 URL 초기화 (상품 고유코드 기준!)
+  const userKeywords = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_KEYWORDS') || '{}') : {};
   if (!clean) {
-    alert('검색어를 입력해주세요, 리사님!');
+    delete userKeywords[pKey];
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('RADAR_USER_KEYWORDS', JSON.stringify(userKeywords));
+    }
+    if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
+    const autoKw = enrichSearchKeywordWithCount(prod.name, cleanSearchKeyword(prod.name));
+    prod.cleanKeyword = autoKw;
+    prod.danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(autoKw)}&addDelivery=Y`;
+    renderSourcingRadar();
+    showRadarToast(`🔄 [${prod.name}] 자동 검색어(${autoKw})로 복원되었습니다!`);
     return;
   }
 
-  // 1. 사용자 커스텀 검색어 영구 저장 및 이전 수동 URL 초기화
-  const userKeywords = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_KEYWORDS') || '{}') : {};
-  userKeywords[rank] = clean;
+  userKeywords[pKey] = clean;
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_USER_KEYWORDS', JSON.stringify(userKeywords));
     const userUrls = JSON.parse(localStorage.getItem('RADAR_USER_DANAWA_URLS') || '{}');
-    if (userUrls[rank]) {
-      delete userUrls[rank];
+    if (userUrls[pKey]) {
+      delete userUrls[pKey];
       localStorage.setItem('RADAR_USER_DANAWA_URLS', JSON.stringify(userUrls));
     }
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
   // 2. 검색어 및 다나와 2대 링크 즉시 재구성 (수정된 검색어로 100% 즉시 반영!)
   prod.cleanKeyword = clean;
-  prod.danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(clean)}`;
+  prod.danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(clean)}&addDelivery=Y`;
   prod.danawaDetailUrl = prod.danawaSearchUrl;
   prod.danawaUrl = prod.danawaSearchUrl;
   prod.lowestUrl = prod.danawaSearchUrl;
@@ -4123,6 +4147,7 @@ function promptEditRadarKeyword(rank) {
 function promptEditDanawaDetailUrl(rank) {
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
   if (!prod) return;
+  const pKey = getRadarProductOverrideKey(prod);
   const currentUrl = prod.danawaDetailUrl || '';
   const input = prompt(
     `[${prod.name}]\n\n다나와 최저가 상세 카탈로그 링크(URL)를 직접 붙여넣어 주세요:\n(예: https://prod.danawa.com/info/?pcode=12345678)`,
@@ -4136,17 +4161,19 @@ function promptEditDanawaDetailUrl(rank) {
   }
 
   const userUrls = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('RADAR_USER_DANAWA_URLS') || '{}') : {};
-  userUrls[rank] = cleanUrl;
+  userUrls[pKey] = cleanUrl;
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_USER_DANAWA_URLS', JSON.stringify(userUrls));
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
-  prod.danawaDetailUrl = cleanUrl;
-  prod.danawaUrl = cleanUrl;
-  prod.lowestUrl = cleanUrl;
+  const deliveryUrl = ensureDanawaDeliveryUrl(cleanUrl);
+  prod.danawaDetailUrl = deliveryUrl;
+  prod.danawaUrl = deliveryUrl;
+  prod.lowestUrl = deliveryUrl;
   prod.isDanawaDirect = true;
   if (prod.lowestSourcing) {
-    prod.lowestSourcing.detailUrl = cleanUrl;
+    prod.lowestSourcing.detailUrl = deliveryUrl;
   }
 
   renderSourcingRadar();
