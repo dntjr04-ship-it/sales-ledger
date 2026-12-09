@@ -273,9 +273,20 @@ async function fetchDanawaDetailViaBrowser(pcode, browser) {
   try {
     page = await browser.newPage();
     await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36');
+    // 불필요한 이미지/폰트 차단하여 속도 2배 향상 (쇼핑몰 로고 alt 속성은 HTML에 그대로 존재!)
+    await page.setRequestInterception(true);
+    page.on('request', req => {
+      const rType = req.resourceType();
+      if (rType === 'image' || rType === 'font' || rType === 'media') {
+        req.abort().catch(() => {});
+      } else {
+        req.continue().catch(() => {});
+      }
+    });
+
     const detailUrl = `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`;
-    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 12000 });
-    await page.waitForSelector('[data-testid="ProductPriceInfo-shop-table"]', { timeout: 7000 }).catch(() => {});
+    await page.goto(detailUrl, { waitUntil: 'networkidle2', timeout: 16000 }).catch(() => {});
+    await page.waitForSelector('[data-testid="ProductPriceInfo-shop-table"]', { timeout: 8000 }).catch(() => {});
 
     // 1. 배송비 포함 토글 ON 보장
     const deliveryToggle = await page.$('button[data-testid="ProductPriceInfo-delivery-toggle"]');
@@ -283,17 +294,21 @@ async function fetchDanawaDetailViaBrowser(pcode, browser) {
       const checked = await page.evaluate(el => el.getAttribute('aria-checked'), deliveryToggle);
       if (checked !== 'true') {
         await deliveryToggle.click();
-        await new Promise(r => setTimeout(r, 700));
+        await new Promise(r => setTimeout(r, 800));
       }
     }
 
-    // 2. 카드할인 토글 ON 보장
+    // 2. 카드할인 토글 ON 보장 (React 하이드레이션 및 테이블 리렌더링 대기!)
     const cardToggle = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
     if (cardToggle) {
       const checked = await page.evaluate(el => el.getAttribute('aria-checked'), cardToggle);
       if (checked !== 'true') {
         await cardToggle.click();
-        await new Promise(r => setTimeout(r, 400));
+        await page.waitForFunction(() => {
+          const el = document.querySelector('button[data-testid="ProductPriceInfo-card-toggle"]');
+          return el && el.getAttribute('aria-checked') === 'true';
+        }, { timeout: 3000 }).catch(() => {});
+        await new Promise(r => setTimeout(r, 900));
       }
     }
 
@@ -301,13 +316,13 @@ async function fetchDanawaDetailViaBrowser(pcode, browser) {
     const rowData = await page.evaluate(() => {
       const row = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
       if (!row) return null;
-      const text = (row.innerText || '').trim();
+      const text = (row.innerText || '').replace(/\s+/g, ' ').trim();
       const priceMatch = text.match(/([0-9,]{4,})\s*원/);
       const img = row.querySelector('img[alt]');
-      const mallName = img ? img.getAttribute('alt') : '';
+      const mallName = img ? (img.getAttribute('alt') || '').trim() : '';
       const spans = [...row.querySelectorAll('span')].map(s => (s.textContent || '').trim()).filter(Boolean);
-      const cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인/i.test(t) && !t.includes('원') && !t.includes('배송')) || '';
-      const shipLabel = spans.find(t => t.includes('무료배송') || t.includes('배송비') || /^\+?[0-9,]+원$/.test(t) && t !== (priceMatch ? priceMatch[0] : '')) || (text.includes('무료배송') ? '무료배송' : '배송비포함');
+      const cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인|스마일|와우|신세계|롯데|삼성|현대|국민|신한|우리|하나|농협|비씨|BC|NH|KB/i.test(t) && !t.includes('원') && !t.includes('배송') && t !== '최저가' && t !== mallName) || '';
+      const shipLabel = spans.find(t => t.includes('무료배송') || t.includes('배송비')) || (text.includes('무료배송') ? '무료배송' : '배송비포함');
       return {
         price: priceMatch ? parseInt(priceMatch[1].replace(/,/g, ''), 10) : 0,
         mallName,
