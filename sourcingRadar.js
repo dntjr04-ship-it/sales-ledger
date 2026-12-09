@@ -337,22 +337,48 @@ function enrichSearchKeywordWithCount(name, oldKw) {
     }
   }
 
+  // [4-5] 박스/통/세트 등 포장 수량이 누락된 경우 + 아무 개수 없이 'N개월분/N개월'만 있는 영양제/구독 상품은 'N개월분' 보존!
   if (!rec) {
     const allPack = [...coreName.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(박스|세트|판|통)(?![가-힣])/gi)]
       .map(x => ({ num: parseInt(x[1], 10), unit: normUnit(x[2]), raw: x[1] + normUnit(x[2]) }));
-    if (allPack.length > 0) {
-      const kwHasAnyCount = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?![가-힣])/i.test(kw);
-      if (!kwHasAnyCount) {
-        rec = { type: 'simple', token: allPack[0].raw, num: allPack[0].num, unit: allPack[0].unit };
+    const kwHasAnyCount = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알|개월분|개월)(?![가-힣])/i.test(kw);
+    if (allPack.length > 0 && !kwHasAnyCount) {
+      rec = { type: 'simple', token: allPack[0].raw, num: allPack[0].num, unit: allPack[0].unit };
+    } else if (!kwHasAnyCount) {
+      const monthOnly = name.match(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개월분|개월)(?![가-힣])/);
+      if (monthOnly) {
+        rec = { type: 'simple', token: monthOnly[1] + monthOnly[2], num: parseInt(monthOnly[1], 10), unit: monthOnly[2] };
       }
     }
   }
 
-  if (!rec) return kw;
+  const finalizeKw = (s) => {
+    let out = String(s || '')
+      // '200mlx24팩' -> '200ml 24팩'
+      .replace(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L))\s*[xX\*×]\s*(\d+)/gi, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+    // 연속 중복 토큰 및 동일 수량/단위 중복 완전 제거 (예: '60정 60정 60정 3개' -> '60정 3개')
+    const parts = out.split(' ').filter(Boolean);
+    const dedup = [];
+    const seenSpec = new Set();
+    for (const tok of parts) {
+      const low = tok.toLowerCase();
+      if (dedup.length > 0 && dedup[dedup.length - 1].toLowerCase() === low) continue;
+      if (/^\d+(?:\.\d+)?(?:kg|g|ml|l|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|t|박스|세트|판|통|마리|미|알|개월분|개월)$/i.test(tok)) {
+        if (seenSpec.has(low)) continue;
+        seenSpec.add(low);
+      }
+      dedup.push(tok);
+    }
+    return dedup.join(' ').trim();
+  };
+
+  if (!rec) return finalizeKw(kw);
 
   const kwHasFineUnit = /\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|마리|미|알)(?![가-힣])/i.test(kw);
   if (PACK_UNITS.has(rec.unit) && kwHasFineUnit) {
-    return kw;
+    return finalizeKw(kw);
   }
 
   if (rec.type === 'total' || rec.type === 'multTotal' || rec.type === 'mult1' || rec.type === 'multKeep') {
@@ -367,7 +393,7 @@ function enrichSearchKeywordWithCount(name, oldKw) {
       if (rightTok !== rec.token) {
         kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(rightTok) + '(?=\\s|$)', 'gi'), ' ');
       }
-      if (leftTok !== rec.token && rec.type !== 'multKeep') {
+      if (leftTok !== rec.token) {
         kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(leftTok) + '(?=\\s|$)', 'gi'), ' ');
       }
     }
@@ -383,7 +409,7 @@ function enrichSearchKeywordWithCount(name, oldKw) {
     if (!new RegExp('(?<!\\d)' + escapeRegExp(rec.token).replace(/\\ /g, '\\s*') + '(?![0-9가-힣])', 'i').test(kw)) {
       kw = (kw + ' ' + rec.token).trim();
     }
-    return kw.replace(/\s+/g, ' ').trim();
+    return finalizeKw(kw);
   }
 
   if (rec.type === 'pairKeep') {
@@ -391,8 +417,7 @@ function enrichSearchKeywordWithCount(name, oldKw) {
       kw = kw.replace(new RegExp('(?:^|\\s)' + escapeRegExp(rec.rightTok) + '(?=\\s|$)', 'gi'), ' ');
     }
     kw = kw.replace(new RegExp('(?:^|\\s)' + rec.num + escapeRegExp(rec.unit) + '(?=\\s|$)', 'gi'), ' ');
-    kw = (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
-    return kw;
+    return finalizeKw(kw + ' ' + rec.token);
   }
 
   if (rec.type === 'topFine') {
@@ -400,11 +425,10 @@ function enrichSearchKeywordWithCount(name, oldKw) {
     kw = kw.replace(new RegExp('(?:^|\\s)(\\d+)' + unitPattern + '(?=\\s|$)', 'gi'), (m0, nStr) => {
       return Number(nStr) < rec.num ? ' ' : m0;
     });
-    kw = (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
-    return kw;
+    return finalizeKw(kw + ' ' + rec.token);
   }
 
-  return (kw + ' ' + rec.token).replace(/\s+/g, ' ').trim();
+  return finalizeKw(kw + ' ' + rec.token);
 }
 
 // 🏢 리사님이 보내주신 31개 소싱처 목록 및 직링크 생성기 (전수 점검 및 200 OK 실작동 URL 적용)
