@@ -716,13 +716,19 @@
       return;
     }
     const overlay = document.getElementById('adminUsersModalOverlay');
-    if (overlay) overlay.classList.add('active');
+    if (overlay) {
+      overlay.classList.add('open');
+      overlay.style.display = 'flex';
+    }
     await refreshAdminUsersLists();
   }
 
   function closeAdminUsersModal() {
     const overlay = document.getElementById('adminUsersModalOverlay');
-    if (overlay) overlay.classList.remove('active');
+    if (overlay) {
+      overlay.classList.remove('open');
+      overlay.style.display = 'none';
+    }
   }
 
   async function refreshAdminUsersLists() {

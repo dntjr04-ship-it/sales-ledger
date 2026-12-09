@@ -2289,7 +2289,7 @@
           </p>
         </div>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <a href="https://console.firebase.google.com/project/sales-ledger-2cc8f/firestore/rules" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">
+          <a href="https://console.firebase.google.com/project/sales-ledger-2cc8f/firestore/databases/-default-/security/rules" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">
             🔗 Firebase 규칙 페이지 열기
           </a>
           <button type="button" class="btn btn-secondary" onclick="window.AdminAuth.retryAuthCheck()">✅ 게시 완료! 다시 접속</button>
@@ -2300,8 +2300,8 @@
   </div>
 
   <!-- 👥 관리자 전용: 사용자 권한 관리 & 백업 모달 -->
-  <div class="modal-overlay" id="adminUsersModalOverlay">
-    <div class="modal-content" style="max-width:780px;width:94vw;">
+  <div class="modal-overlay" id="adminUsersModalOverlay" onclick="if(event.target===this) window.AdminAuth.closeAdminUsersModal()">
+    <div class="modal-card" style="max-width:780px;width:94vw;">
       <div class="modal-header">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:20px;">👥</span>
@@ -2399,8 +2399,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261209_03"></script>
-  <script src="app.js?v=20261209_03"></script>
-  <script src="firebaseSync.js?v=20261209_03"></script>
+  <script src="sourcingRadar.js?v=20261209_04"></script>
+  <script src="app.js?v=20261209_04"></script>
+  <script src="firebaseSync.js?v=20261209_04"></script>
 </body>
 </html>
