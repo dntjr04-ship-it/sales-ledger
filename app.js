@@ -54,14 +54,15 @@ const AppState = {
   ordersCurrentPage: 1,
   ordersPageSize: 10,
 
-  // 사용자 권한 상태
+  // 사용자 권한 상태 (Firebase 로그인 후 자동 갱신)
   currentUser: {
-    name: '리사 사장님',
-    email: 'lisa.ceo@gmail.com',
-    role: 'ADMIN',
-    avatar: 'L'
+    name: '로그인 대기',
+    email: '',
+    role: 'GUEST',
+    avatar: '?'
   }
 };
+window.AppState = AppState;
 
 let marketChartInstance = null;
 
@@ -508,46 +509,10 @@ function initFilters() {
 }
 
 /**
- * 구글 로그인 데모
+ * 구글 로그인 (실제 Firebase Authentication은 firebaseSync.js에서 관리)
  */
 function initAuthDemo() {
-  const btn = document.getElementById('googleAuthBtn');
-  const userName = document.getElementById('userName');
-  const userRoleBadge = document.getElementById('userRoleBadge');
-  const authBtnText = document.getElementById('authBtnText');
-
-  if (btn) {
-    btn.addEventListener('click', () => {
-      if (AppState.currentUser.role === 'ADMIN') {
-        AppState.currentUser = {
-          name: '김직원 (파트너)',
-          email: 'staff.kim@gmail.com',
-          role: 'STAFF',
-          avatar: 'S'
-        };
-        userName.textContent = '김직원 파트너';
-        userRoleBadge.textContent = '일반 직원';
-        userRoleBadge.className = 'badge';
-        userRoleBadge.style.background = '#e2e8f0';
-        userRoleBadge.style.color = '#475569';
-        authBtnText.textContent = '관리자로 전환';
-        alert('직원 모드로 전환되었습니다.');
-      } else {
-        AppState.currentUser = {
-          name: '리사 사장님',
-          email: 'lisa.ceo@gmail.com',
-          role: 'ADMIN',
-          avatar: 'L'
-        };
-        userName.textContent = '리사 사장님';
-        userRoleBadge.textContent = '대표 관리자';
-        userRoleBadge.className = 'badge admin-badge';
-        authBtnText.textContent = '직원 계정 전환';
-        alert('대표 관리자(리사 사장님)로 전환되었습니다.');
-      }
-      document.getElementById('userAvatar').textContent = AppState.currentUser.avatar;
-    });
-  }
+  // Firebase Google 로그인으로 교체됨 (firebaseSync.js 참조)
 }
 
 /**
@@ -682,8 +647,12 @@ const STORAGE_KEY_ASSETS = 'LISA_CUSTOM_ASSETS_V1';
 const STORAGE_KEY_BUSINESSES = 'LISA_BUSINESSES_V1';
 const STORAGE_KEY_BIZ_RULES = 'LISA_BIZ_RULES_V1';
 
-function saveStateToStorage() {
+function saveStateToStorage(options = {}) {
   try {
+    if (!options.skipCloudSync && typeof window.isReadOnlyViewer === 'function' && window.isReadOnlyViewer()) {
+      if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
+      return;
+    }
     localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(AppState.rawOrders));
     localStorage.setItem(STORAGE_KEY_BANKS, JSON.stringify(AppState.bankAccounts));
     localStorage.setItem(STORAGE_KEY_SETTLE, JSON.stringify(AppState.marketSettlements));
@@ -694,6 +663,9 @@ function saveStateToStorage() {
     localStorage.setItem(STORAGE_KEY_BUSINESSES, JSON.stringify(AppState.businesses));
     localStorage.setItem(STORAGE_KEY_BIZ_RULES, JSON.stringify(AppState.bizMappingRules || []));
     localStorage.setItem('sales_ledger_page_size', String(AppState.ordersPageSize || 10));
+    if (!options.skipCloudSync && typeof window.scheduleCloudSync === 'function') {
+      window.scheduleCloudSync();
+    }
   } catch (err) {
     console.warn('LocalStorage 저장 실패:', err);
   }

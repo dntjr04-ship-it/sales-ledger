@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>리사님의 만능 매출장부 & 경영 비서</title>
-  <link rel="stylesheet" href="style.css?v=20261209_02">
+  <link rel="stylesheet" href="style.css?v=20261209_03">
   <!-- Chart.js for beautiful charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Feather Icons for clean icons -->
   <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
   <!-- SheetJS for bank excel uploads -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Firebase SDK (Google 로그인 & Firestore 실시간 클라우드 동기화) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body class="auth-locked">
   <div class="app-layout">
     <!-- 모바일 헤더 -->
     <header class="mobile-header">
@@ -90,27 +94,42 @@
         </button>
       </nav>
 
-      <!-- 사용자 & 구글 로그인 영역 -->
+      <!-- 사용자 & 구글 로그인 · 클라우드 동기화 영역 -->
       <div class="sidebar-footer">
+        <div class="cloud-sync-pill syncing" id="cloudSyncStatus">☁️ 연결 대기 중...</div>
         <div class="user-card">
-          <div class="user-avatar" id="userAvatar">L</div>
+          <div class="user-avatar" id="userAvatar">?</div>
           <div class="user-info">
             <div class="user-name-row">
-              <strong id="userName">리사 사장님</strong>
-              <span class="badge admin-badge" id="userRoleBadge">대표 관리자</span>
+              <strong id="userName">로그인 확인 중</strong>
+              <span class="badge admin-badge" id="userRoleBadge">대기</span>
             </div>
-            <span class="user-email" id="userEmail">lisa.ceo@google.com</span>
+            <span class="user-email" id="userEmail">-</span>
           </div>
         </div>
-        <button class="google-auth-btn" id="googleAuthBtn">
-          <i data-feather="log-out"></i>
-          <span id="authBtnText">구글 계정 전환</span>
+        <button class="sidebar-admin-btn" id="btnOpenAdminUsers" style="display:none;">
+          <i data-feather="users"></i>
+          <span>권한 관리 (관리자)</span>
         </button>
+        <div class="sidebar-auth-actions">
+          <button class="sidebar-sync-btn" id="btnCloudSyncNow" title="지금 바로 클라우드에 저장">
+            <i data-feather="refresh-cw"></i>
+            <span>동기화</span>
+          </button>
+          <button class="google-auth-btn" id="googleAuthBtn">
+            <i data-feather="log-out"></i>
+            <span id="authBtnText">로그아웃</span>
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- 메인 컨텐츠 영역 -->
     <main class="main-content">
+      <!-- 조회 전용 안내 배너 -->
+      <div id="viewerModeBanner" class="viewer-mode-banner" style="display:none;">
+        <span>👀 현재 <strong>조회 전용(읽기)</strong> 계정으로 접속 중입니다. 데이터 수정·삭제는 클라우드에 저장되지 않아요.</span>
+      </div>
       <!-- 상단 탑바 (데스크톱) -->
       <header class="topbar">
         <div class="topbar-left">
@@ -2217,10 +2236,171 @@
     </div>
   </div>
 
+  <!-- 🔐 구글 로그인 & 권한 확인 게이트 오버레이 -->
+  <div class="auth-gate-overlay" id="authGateOverlay">
+    <div class="auth-gate-card">
+      <div class="auth-gate-brand">
+        <span class="logo-badge">리사's</span>
+        <h2>만능 매출장부 & 경영 비서</h2>
+        <p>구글 계정으로 안전하게 로그인하고 모든 기기에서 실시간 동기화하세요</p>
+      </div>
+
+      <!-- 1) 로딩 상태 -->
+      <div id="authGateLoading" class="auth-gate-section">
+        <div class="auth-spinner"></div>
+        <p id="authGateLoadingText" style="margin-top:14px;color:#475569;font-weight:600;">로그인 상태를 확인하고 있어요...</p>
+      </div>
+
+      <!-- 2) 구글 로그인 버튼 화면 -->
+      <div id="authGateLogin" class="auth-gate-section" style="display:none;">
+        <button type="button" class="btn-google-signin" id="btnGoogleLoginGate">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+          </svg>
+          <span>Google 계정으로 로그인</span>
+        </button>
+        <p class="auth-gate-note">🔒 관리자가 승인한 구글 계정만 매출장부에 접근할 수 있어요.</p>
+        <div id="authGateLoginError" class="auth-gate-error" style="display:none;"></div>
+      </div>
+
+      <!-- 3) 미승인 / 접근 제한 화면 -->
+      <div id="authGatePending" class="auth-gate-section" style="display:none;">
+        <div style="font-size:40px;margin-bottom:10px;">⏳</div>
+        <h3 id="authPendingTitle" style="margin:0 0 8px;color:#0f172a;font-size:18px;">관리자 승인을 기다리고 있어요</h3>
+        <div class="auth-pending-email-box" id="authPendingEmail">user@gmail.com</div>
+        <p id="authPendingDesc" style="font-size:13px;color:#64748b;line-height:1.6;margin:12px 0 18px;">
+          승인 요청이 자동으로 전달되었습니다. 관리자가 권한을 승인해 주시면 바로 입장할 수 있어요.
+        </p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="window.AdminAuth.retryAuthCheck()">🔄 승인 여부 다시 확인</button>
+          <button type="button" class="btn btn-secondary" onclick="window.AdminAuth.signOutGoogle()">다른 구글 계정으로 로그인</button>
+        </div>
+      </div>
+
+      <!-- 4) Firestore 보안 규칙 게시 안내 (최고관리자 최초 1회 설정용) -->
+      <div id="authGateRulesHelp" class="auth-gate-section" style="display:none;text-align:left;">
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+          <h3 style="margin:0 0 6px;color:#92400e;font-size:15px;">🔥 마지막 1단계: Firestore 보안 규칙 게시가 필요해요!</h3>
+          <p style="margin:0;font-size:12.5px;color:#78350f;line-height:1.55;">
+            Firebase 데이터베이스가 <strong>프로덕션 모드</strong>로 만들어져서, 보안 규칙을 한 번만 붙여넣고 <strong>[게시]</strong> 버튼을 눌러주셔야 클라우드가 열립니다!
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a href="https://console.firebase.google.com/project/sales-ledger-2cc8f/firestore/rules" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">
+            🔗 Firebase 규칙 페이지 열기
+          </a>
+          <button type="button" class="btn btn-secondary" onclick="window.AdminAuth.retryAuthCheck()">✅ 게시 완료! 다시 접속</button>
+          <button type="button" class="btn btn-secondary" onclick="window.AdminAuth.signOutGoogle()">로그아웃</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 👥 관리자 전용: 사용자 권한 관리 & 백업 모달 -->
+  <div class="modal-overlay" id="adminUsersModalOverlay">
+    <div class="modal-content" style="max-width:780px;width:94vw;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:20px;">👥</span>
+          <div>
+            <h3 style="margin:0;">사용자 권한 관리 & 클라우드 백업</h3>
+            <p style="margin:2px 0 0;font-size:12px;color:#64748b;">승인된 구글 이메일만 매출장부에 로그인할 수 있으며, 모든 PC·모바일에 실시간 동기화됩니다.</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="window.AdminAuth.closeAdminUsersModal()">✕</button>
+      </div>
+      <div class="modal-body" style="max-height:72vh;overflow-y:auto;padding:18px 22px;">
+        <!-- 승인 대기 요청함 -->
+        <div id="adminAccessRequestsSection" style="display:none;margin-bottom:18px;">
+          <h4 style="margin:0 0 8px;font-size:13.5px;color:#b45309;font-weight:800;">🔔 승인 대기 중인 구글 계정</h4>
+          <div id="adminAccessRequestsBody"></div>
+        </div>
+
+        <!-- 새 구글 이메일 등록 폼 -->
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:18px;">
+          <h4 style="margin:0 0 10px;font-size:13.5px;color:#1e293b;font-weight:800;">➕ 새 사용자 권한 등록</h4>
+          <div style="display:grid;grid-template-columns:1.5fr 1fr 1.1fr auto;gap:8px;align-items:end;">
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">구글 이메일 *</label>
+              <input type="email" id="newAuthUserEmail" class="form-control" placeholder="example@gmail.com">
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">이름 / 별칭</label>
+              <input type="text" id="newAuthUserName" class="form-control" placeholder="예: 김미전 님">
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px;">부여할 권한</label>
+              <select id="newAuthUserRole" class="form-control">
+                <option value="editor">편집자 (입력·수정 가능)</option>
+                <option value="viewer">조회 전용 (보기만 가능)</option>
+                <option value="admin">관리자 (권한관리 포함)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="window.AdminAuth.addAuthorizedUserFromForm()" style="height:38px;white-space:nowrap;">
+              + 등록
+            </button>
+          </div>
+          <div style="margin-top:8px;font-size:11.5px;color:#64748b;">
+            • <strong>관리자</strong>: 장부 모든 기능 + 사용자 권한 추가/차단 &nbsp;|&nbsp;
+            • <strong>편집자</strong>: 장부 조회·입력·엑셀 업로드·수정 &nbsp;|&nbsp;
+            • <strong>조회 전용</strong>: 보기만 가능(수정 불가)
+          </div>
+        </div>
+
+        <!-- 등록된 사용자 목록 테이블 -->
+        <div style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="margin:0;font-size:13.5px;color:#1e293b;font-weight:800;">📋 승인된 사용자 목록</h4>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.AdminAuth.refreshAdminUsersLists()" style="font-size:11.5px;padding:4px 10px;">🔄 새로고침</button>
+          </div>
+          <div class="table-responsive">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>사용자 / 이메일</th>
+                  <th>권한</th>
+                  <th style="text-align:center;">상태</th>
+                  <th>등록자</th>
+                  <th style="text-align:center;">관리</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody">
+                <tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8;">불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 클라우드 & JSON 안전 백업 도구 -->
+        <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:13px;color:#312e81;">☁️ 클라우드 동기화 & 안전 백업 파일</div>
+            <div style="font-size:11.5px;color:#4338ca;">장부 전체를 지금 즉시 클라우드에 올리거나 JSON 파일로 보관·복원할 수 있어요.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.pushStateToCloud({ manual: true })">☁️ 지금 클라우드 저장</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.AdminAuth.exportFullBackupJson()">📥 JSON 백업</button>
+            <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+              📤 JSON 복원
+              <input type="file" accept=".json" style="display:none;" onchange="window.AdminAuth.importFullBackupJson(this.files[0]); this.value='';">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px;display:flex;justify-content:flex-end;background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <button type="button" class="btn btn-secondary" onclick="window.AdminAuth.closeAdminUsersModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261209_02"></script>
-  <script src="app.js?v=20261209_02"></script>
+  <script src="sourcingRadar.js?v=20261209_03"></script>
+  <script src="app.js?v=20261209_03"></script>
+  <script src="firebaseSync.js?v=20261209_03"></script>
 </body>
 </html>

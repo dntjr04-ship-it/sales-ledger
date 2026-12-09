@@ -2148,3 +2148,255 @@ body {
 
 
 
+
+/* =========================================================
+   🔐 Firebase Google 로그인 게이트 & 클라우드 동기화 UI
+   ========================================================= */
+body.auth-locked {
+  overflow: hidden;
+}
+
+body.auth-locked .app-layout {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.auth-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
+}
+
+.auth-gate-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 36px 30px 30px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  text-align: center;
+}
+
+.auth-gate-brand .logo-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.auth-gate-brand h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.auth-gate-brand p {
+  margin: 0 0 26px;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.auth-gate-section {
+  padding-top: 4px;
+}
+
+.btn-google-signin {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.btn-google-signin:hover {
+  background: #f8fafc;
+  border-color: #6366f1;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.16);
+  transform: translateY(-1px);
+}
+
+.auth-gate-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.auth-gate-error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #b91c1c;
+  font-size: 12.5px;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.auth-pending-email-box {
+  display: inline-block;
+  padding: 6px 14px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.auth-spinner {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  border: 3.5px solid #e2e8f0;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: authSpin 0.8s linear infinite;
+}
+
+@keyframes authSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 사이드바 클라우드 동기화 상태 & 권한 관리 버튼 */
+.cloud-sync-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+.cloud-sync-pill.synced {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.cloud-sync-pill.syncing {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.cloud-sync-pill.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.sidebar-admin-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sidebar-admin-btn:hover {
+  background: #e0e7ff;
+  border-color: #818cf8;
+}
+
+.sidebar-admin-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar-auth-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.sidebar-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sidebar-sync-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.sidebar-sync-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sidebar-auth-actions .google-auth-btn {
+  margin-top: 0;
+  padding: 8px 8px;
+  font-size: 12px;
+}
+
+.badge.editor-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge.viewer-badge {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.viewer-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  margin: -12px 0 14px;
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  border-radius: 10px;
+  color: #854d0e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  #adminUsersModalOverlay .modal-body > div:nth-child(2) > div:nth-child(2) {
+    grid-template-columns: 1fr !important;
+  }
+}

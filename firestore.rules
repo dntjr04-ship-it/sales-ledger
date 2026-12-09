@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // 최고 관리자 (항상 모든 권한 허용)
+    function isSuperAdmin() {
+      return isSignedIn() && userEmail() == 'dntjr04@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/authorized_users/$(userEmail()));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/authorized_users/$(userEmail()));
+    }
+
+    function isActiveUser() {
+      return hasUserDoc() && userDoc().data.status == 'active';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (isActiveUser() && userDoc().data.role == 'admin');
+    }
+
+    function canReadLedger() {
+      return isSuperAdmin() || isActiveUser();
+    }
+
+    function canWriteLedger() {
+      return isSuperAdmin() || (isActiveUser() && (userDoc().data.role == 'admin' || userDoc().data.role == 'editor'));
+    }
+
+    // 1. 승인된 사용자 목록 (관리자만 수정, 본인은 자기 권한 확인 가능)
+    match /authorized_users/{email} {
+      allow read: if isAdmin() || (isSignedIn() && userEmail() == email.lower());
+      allow write: if isAdmin();
+    }
+
+    // 2. 미등록 사용자의 접근 승인 요청함
+    match /access_requests/{email} {
+      allow read: if isAdmin() || (isSignedIn() && userEmail() == email.lower());
+      allow create, update: if isSignedIn() && userEmail() == email.lower();
+      allow delete: if isAdmin();
+    }
+
+    // 3. 장부 메타 데이터 (계좌, 카드, 비용, 자산, 사업자, 정산, 소싱설정 등)
+    match /ledger_meta/{docId} {
+      allow read: if canReadLedger();
+      allow write: if canWriteLedger();
+    }
+
+    // 4. 장부 주문 데이터 (대용량 분할 청크)
+    match /ledger_orders/{chunkId} {
+      allow read: if canReadLedger();
+      allow write: if canWriteLedger();
+    }
+
+    // 기타 경로는 모두 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
