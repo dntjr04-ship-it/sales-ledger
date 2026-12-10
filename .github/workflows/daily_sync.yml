@@ -32,7 +32,7 @@ jobs:
       - name: 2단계 - 핵심 카테고리 다나와 실시간 최저가 저속 안전 매칭
         run: node update_all_today.js danawa core
 
-      - name: 3단계 - 최신 데이터 GitHub 자동 반영
+      - name: 3단계 - 최신 데이터 GitHub 자동 반영 (푸시 즉시 Vercel 자동 배포)
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -46,12 +46,4 @@ jobs:
           } else {
             Write-Host "변경된 데이터가 없습니다."
           }
-
-      - name: 4단계 - Vercel 프로덕션 자동 배포 (VERCEL_TOKEN 시크릿 등록 시)
-        if: ${{ secrets.VERCEL_TOKEN != '' }}
-        shell: pwsh
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          npx --yes vercel --prod --token $env:VERCEL_TOKEN --yes
 
