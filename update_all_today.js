@@ -1,0 +1,624 @@
+/**
+ * 🚀 오늘 기준 전체 31개 카테고리(지마켓 최신 베스트 1~100위 + 다나와 실시간 배송비포함·카드할인 최저가) 일괄 업데이트
+ * 사용법:
+ *   node update_all_today.js gmarket   -> 1단계: 31개 카테고리 지마켓 최신 순위·판매가 전수 수집 (~1~2분)
+ *   node update_all_today.js danawa    -> 2단계: 전체 카테고리 다나와 실시간 배송비포함+카드할인 최저가 & 신규상품 매칭
+ */
+const puppeteer = require('puppeteer-core');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { deriveCleanKeyword, enrichKeywordWithCount, classifyGmarketItem } = require('./gmarketScraper.js');
+
+const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const LIVE_JSON_PATH = path.join(__dirname, 'gmarket_best100_live.json');
+const CACHE_JSON_PATH = path.join(__dirname, 'gmarket_categories_cache.json');
+
+// 우선순위 순서대로 정렬 (전체베스트 -> 가공식품 -> 신선식품 -> 생필품 -> 뷰티 -> 생활/주방 -> 디지털 -> 스포츠 -> 패션 -> 도서)
+const CATEGORY_PRIORITY = [
+  '100000000_ALL',
+  '100000005_ALL', '100000005_200000037', '100000005_200000038', '100000005_200000036', '100000005_200000034',
+  '100000006_ALL', '100000006_200000042', '100000006_200000039', '100000006_200000041',
+  '100000007_ALL', '100000007_200001001', '100000007_200006004', '100000007_200001003',
+  '100000003_ALL', '100000003_200000017', '100000003_200014001', '100000003_200000019', '100000003_200003008',
+  '100001001_ALL', '100001001_200001007', '100001001_200006006',
+  '100001007_ALL', '100001007_200001047',
+  '100001002_ALL', '100001002_200006009', '100001002_200006012', '100001002_200007001', '100001002_200006013',
+  '100000001_ALL',
+  '100001009_ALL'
+];
+
+function normUnit(u) {
+  if (!u) return '개';
+  const low = String(u).trim();
+  if (low === '개입') return '개';
+  if (/^ea$/i.test(low)) return '개';
+  if (/^t$/i.test(low)) return 'T';
+  if (/^box$/i.test(low)) return '박스';
+  return low;
+}
+
+function extractUnitNums(text) {
+  if (!text) return [];
+  const s = String(text).replace(/\([^)]*(?:증정|사은품|덤|리뷰|개월|일분)[^)]*\)/gi, ' ');
+  return [...s.matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|알)(?!월|[가-힣])/gi)]
+    .map(m => ({ n: parseInt(m[1], 10), u: normUnit(m[2]) }));
+}
+
+function sameUnitGroup(u1, u2) {
+  if (u1 === u2) return true;
+  const packUnits = new Set(['개', '입', '팩', '봉', '캔', '병', '통', '박스', '세트', '판']);
+  return packUnits.has(u1) && packUnits.has(u2);
+}
+
+function extractTargetPackQty(kw) {
+  const nums = extractUnitNums(kw);
+  if (nums.length === 0) return null;
+  return nums.find(x => ['팩', '박스', '통', '세트', '병', '캔', '봉', '판', '개', '입'].includes(x.u)) || nums[nums.length - 1];
+}
+
+function isDanawaH1QtyMismatch(kw, h1) {
+  if (!kw || !h1) return false;
+  const kwNums = extractUnitNums(kw);
+  const h1Nums = extractUnitNums(h1);
+  if (kwNums.length === 0) return false;
+
+  const parenQty = h1.match(/\((\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통)\)/);
+  if (parenQty) {
+    const hn = parseInt(parenQty[1], 10);
+    const hu = normUnit(parenQty[2]);
+    const target = extractTargetPackQty(kw);
+    if (target && sameUnitGroup(target.u, hu) && target.n !== hn) {
+      const h1Inner = h1Nums.find(x => x.u === target.u && x.n !== hn);
+      if (!(h1Inner && h1Inner.n * hn === target.n)) return true;
+    }
+  }
+  for (const kc of kwNums) {
+    const sameInH1 = h1Nums.filter(hc => hc.u === kc.u);
+    if (sameInH1.length > 0 && !sameInH1.some(hc => hc.n === kc.n)) {
+      const parenN = parenQty ? parseInt(parenQty[1], 10) : 1;
+      if (!sameInH1.some(hc => hc.n * parenN === kc.n)) return true;
+    }
+  }
+  return false;
+}
+
+async function launchEdge(headless = true) {
+  const profileDir = path.join(os.tmpdir(), 'edge-today-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
+  const port = 9320 + Math.floor(Math.random() * 60);
+  const args = [
+    `--user-data-dir=${profileDir}`,
+    `--remote-debugging-port=${port}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-gpu',
+    '--window-size=1280,900',
+    'about:blank'
+  ];
+  if (headless) args.unshift('--headless=new');
+  const proc = spawn(EDGE_PATH, args);
+  await new Promise(r => setTimeout(r, 2200));
+  let browser = null;
+  for (let i = 0; i < 10; i++) {
+    try {
+      browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${port}`, defaultViewport: { width: 1280, height: 900 } });
+      break;
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 400));
+    }
+  }
+  if (!browser) throw new Error('Edge CDP 연결 실패');
+  return { browser, proc, profileDir };
+}
+
+// =========================================================
+// 1단계: 31개 카테고리 지마켓 오늘 최신 베스트 1~100위 전수 수집
+// =========================================================
+async function runGmarketRefresh() {
+  const cacheObj = JSON.parse(fs.readFileSync(CACHE_JSON_PATH, 'utf8'));
+  const liveData = fs.existsSync(LIVE_JSON_PATH) ? JSON.parse(fs.readFileSync(LIVE_JSON_PATH, 'utf8')) : { items: [] };
+
+  // 기존 검증된 다나와 pcode 매칭 보존 맵 (goodsCode 기준)
+  const prevMatchMap = new Map();
+  const collectPrev = (arr) => (arr || []).forEach(it => {
+    if (it && it.goodsCode && it.isDanawaDirect && String(it.danawaDetailUrl || '').includes('prod.danawa.com')) {
+      const prev = prevMatchMap.get(String(it.goodsCode));
+      if (!prev || (it.isDeliveryIncluded && !prev.isDeliveryIncluded) || (it.qtyVerified && !prev.qtyVerified)) {
+        prevMatchMap.set(String(it.goodsCode), it);
+      }
+    }
+  });
+  collectPrev(liveData.items);
+  Object.values(cacheObj).forEach(c => collectPrev(c.items));
+  console.log(`Preserved verified Danawa pcode mappings: ${prevMatchMap.size}`);
+
+  const allKeys = [...new Set([...CATEGORY_PRIORITY, ...Object.keys(cacheObj)])].filter(k => cacheObj[k]);
+  // 지마켓은 일반 Edge 브라우저(non-headless)에서만 __NEXT_DATA__를 정상 내려줌 (gmarketScraper.js 동일 방식)
+  const { browser, proc, profileDir } = await launchEdge(false);
+  const nowIso = new Date().toISOString();
+  const todayStr = nowIso.slice(0, 10);
+
+  let okCats = 0;
+  let failCats = 0;
+  let totalItems = 0;
+  let newGoodsCount = 0;
+
+  try {
+    const pages = await browser.pages();
+    const page = pages[0] || await browser.newPage();
+
+    for (let i = 0; i < allKeys.length; i++) {
+      const key = allKeys[i];
+      const meta = cacheObj[key];
+      const groupCode = meta.groupCode || key.split('_')[0];
+      const subGroupCode = meta.subGroupCode || key.split('_')[1] || 'ALL';
+      const categoryLabel = meta.categoryLabel || key;
+
+      let targetUrl = 'https://www.gmarket.co.kr/n/best';
+      const q = [];
+      if (groupCode && groupCode !== 'ALL' && groupCode !== '100000000') q.push(`groupCode=${encodeURIComponent(groupCode)}`);
+      if (subGroupCode && subGroupCode !== 'ALL') q.push(`subGroupCode=${encodeURIComponent(subGroupCode)}`);
+      if (q.length > 0) targetUrl += '?' + q.join('&');
+
+      try {
+        await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
+        let rawJsonStr = '';
+        for (let attempt = 0; attempt < 15; attempt++) {
+          rawJsonStr = await page.evaluate(() => {
+            const el = document.getElementById('__NEXT_DATA__');
+            return el ? el.textContent : '';
+          }).catch(() => '');
+          if (rawJsonStr && rawJsonStr.includes('"itemPage"')) break;
+          await new Promise(r => setTimeout(r, 350));
+        }
+
+        if (!rawJsonStr) throw new Error('__NEXT_DATA__ 없음');
+        const nextJson = JSON.parse(rawJsonStr);
+        const rawItems = nextJson.props?.pageProps?.initialStates?.itemPage?.items || [];
+        if (!Array.isArray(rawItems) || rawItems.length === 0) throw new Error('상품 목록 0건');
+
+        const cleanedItems = rawItems.slice(0, 100).map((it, idx) => {
+          const parsePrice = (raw) => parseInt(String(raw || '').replace(/[^0-9]/g, ''), 10) || 0;
+          let realGmarketPrice = parsePrice(it.couponAppliedInfo?.couponAppliedPrice);
+          if (!realGmarketPrice || realGmarketPrice <= 0) realGmarketPrice = parsePrice(it.discountPrice);
+          if (!realGmarketPrice || realGmarketPrice <= 0) realGmarketPrice = parsePrice(it.price) || parsePrice(it.sellPrice) || 0;
+
+          let url = it.linkUrl || `https://item.gmarket.co.kr/Item?goodscode=${it.goodsCode}`;
+          if (url.startsWith('//')) url = 'https:' + url;
+
+          const name = (it.goodsName || '').trim();
+          const prevMatch = prevMatchMap.get(String(it.goodsCode));
+          if (!prevMatch) newGoodsCount++;
+
+          const cleanKw = enrichKeywordWithCount(name, deriveCleanKeyword(name));
+          const category = (categoryLabel && categoryLabel !== '전체 베스트 100위')
+            ? categoryLabel.split('>')[0].trim()
+            : (typeof classifyGmarketItem === 'function' ? classifyGmarketItem(name, '') : '생활/주방');
+
+          const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}&addDelivery=Y`;
+          const hasValidPrev = Boolean(prevMatch && prevMatch.isDanawaDirect && String(prevMatch.danawaDetailUrl || '').includes('prod.danawa.com') && !isDanawaH1QtyMismatch(cleanKw, prevMatch.sourcingTitle));
+
+          let danawaDetailUrl = hasValidPrev ? prevMatch.danawaDetailUrl : danawaSearchUrl;
+          if (danawaDetailUrl.includes('prod.danawa.com/info/') && !danawaDetailUrl.includes('deliveryYN=')) {
+            danawaDetailUrl += (danawaDetailUrl.includes('?') ? '&' : '?') + 'deliveryYN=Y';
+          }
+          const danawaPrice = hasValidPrev ? prevMatch.danawaPrice : realGmarketPrice;
+          const margin = realGmarketPrice - danawaPrice;
+          const marginRate = realGmarketPrice > 0 ? parseFloat(((margin / realGmarketPrice) * 100).toFixed(1)) : 0;
+
+          return {
+            rank: idx + 1,
+            goodsCode: String(it.goodsCode),
+            name,
+            cleanKeyword: cleanKw,
+            category,
+            groupCode,
+            subGroupCode,
+            categoryPath: categoryLabel,
+            badge: idx < 3 ? `HOT ${idx + 1}위` : (idx < 10 ? 'TOP 10' : '인기'),
+            gmarketPrice: realGmarketPrice,
+            gmarketUrl: url,
+            danawaPrice,
+            lowestPrice: danawaPrice,
+            danawaSearchUrl,
+            danawaDetailUrl,
+            danawaUrl: danawaDetailUrl,
+            lowestUrl: danawaDetailUrl,
+            lowestPlatform: hasValidPrev && danawaPrice < realGmarketPrice ? '다나와' : '지마켓단독',
+            sourcingTitle: hasValidPrev ? (prevMatch.sourcingTitle || '') : '',
+            margin,
+            marginRate,
+            isDirectMatch: hasValidPrev,
+            isDanawaDirect: hasValidPrev,
+            qtyVerified: hasValidPrev ? Boolean(prevMatch.qtyVerified) : false,
+            isDeliveryIncluded: hasValidPrev ? Boolean(prevMatch.isDeliveryIncluded && String(prevMatch.collectedAt || '').startsWith(todayStr)) : false,
+            isCardDiscountApplied: hasValidPrev ? Boolean(prevMatch.isCardDiscountApplied) : false,
+            bestMallName: hasValidPrev ? (prevMatch.bestMallName || '') : '',
+            cardDiscountLabel: hasValidPrev ? (prevMatch.cardDiscountLabel || '') : '',
+            shippingText: hasValidPrev ? (prevMatch.shippingText || '배송비포함') : '',
+            imageUrl: it.imageUrl ? (it.imageUrl.startsWith('//') ? 'https:' + it.imageUrl : it.imageUrl) : '',
+            deliveryFee: it.deliveryFee || 0,
+            gmarketUpdatedAt: nowIso,
+            collectedAt: hasValidPrev ? (prevMatch.collectedAt || '') : ''
+          };
+        });
+
+        const updatedCat = {
+          updatedAt: nowIso,
+          categoryLabel,
+          groupCode,
+          subGroupCode,
+          totalCount: cleanedItems.length,
+          items: cleanedItems
+        };
+        cacheObj[key] = updatedCat;
+        if (key === '100000000_ALL') {
+          fs.writeFileSync(LIVE_JSON_PATH, JSON.stringify(updatedCat, null, 2), 'utf8');
+        }
+        okCats++;
+        totalItems += cleanedItems.length;
+        console.log(`[${i + 1}/${allKeys.length}] ✅ ${categoryLabel} (${cleanedItems.length}건) 오늘 순위·판매가 갱신 완료`);
+      } catch (err) {
+        failCats++;
+        console.warn(`[${i + 1}/${allKeys.length}] ⚠️ ${categoryLabel} 실패: ${err.message}`);
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+
+    fs.writeFileSync(CACHE_JSON_PATH, JSON.stringify(cacheObj, null, 2), 'utf8');
+    console.log(`\n🎉 [1단계 지마켓 31개 카테고리 최신화 완료] 성공:${okCats}/${allKeys.length} 실패:${failCats} | 총 상품:${totalItems}건 | 신규 미매칭:${newGoodsCount}건`);
+  } finally {
+    await browser.close().catch(() => {});
+    try { proc.kill(); } catch (e) {}
+    try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) {}
+  }
+}
+
+// =========================================================
+// 2단계: 전체 카테고리 오늘 기준 다나와 실시간 [배송비포함 ON + 카드할인 ON] 최저가 & 신규상품 매칭
+// =========================================================
+async function fetchFastDetailAndH1(pcode, browser) {
+  let page = null;
+  try {
+    page = await browser.newPage();
+    await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36');
+    await page.setRequestInterception(true);
+    page.on('request', req => {
+      const t = req.resourceType();
+      if (t === 'image' || t === 'font' || t === 'media') req.abort().catch(() => {});
+      else req.continue().catch(() => {});
+    });
+    const detailUrl = `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`;
+    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
+    await page.waitForSelector('[data-testid="ProductPriceInfo-shop-table"]', { timeout: 5500 }).catch(() => {});
+
+    const deliveryToggle = await page.$('button[data-testid="ProductPriceInfo-delivery-toggle"]');
+    if (deliveryToggle) {
+      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), deliveryToggle);
+      if (checked !== 'true') {
+        await deliveryToggle.click();
+        await new Promise(r => setTimeout(r, 450));
+      }
+    }
+    const cardToggle = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
+    if (cardToggle) {
+      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), cardToggle);
+      if (checked !== 'true') {
+        await cardToggle.click();
+        await new Promise(r => setTimeout(r, 650));
+      }
+    }
+
+    const res = await page.evaluate(() => {
+      const titleText = document.title || '';
+      if (/Access Denied|접근이 거부/i.test(titleText)) return { blocked: true, h1: '', price: 0 };
+      const h1El = document.querySelector('h1, .prod_tit, .top_summary h3');
+      const h1 = (h1El && h1El.textContent ? h1El.textContent : titleText).replace(/상품비교|: 다나와 가격비교/g, '').replace(/\s+/g, ' ').trim();
+      const row = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+      if (!row) return { h1, price: 0 };
+      const text = (row.innerText || '').replace(/\s+/g, ' ').trim();
+      const priceMatch = text.match(/([0-9,]{4,})\s*원/);
+      const img = row.querySelector('img[alt]');
+      const mallName = img ? (img.getAttribute('alt') || '').trim() : '';
+      const spans = [...row.querySelectorAll('span')].map(s => (s.textContent || '').trim()).filter(Boolean);
+      const cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인|스마일|와우|신세계|롯데|삼성|현대|국민|신한|우리|하나|농협|비씨|BC|NH|KB/i.test(t) && !t.includes('원') && !t.includes('배송') && t !== '최저가' && t !== mallName) || '';
+      const shipLabel = spans.find(t => t.includes('무료배송') || t.includes('배송비')) || (text.includes('무료배송') ? '무료배송' : '배송비포함');
+      return {
+        h1,
+        price: priceMatch ? parseInt(priceMatch[1].replace(/,/g, ''), 10) : 0,
+        mallName,
+        cardDiscountLabel: cardLabel,
+        shippingText: shipLabel
+      };
+    });
+
+    if (res && res.blocked) return { blocked: true };
+
+    if (res && res.price >= 1000) {
+      return {
+        pcode,
+        h1: res.h1,
+        lowestPrice: res.price,
+        bestMallName: res.mallName || '',
+        cardDiscountLabel: res.cardDiscountLabel || '',
+        shippingText: res.shippingText || '배송비포함',
+        isDeliveryIncluded: true,
+        isCardDiscountApplied: Boolean(res.cardDiscountLabel),
+        url: detailUrl
+      };
+    }
+    return null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (page) try { await page.close(); } catch (e) {}
+  }
+}
+
+async function searchCorrectPcodeViaBrowser(query, gPrice, browser) {
+  let page = null;
+  try {
+    page = await browser.newPage();
+    await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36');
+    await page.setRequestInterception(true);
+    page.on('request', req => {
+      const t = req.resourceType();
+      if (t === 'image' || t === 'font' || t === 'media' || t === 'stylesheet') req.abort().catch(() => {});
+      else req.continue().catch(() => {});
+    });
+    const url = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(query)}&addDelivery=Y`;
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('li[data-product-seq], li.prod_item', { timeout: 4000 }).catch(() => {});
+
+    const candidates = await page.evaluate(() => {
+      const lis = [...document.querySelectorAll('li[data-product-seq], li.prod_item')].slice(0, 4);
+      return lis.map(li => {
+        const aTags = [...li.querySelectorAll('a[href*="pcode="]')];
+        let title = '';
+        const optMap = new Map();
+        for (const a of aTags) {
+          const href = a.getAttribute('href') || '';
+          const pm = href.match(/pcode=(\d+)/);
+          if (!pm) continue;
+          const pc = pm[1];
+          const txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!title && txt.length > 5 && !txt.includes('이미지 보기') && !/^[0-9,]+원/.test(txt) && !txt.includes('리뷰수')) {
+            title = txt;
+          }
+          const entry = optMap.get(pc) || { pcode: pc, label: '', price: 0 };
+          const priceM = txt.match(/([0-9,]{4,})\s*원/);
+          if (priceM && !txt.includes('/1')) {
+            const pVal = parseInt(priceM[1].replace(/,/g, ''), 10);
+            if (pVal >= 1000 && (!entry.price || pVal < entry.price)) entry.price = pVal;
+          }
+          const rowTxt = (a.closest('li, div, tr, dd') || a.parentElement)?.textContent?.replace(/\s+/g, ' ').trim() || '';
+          const qtyM = rowTxt.match(/(?:^|\s)(\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통))(?:[\s/(\d]|$)/);
+          if (qtyM && !entry.label) entry.label = qtyM[1].replace(/\s+/g, '');
+          optMap.set(pc, entry);
+        }
+        return { title, options: [...optMap.values()].filter(o => o.price >= 1000) };
+      }).filter(c => c.options.length > 0);
+    });
+
+    if (candidates.length === 0) return null;
+    const targetQty = extractTargetPackQty(query);
+
+    for (const c of candidates) {
+      if (targetQty) {
+        const exactOpt = c.options.find(o => {
+          if (!o.label) return false;
+          const m = o.label.match(/^(\d+)(.+)$/);
+          return m && parseInt(m[1], 10) === targetQty.n && sameUnitGroup(normUnit(m[2]), targetQty.u);
+        });
+        if (exactOpt) return { pcode: exactOpt.pcode, title: c.title };
+      }
+    }
+    for (const c of candidates) {
+      if (isDanawaH1QtyMismatch(query, c.title)) continue;
+      const close = c.options.filter(o => o.price >= gPrice * 0.75 && o.price <= gPrice * 1.45);
+      if (close.length > 0) {
+        close.sort((a, b) => Math.abs(a.price - gPrice) - Math.abs(b.price - gPrice));
+        return { pcode: close[0].pcode, title: c.title };
+      }
+    }
+    return null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (page) try { await page.close(); } catch (e) {}
+  }
+}
+
+async function runDanawaRefresh(scope = 'all') {
+  const cacheObj = JSON.parse(fs.readFileSync(CACHE_JSON_PATH, 'utf8'));
+  const liveData = JSON.parse(fs.readFileSync(LIVE_JSON_PATH, 'utf8'));
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // 우선순위 카테고리 순서대로 unique goodsCode 수집 (아직 오늘 날짜 collectedAt으로 갱신되지 않은 항목 전체!)
+  const orderedKeys = [...new Set([...CATEGORY_PRIORITY, ...Object.keys(cacheObj)])].filter(k => cacheObj[k]);
+  const targetKeys = scope === 'core' ? orderedKeys.slice(0, 14) : orderedKeys;
+
+  const taskMap = new Map(); // goodsCode -> { goodsCode, name, kw, gPrice, pcode }
+  const enqueue = (it) => {
+    if (!it || !it.goodsCode || taskMap.has(String(it.goodsCode))) return;
+    if (it.isDeliveryIncluded && String(it.collectedAt || '').startsWith(todayStr)) return;
+    const pm = String(it.danawaDetailUrl || '').match(/pcode=(\d+)/);
+    taskMap.set(String(it.goodsCode), {
+      goodsCode: String(it.goodsCode),
+      name: it.name,
+      kw: it.cleanKeyword || it.name,
+      gPrice: it.gmarketPrice || 0,
+      pcode: pm ? pm[1] : ''
+    });
+  };
+
+  (liveData.items || []).forEach(enqueue);
+  targetKeys.forEach(k => (cacheObj[k].items || []).forEach(enqueue));
+
+  const tasks = [...taskMap.values()];
+  console.log(`[2단계 다나와 오늘(${todayStr}) 실시간 최저가 갱신 | scope=${scope}] 대상 고유상품: ${tasks.length}건`);
+  if (tasks.length === 0) return;
+
+  const { browser, proc, profileDir } = await launchEdge(true);
+  const resultMap = new Map(); // goodsCode -> { action: 'update'|'detach', ... }
+  const pcodeCache = new Map(); // pcode -> detail
+
+  const saveAll = () => {
+    const nowIso = new Date().toISOString();
+    const applyRes = (it) => {
+      if (!it || !it.goodsCode || !resultMap.has(String(it.goodsCode))) return it;
+      const r = resultMap.get(String(it.goodsCode));
+      const gPrice = it.gmarketPrice || 0;
+      const searchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(it.cleanKeyword || it.name)}&addDelivery=Y`;
+
+      if (r.action === 'update') {
+        const dPrice = r.detail.lowestPrice;
+        const margin = gPrice - dPrice;
+        const marginRate = gPrice > 0 ? parseFloat(((margin / gPrice) * 100).toFixed(1)) : 0;
+        const detailUrl = `https://prod.danawa.com/info/?pcode=${r.detail.pcode}&deliveryYN=Y`;
+        return {
+          ...it,
+          danawaPrice: dPrice,
+          lowestPrice: dPrice,
+          danawaSearchUrl: searchUrl,
+          danawaDetailUrl: detailUrl,
+          danawaUrl: detailUrl,
+          lowestUrl: detailUrl,
+          isDirectMatch: true,
+          isDanawaDirect: true,
+          qtyVerified: true,
+          sourcingTitle: r.detail.h1 || it.sourcingTitle || '',
+          lowestPlatform: dPrice < gPrice ? '다나와' : '지마켓단독',
+          bestMallName: r.detail.bestMallName || '',
+          cardDiscountLabel: r.detail.cardDiscountLabel || '',
+          shippingText: r.detail.shippingText || '배송비포함',
+          isDeliveryIncluded: true,
+          isCardDiscountApplied: Boolean(r.detail.isCardDiscountApplied),
+          margin,
+          marginRate,
+          collectedAt: nowIso
+        };
+      } else {
+        return {
+          ...it,
+          danawaPrice: gPrice,
+          lowestPrice: gPrice,
+          danawaSearchUrl: searchUrl,
+          danawaDetailUrl: searchUrl,
+          danawaUrl: searchUrl,
+          lowestUrl: searchUrl,
+          isDirectMatch: false,
+          isDanawaDirect: false,
+          qtyVerified: true,
+          sourcingTitle: '',
+          lowestPlatform: '지마켓단독',
+          bestMallName: '',
+          cardDiscountLabel: '',
+          isDeliveryIncluded: true,
+          isCardDiscountApplied: false,
+          margin: 0,
+          marginRate: 0,
+          collectedAt: nowIso
+        };
+      }
+    };
+
+    liveData.items = (liveData.items || []).map(applyRes);
+    liveData.updatedAt = nowIso;
+    fs.writeFileSync(LIVE_JSON_PATH, JSON.stringify(liveData, null, 2), 'utf8');
+
+    Object.keys(cacheObj).forEach(k => {
+      if (cacheObj[k] && Array.isArray(cacheObj[k].items)) {
+        cacheObj[k].items = cacheObj[k].items.map(applyRes);
+        cacheObj[k].updatedAt = nowIso;
+      }
+    });
+    fs.writeFileSync(CACHE_JSON_PATH, JSON.stringify(cacheObj, null, 2), 'utf8');
+  };
+
+  try {
+    let idx = 0;
+    let done = 0;
+    let updated = 0;
+    let detached = 0;
+
+    async function worker() {
+      while (idx < tasks.length) {
+        const t = tasks[idx++];
+        let targetPcode = t.pcode;
+        let detail = null;
+
+        if (targetPcode) {
+          detail = pcodeCache.has(targetPcode) ? pcodeCache.get(targetPcode) : await fetchFastDetailAndH1(targetPcode, browser);
+          if (detail) pcodeCache.set(targetPcode, detail);
+          // 수량 불일치면 재검색
+          if (detail && isDanawaH1QtyMismatch(t.kw, detail.h1)) {
+            detail = null;
+            targetPcode = '';
+          }
+        }
+
+        if (!detail) {
+          const found = await searchCorrectPcodeViaBrowser(t.kw, t.gPrice, browser);
+          if (found && found.pcode) {
+            detail = pcodeCache.has(found.pcode) ? pcodeCache.get(found.pcode) : await fetchFastDetailAndH1(found.pcode, browser);
+            if (detail) pcodeCache.set(found.pcode, detail);
+            if (detail && isDanawaH1QtyMismatch(t.kw, detail.h1)) detail = null;
+          }
+        }
+
+        if (detail && detail.blocked) {
+          // 다나와 속도제한(Access Denied) 시 기존 데이터를 절대 날리지 않고 안전 보존!
+          done++;
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+        if (detail && detail.lowestPrice >= 1000) {
+          resultMap.set(t.goodsCode, { action: 'update', detail });
+          updated++;
+        } else {
+          resultMap.set(t.goodsCode, { action: 'detach' });
+          detached++;
+        }
+
+        done++;
+        await new Promise(r => setTimeout(r, 350));
+        if (done % 40 === 0 || done === tasks.length) {
+          console.log(`Progress: ${done}/${tasks.length} | matched:${updated} searchOnly:${detached}`);
+        }
+        if (done % 150 === 0 && done < tasks.length) {
+          saveAll();
+          console.log(`💾 Checkpoint saved at ${done}/${tasks.length}`);
+        }
+      }
+    }
+
+    const CONCURRENCY = 3;
+    await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
+    saveAll();
+    console.log(`\n🎉 [2단계 다나와 실시간 최저가 갱신 완료] matched:${updated} searchOnly:${detached} / total:${tasks.length}`);
+  } finally {
+    await browser.close().catch(() => {});
+    try { proc.kill(); } catch (e) {}
+    try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) {}
+  }
+}
+
+async function main() {
+  const cmd = process.argv[2] || 'gmarket';
+  if (cmd === 'gmarket') {
+    await runGmarketRefresh();
+  } else if (cmd === 'danawa') {
+    await runDanawaRefresh(process.argv[3] || 'all');
+  } else if (cmd === 'full') {
+    await runGmarketRefresh();
+    await runDanawaRefresh('all');
+  }
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
