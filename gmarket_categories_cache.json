@@ -1,6 +1,6 @@
 {
   "100000005_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "가공식품",
     "groupCode": "100000005",
     "subGroupCode": "ALL",
@@ -3509,7 +3509,7 @@
     ]
   },
   "100001009_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "도서/음반",
     "groupCode": "100001009",
     "subGroupCode": "ALL",
@@ -7018,7 +7018,7 @@
     ]
   },
   "100000000_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "전체 베스트 100위",
     "groupCode": "100000000",
     "subGroupCode": "ALL",
@@ -7127,7 +7127,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2455619332/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 4,
@@ -7267,7 +7268,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4920726046/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 8,
@@ -7337,7 +7339,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1523542746/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 10,
@@ -7477,7 +7480,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2210179701/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 14,
@@ -7897,7 +7901,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4724526240/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 26,
@@ -7967,7 +7972,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4879784699/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 28,
@@ -8107,7 +8113,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4821438894/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 32,
@@ -8177,7 +8184,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4899062892/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 34,
@@ -8212,7 +8220,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4803614726/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 35,
@@ -8247,7 +8256,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4928584988/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 36,
@@ -8597,7 +8607,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4233699303/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 46,
@@ -8807,7 +8818,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/628809631/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 52,
@@ -9507,7 +9519,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4571883666/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 72,
@@ -9542,7 +9555,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4919089544/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 73,
@@ -9591,28 +9605,29 @@
         "badge": "인기",
         "gmarketPrice": 29330,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4868537353",
-        "danawaPrice": 29330,
-        "lowestPrice": 29330,
+        "danawaPrice": 29320,
+        "lowestPrice": 29320,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "두드림 2026 햅쌀 식감에 반한쌀 10kg (1개)",
+        "margin": 10,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "옥션",
         "cardDiscountLabel": "",
         "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4868537353/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 75,
@@ -9822,7 +9837,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4756460969/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 81,
@@ -10277,7 +10293,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2395092504/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 94,
@@ -10487,7 +10504,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2360348569/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 100,
@@ -10527,7 +10545,7 @@
     ]
   },
   "100000005_200000038": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "가공식품 > 커피/음료/생수",
     "groupCode": "100000005",
     "subGroupCode": "200000038",
@@ -14036,7 +14054,7 @@
     ]
   },
   "100000005_200000037": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "가공식품 > 건강/다이어트식품",
     "groupCode": "100000005",
     "subGroupCode": "200000037",
@@ -17545,7 +17563,7 @@
     ]
   },
   "100000001_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "패션/잡화",
     "groupCode": "100000001",
     "subGroupCode": "ALL",
@@ -21054,7 +21072,7 @@
     ]
   },
   "100000003_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "뷰티",
     "groupCode": "100000003",
     "subGroupCode": "ALL",
@@ -24563,7 +24581,7 @@
     ]
   },
   "100000003_200000017": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "뷰티 > 스킨케어",
     "groupCode": "100000003",
     "subGroupCode": "200000017",
@@ -28072,7 +28090,7 @@
     ]
   },
   "100000003_200014001": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "뷰티 > 바디/헤어케어",
     "groupCode": "100000003",
     "subGroupCode": "200014001",
@@ -31581,7 +31599,7 @@
     ]
   },
   "100000003_200000019": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "뷰티 > 메이크업",
     "groupCode": "100000003",
     "subGroupCode": "200000019",
@@ -35090,7 +35108,7 @@
     ]
   },
   "100000003_200003008": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "뷰티 > 클렌징/팩/미용소품",
     "groupCode": "100000003",
     "subGroupCode": "200003008",
@@ -38599,7 +38617,7 @@
     ]
   },
   "100000007_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생필품/육아",
     "groupCode": "100000007",
     "subGroupCode": "ALL",
@@ -42108,7 +42126,7 @@
     ]
   },
   "100000007_200001001": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생필품/육아 > 세제/일회용품",
     "groupCode": "100000007",
     "subGroupCode": "200001001",
@@ -45617,7 +45635,7 @@
     ]
   },
   "100001007_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "디지털/가전",
     "groupCode": "100001007",
     "subGroupCode": "ALL",
@@ -49126,7 +49144,7 @@
     ]
   },
   "100001007_200001047": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "디지털/가전 > 계절가전",
     "groupCode": "100001007",
     "subGroupCode": "200001047",
@@ -52635,7 +52653,7 @@
     ]
   },
   "100000006_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "신선식품",
     "groupCode": "100000006",
     "subGroupCode": "ALL",
@@ -52674,7 +52692,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2455619332/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 2,
@@ -52709,7 +52728,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4920726046/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 3,
@@ -52744,7 +52764,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1523542746/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 4,
@@ -52779,7 +52800,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2210179701/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 5,
@@ -52849,7 +52871,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4724526240/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 7,
@@ -52884,7 +52907,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4879784699/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 8,
@@ -52919,7 +52943,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4899062892/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 9,
@@ -52954,7 +52979,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4821438894/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 10,
@@ -52989,7 +53015,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4928584988/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 11,
@@ -53059,7 +53086,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4803614726/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 13,
@@ -53094,7 +53122,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4233699303/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 14,
@@ -53129,7 +53158,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/628809631/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 15,
@@ -53234,7 +53264,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4919089544/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 18,
@@ -53269,7 +53300,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4571883666/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 19,
@@ -53283,28 +53315,29 @@
         "badge": "인기",
         "gmarketPrice": 29330,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4868537353",
-        "danawaPrice": 29330,
-        "lowestPrice": 29330,
+        "danawaPrice": 29320,
+        "lowestPrice": 29320,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "두드림 2026 햅쌀 식감에 반한쌀 10kg (1개)",
+        "margin": 10,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "옥션",
         "cardDiscountLabel": "",
         "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4868537353/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 20,
@@ -53339,7 +53372,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4756460969/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 21,
@@ -53374,7 +53408,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2395092504/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 22,
@@ -53479,7 +53514,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2360348569/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 25,
@@ -53514,7 +53550,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4865866314/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 26,
@@ -53549,7 +53586,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2788719524/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 27,
@@ -53584,7 +53622,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1798110680/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 28,
@@ -53619,7 +53658,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2294162279/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 29,
@@ -53654,7 +53694,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4926467339/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 30,
@@ -53668,28 +53709,29 @@
         "badge": "인기",
         "gmarketPrice": 29080,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2515031942",
-        "danawaPrice": 29080,
-        "lowestPrice": 29080,
+        "danawaPrice": 31410,
+        "lowestPrice": 31410,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%8F%AC%ED%95%AD%20%EA%B5%AC%EB%A3%A1%ED%8F%AC%20%EC%99%84%EC%A0%84%EC%86%90%EC%A7%88&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%8F%AC%ED%95%AD%20%EA%B5%AC%EB%A3%A1%ED%8F%AC%20%EC%99%84%EC%A0%84%EC%86%90%EC%A7%88&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%8F%AC%ED%95%AD%20%EA%B5%AC%EB%A3%A1%ED%8F%AC%20%EC%99%84%EC%A0%84%EC%86%90%EC%A7%88&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%8F%AC%ED%95%AD%20%EA%B5%AC%EB%A3%A1%ED%8F%AC%20%EC%99%84%EC%A0%84%EC%86%90%EC%A7%88&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=75907265&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=75907265&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=75907265&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "미각만족 포항 구룡포 완전손질 꽁치 과메기 20미 40쪽",
+        "margin": -2330,
+        "marginRate": -8,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2515031942/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 31,
@@ -53724,7 +53766,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4895599712/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 32,
@@ -53738,28 +53781,29 @@
         "badge": "인기",
         "gmarketPrice": 15900,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4905101419",
-        "danawaPrice": 15900,
-        "lowestPrice": 15900,
+        "danawaPrice": 14310,
+        "lowestPrice": 14310,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%B9%84%EB%B9%84%EA%B3%A0%20%EB%8D%94%EB%B0%94%EC%82%AD%ED%95%9C%20%EC%A7%81%ED%99%94%EA%B9%80%204.5G%2048%EA%B0%9C&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%B9%84%EB%B9%84%EA%B3%A0%20%EB%8D%94%EB%B0%94%EC%82%AD%ED%95%9C%20%EC%A7%81%ED%99%94%EA%B9%80%204.5G%2048%EA%B0%9C&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%B9%84%EB%B9%84%EA%B3%A0%20%EB%8D%94%EB%B0%94%EC%82%AD%ED%95%9C%20%EC%A7%81%ED%99%94%EA%B9%80%204.5G%2048%EA%B0%9C&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%B9%84%EB%B9%84%EA%B3%A0%20%EB%8D%94%EB%B0%94%EC%82%AD%ED%95%9C%20%EC%A7%81%ED%99%94%EA%B9%80%204.5G%2048%EA%B0%9C&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124910104&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124910104&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124910104&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "CJ제일제당 비비고 더바삭한 직화김 4.5g (48개)",
+        "margin": 1590,
+        "marginRate": 10,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
-        "isCardDiscountApplied": false,
+        "isCardDiscountApplied": true,
         "bestMallName": "",
-        "cardDiscountLabel": "",
-        "shippingText": "",
+        "cardDiscountLabel": "현대카드",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4905101419/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 33,
@@ -53794,7 +53838,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4907988709/still",
         "deliveryFee": 4000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 34,
@@ -53829,7 +53874,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4871081039/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 35,
@@ -53843,28 +53889,29 @@
         "badge": "인기",
         "gmarketPrice": 8650,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2240753013",
-        "danawaPrice": 8650,
-        "lowestPrice": 8650,
+        "danawaPrice": 8340,
+        "lowestPrice": 8340,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "황금농원 조생 감귤 중대과 L-2L 10kg (1개)",
+        "margin": 310,
+        "marginRate": 3.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2240753013/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 36,
@@ -53899,7 +53946,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4246215390/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 37,
@@ -53916,25 +53964,26 @@
         "danawaPrice": 28980,
         "lowestPrice": 28980,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
+        "sourcingTitle": "그린올린 2026 햅쌀 새청무 10kg (1개)",
         "margin": 0,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4887111611/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 38,
@@ -54004,7 +54053,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2843163641/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 40,
@@ -54039,7 +54089,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1587376882/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 41,
@@ -54074,7 +54125,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2756573199/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 42,
@@ -54109,7 +54161,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3453179928/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 43,
@@ -54123,28 +54176,29 @@
         "badge": "인기",
         "gmarketPrice": 9310,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2236844088",
-        "danawaPrice": 9310,
-        "lowestPrice": 9310,
+        "danawaPrice": 8600,
+        "lowestPrice": 8600,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "한라산농장 감귤 중대과 L~2L 10kg (1개)",
+        "margin": 710,
+        "marginRate": 7.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2236844088/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 44,
@@ -54158,28 +54212,29 @@
         "badge": "인기",
         "gmarketPrice": 9600,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4800950975",
-        "danawaPrice": 9600,
-        "lowestPrice": 9600,
+        "danawaPrice": 11660,
+        "lowestPrice": 11660,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "착한식탁 해남 꿀고구마 못난이 10kg (1개)",
+        "margin": -2060,
+        "marginRate": -21.5,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4800950975/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 45,
@@ -54214,7 +54269,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4589614958/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 46,
@@ -54231,25 +54287,26 @@
         "danawaPrice": 55450,
         "lowestPrice": 55450,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
+        "sourcingTitle": "그린올린 2026 햅쌀 맛있는 쌀 20kg (1개)",
         "margin": 0,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4811341878/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 47,
@@ -54263,28 +54320,29 @@
         "badge": "인기",
         "gmarketPrice": 59760,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=203771527",
-        "danawaPrice": 59760,
-        "lowestPrice": 59760,
+        "danawaPrice": 59080,
+        "lowestPrice": 59080,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "보성농협 2026 햅쌀 보성 다향미 20kg (1개)",
+        "margin": 680,
+        "marginRate": 1.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/203771527/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 48,
@@ -54319,7 +54377,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4809263764/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 49,
@@ -54354,7 +54413,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4922398285/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 50,
@@ -54389,7 +54449,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4885590615/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 51,
@@ -54403,28 +54464,29 @@
         "badge": "인기",
         "gmarketPrice": 14640,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4037936541",
-        "danawaPrice": 14640,
-        "lowestPrice": 14640,
+        "danawaPrice": 18200,
+        "lowestPrice": 18200,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%82%98%EC%9C%A0%EC%84%A0%EA%B9%80%EC%B9%98%20%EB%8F%8C%EC%82%B0%20%EC%82%BC%EC%B1%84%203kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%82%98%EC%9C%A0%EC%84%A0%EA%B9%80%EC%B9%98%20%EB%8F%8C%EC%82%B0%20%EC%82%BC%EC%B1%84%203kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%82%98%EC%9C%A0%EC%84%A0%EA%B9%80%EC%B9%98%20%EB%8F%8C%EC%82%B0%20%EC%82%BC%EC%B1%84%203kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%82%98%EC%9C%A0%EC%84%A0%EA%B9%80%EC%B9%98%20%EB%8F%8C%EC%82%B0%20%EC%82%BC%EC%B1%84%203kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=90572714&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=90572714&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=90572714&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "나유선김치 돌산 삼채 갓물김치 3kg (1개)",
+        "margin": -3560,
+        "marginRate": -24.3,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "G마켓",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4037936541/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 52,
@@ -54459,7 +54521,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4909234783/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 53,
@@ -54473,28 +54536,29 @@
         "badge": "인기",
         "gmarketPrice": 17850,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=1579120887",
-        "danawaPrice": 17850,
-        "lowestPrice": 17850,
+        "danawaPrice": 17840,
+        "lowestPrice": 17840,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%86%8C%EB%AC%B8%EB%82%9C%EC%98%A4%EB%B6%80%EC%9E%90%20%EC%9E%AC%EB%9E%98%EB%8F%84%EC%8B%9C%EB%9D%BD%EA%B9%805g%2054%EB%B4%89&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%86%8C%EB%AC%B8%EB%82%9C%EC%98%A4%EB%B6%80%EC%9E%90%20%EC%9E%AC%EB%9E%98%EB%8F%84%EC%8B%9C%EB%9D%BD%EA%B9%805g%2054%EB%B4%89&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%86%8C%EB%AC%B8%EB%82%9C%EC%98%A4%EB%B6%80%EC%9E%90%20%EC%9E%AC%EB%9E%98%EB%8F%84%EC%8B%9C%EB%9D%BD%EA%B9%805g%2054%EB%B4%89&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%86%8C%EB%AC%B8%EB%82%9C%EC%98%A4%EB%B6%80%EC%9E%90%20%EC%9E%AC%EB%9E%98%EB%8F%84%EC%8B%9C%EB%9D%BD%EA%B9%805g%2054%EB%B4%89&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=74544620&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=74544620&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=74544620&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "소문난삼부자 소문난 오부자 도시락김 5g (54개)",
+        "margin": 10,
+        "marginRate": 0.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/1579120887/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 54,
@@ -54529,7 +54593,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4370336424/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 55,
@@ -54564,7 +54629,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1533022818/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 56,
@@ -54578,28 +54644,29 @@
         "badge": "인기",
         "gmarketPrice": 30880,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=176239022",
-        "danawaPrice": 30880,
-        "lowestPrice": 30880,
+        "danawaPrice": 33890,
+        "lowestPrice": 33890,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "남원농협 2026 햅쌀 섬진강쌀 10kg (1개)",
+        "margin": -3010,
+        "marginRate": -9.7,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/176239022/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 57,
@@ -54613,28 +54680,29 @@
         "badge": "인기",
         "gmarketPrice": 30880,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=3938743757",
-        "danawaPrice": 30880,
-        "lowestPrice": 30880,
+        "danawaPrice": 31050,
+        "lowestPrice": 31050,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "담양군농협 2026 햅쌀 대숲맑은 담양쌀 10kg (1개)",
+        "margin": -170,
+        "marginRate": -0.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/3938743757/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 58,
@@ -54669,7 +54737,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4836587232/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 59,
@@ -54683,28 +54752,29 @@
         "badge": "인기",
         "gmarketPrice": 8670,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4614358538",
-        "danawaPrice": 8670,
-        "lowestPrice": 8670,
+        "danawaPrice": 7890,
+        "lowestPrice": 7890,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "제주감귤팜 노지감귤 대과 L-2L 10kg (1개)",
+        "margin": 780,
+        "marginRate": 9,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "옥션",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4614358538/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 60,
@@ -54718,28 +54788,29 @@
         "badge": "인기",
         "gmarketPrice": 10080,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4885413296",
-        "danawaPrice": 10080,
-        "lowestPrice": 10080,
+        "danawaPrice": 10060,
+        "lowestPrice": 10060,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "늘해랑 고구마 못난이 10kg (1개)",
+        "margin": 20,
+        "marginRate": 0.2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4885413296/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 61,
@@ -54774,7 +54845,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4892343698/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 62,
@@ -54809,7 +54881,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4914275320/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 63,
@@ -54844,7 +54917,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4547777434/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 64,
@@ -54879,7 +54953,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4885858290/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 65,
@@ -54893,28 +54968,29 @@
         "badge": "인기",
         "gmarketPrice": 11170,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4544584137",
-        "danawaPrice": 11170,
-        "lowestPrice": 11170,
+        "danawaPrice": 11640,
+        "lowestPrice": 11640,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "탐나유 알밤 대 2kg (1개)",
+        "margin": -470,
+        "marginRate": -4.2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4544584137/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 66,
@@ -54949,7 +55025,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4350536040/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 67,
@@ -54963,28 +55040,29 @@
         "badge": "인기",
         "gmarketPrice": 11500,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4929644823",
-        "danawaPrice": 11500,
-        "lowestPrice": 11500,
+        "danawaPrice": 11970,
+        "lowestPrice": 11970,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "자연맛남 당일수확 새콤달콤 설향 딸기 상 30~42구 500g (1개)",
+        "margin": -470,
+        "marginRate": -4.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4929644823/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 68,
@@ -55019,7 +55097,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4569612034/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 69,
@@ -55033,28 +55112,29 @@
         "badge": "인기",
         "gmarketPrice": 59760,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=1664748275",
-        "danawaPrice": 59760,
-        "lowestPrice": 59760,
+        "danawaPrice": 59110,
+        "lowestPrice": 59110,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "명가미곡처리장 2026 햅쌀 지리산 메뚜기쌀 20kg (1개)",
+        "margin": 650,
+        "marginRate": 1.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/1664748275/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 70,
@@ -55089,7 +55169,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/175750960/still",
         "deliveryFee": 3000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 71,
@@ -55124,7 +55205,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4806718591/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 72,
@@ -55159,7 +55241,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4765694616/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 73,
@@ -55194,7 +55277,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4879053233/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 74,
@@ -55229,7 +55313,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2282178469/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 75,
@@ -55264,7 +55349,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4647941583/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 76,
@@ -55278,28 +55364,29 @@
         "badge": "인기",
         "gmarketPrice": 9900,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4883780207",
-        "danawaPrice": 9900,
-        "lowestPrice": 9900,
+        "danawaPrice": 48940,
+        "lowestPrice": 48940,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "쥬스용 완숙 토마토 실속형 혼합과 5kg (1개)",
+        "margin": -39040,
+        "marginRate": -394.3,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
-        "isCardDiscountApplied": false,
+        "isCardDiscountApplied": true,
         "bestMallName": "",
-        "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "cardDiscountLabel": "롯데ON",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4883780207/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 77,
@@ -55334,7 +55421,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4732384559/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 78,
@@ -55369,7 +55457,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4896547586/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 79,
@@ -55404,7 +55493,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4582516298/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 80,
@@ -55439,7 +55529,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4515774457/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 81,
@@ -55453,28 +55544,29 @@
         "badge": "인기",
         "gmarketPrice": 32990,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4653936648",
-        "danawaPrice": 32990,
-        "lowestPrice": 32990,
+        "danawaPrice": 30500,
+        "lowestPrice": 30500,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%B4%EB%82%A8%20%EC%A0%88%EC%9E%84%EB%B0%B0%EC%B6%94%20%EA%B9%80%EC%9E%A5%EB%B0%B0%EC%B6%94%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%B4%EB%82%A8%20%EC%A0%88%EC%9E%84%EB%B0%B0%EC%B6%94%20%EA%B9%80%EC%9E%A5%EB%B0%B0%EC%B6%94%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%B4%EB%82%A8%20%EC%A0%88%EC%9E%84%EB%B0%B0%EC%B6%94%20%EA%B9%80%EC%9E%A5%EB%B0%B0%EC%B6%94%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%B4%EB%82%A8%20%EC%A0%88%EC%9E%84%EB%B0%B0%EC%B6%94%20%EA%B9%80%EC%9E%A5%EB%B0%B0%EC%B6%94%2020kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=68486909&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=68486909&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=68486909&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "조은해남 해남 절임배추 20kg (1개)",
+        "margin": 2490,
+        "marginRate": 7.5,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4653936648/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 82,
@@ -55509,7 +55601,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4528977764/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 83,
@@ -55523,28 +55616,29 @@
         "badge": "인기",
         "gmarketPrice": 56850,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4780228023",
-        "danawaPrice": 56850,
-        "lowestPrice": 56850,
+        "danawaPrice": 55720,
+        "lowestPrice": 55720,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "참달성 2026 햅쌀 유가찰진쌀 20kg (1개)",
+        "margin": 1130,
+        "marginRate": 2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4780228023/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 84,
@@ -55579,7 +55673,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4652622925/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 85,
@@ -55614,7 +55709,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4879727174/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 86,
@@ -55628,28 +55724,29 @@
         "badge": "인기",
         "gmarketPrice": 48670,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2337547245",
-        "danawaPrice": 48670,
-        "lowestPrice": 48670,
+        "danawaPrice": 48650,
+        "lowestPrice": 48650,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "산과들에 원데이 프리미엄 20g (100개)",
+        "margin": 20,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
-        "isCardDiscountApplied": false,
+        "isCardDiscountApplied": true,
         "bestMallName": "",
-        "cardDiscountLabel": "",
-        "shippingText": "",
+        "cardDiscountLabel": "삼성카드",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2337547245/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 87,
@@ -55684,7 +55781,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4368503431/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 88,
@@ -55698,28 +55796,29 @@
         "badge": "인기",
         "gmarketPrice": 32110,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4097559858",
-        "danawaPrice": 32110,
-        "lowestPrice": 32110,
+        "danawaPrice": 34520,
+        "lowestPrice": 34520,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%85%B8%EB%A5%B4%EC%9B%A8%EC%9D%B4%20%EC%8A%88%ED%8E%98%EB%A6%AC%EC%96%BC%20%EC%83%9D%EC%97%B0%EC%96%B4%201kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%85%B8%EB%A5%B4%EC%9B%A8%EC%9D%B4%20%EC%8A%88%ED%8E%98%EB%A6%AC%EC%96%BC%20%EC%83%9D%EC%97%B0%EC%96%B4%201kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%85%B8%EB%A5%B4%EC%9B%A8%EC%9D%B4%20%EC%8A%88%ED%8E%98%EB%A6%AC%EC%96%BC%20%EC%83%9D%EC%97%B0%EC%96%B4%201kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%85%B8%EB%A5%B4%EC%9B%A8%EC%9D%B4%20%EC%8A%88%ED%8E%98%EB%A6%AC%EC%96%BC%20%EC%83%9D%EC%97%B0%EC%96%B4%201kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=13002350&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=13002350&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=13002350&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "식품의즐거움 슈페리어등급 노르웨이 생연어 필렛 1kg (1개)",
+        "margin": -2410,
+        "marginRate": -7.5,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4097559858/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 89,
@@ -55754,7 +55853,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4821981928/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 90,
@@ -55789,7 +55889,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1775483806/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 91,
@@ -55824,7 +55925,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4076216869/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 92,
@@ -55859,7 +55961,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4214618707/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 93,
@@ -55894,7 +55997,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2247141240/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 94,
@@ -55929,7 +56033,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4689471879/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 95,
@@ -55964,7 +56069,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4663077857/still",
         "deliveryFee": 3000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 96,
@@ -55999,7 +56105,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4063985436/still",
         "deliveryFee": 3000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 97,
@@ -56013,28 +56120,29 @@
         "badge": "인기",
         "gmarketPrice": 22900,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=176467232",
-        "danawaPrice": 22900,
-        "lowestPrice": 22900,
+        "danawaPrice": 21850,
+        "lowestPrice": 21850,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "삼원농산 적두 국산 2kg (1개)",
+        "margin": 1050,
+        "marginRate": 4.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/176467232/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 98,
@@ -56069,7 +56177,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3421744788/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 99,
@@ -56104,7 +56213,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4589707268/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 100,
@@ -56139,12 +56249,13 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4920959165/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       }
     ]
   },
   "100000006_200000042": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "신선식품 > 과일/야채",
     "groupCode": "100000006",
     "subGroupCode": "200000042",
@@ -56183,7 +56294,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4724526240/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 2,
@@ -56218,7 +56330,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/628809631/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 3,
@@ -56253,7 +56366,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4919089544/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 4,
@@ -56288,7 +56402,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4865866314/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 5,
@@ -56323,7 +56438,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2294162279/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 6,
@@ -56337,28 +56453,29 @@
         "badge": "TOP 10",
         "gmarketPrice": 8650,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2240753013",
-        "danawaPrice": 8650,
-        "lowestPrice": 8650,
+        "danawaPrice": 8340,
+        "lowestPrice": 8340,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%AC%B4%EC%A1%B0%EA%B1%B4%20%EC%B2%AB%EC%B6%9C%ED%95%98%20%EC%84%B8%EC%9D%BC%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=111059908&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "황금농원 조생 감귤 중대과 L-2L 10kg (1개)",
+        "margin": 310,
+        "marginRate": 3.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2240753013/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 7,
@@ -56393,7 +56510,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3453179928/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 8,
@@ -56407,28 +56525,29 @@
         "badge": "TOP 10",
         "gmarketPrice": 9310,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2236844088",
-        "danawaPrice": 9310,
-        "lowestPrice": 9310,
+        "danawaPrice": 8600,
+        "lowestPrice": 8600,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%9C%EB%9D%BC%EC%82%B0%EB%86%8D%EC%9E%A5%20%EC%A4%91%EB%8C%80%EA%B3%BC%20L%2010KG&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=99978761&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "한라산농장 감귤 중대과 L~2L 10kg (1개)",
+        "margin": 710,
+        "marginRate": 7.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2236844088/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 9,
@@ -56442,28 +56561,29 @@
         "badge": "TOP 10",
         "gmarketPrice": 9600,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4800950975",
-        "danawaPrice": 9600,
-        "lowestPrice": 9600,
+        "danawaPrice": 11660,
+        "lowestPrice": 11660,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%BF%80%EA%B3%A0%EA%B5%AC%EB%A7%88%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%ED%95%B4%EB%82%A8%2010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=32264498&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "착한식탁 해남 꿀고구마 못난이 10kg (1개)",
+        "margin": -2060,
+        "marginRate": -21.5,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4800950975/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 10,
@@ -56498,7 +56618,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4885590615/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 11,
@@ -56533,7 +56654,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4836587232/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 12,
@@ -56547,28 +56669,29 @@
         "badge": "인기",
         "gmarketPrice": 8670,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4614358538",
-        "danawaPrice": 8670,
-        "lowestPrice": 8670,
+        "danawaPrice": 7890,
+        "lowestPrice": 7890,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EA%B0%90%EA%B7%A4%ED%8C%9C%20%EB%85%B8%EC%A7%80%EA%B0%90%EA%B7%A4%20%EB%8C%80%EA%B3%BC%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125511042&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "제주감귤팜 노지감귤 대과 L-2L 10kg (1개)",
+        "margin": 780,
+        "marginRate": 9,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "옥션",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4614358538/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 13,
@@ -56582,28 +56705,29 @@
         "badge": "인기",
         "gmarketPrice": 10080,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4885413296",
-        "danawaPrice": 10080,
-        "lowestPrice": 10080,
+        "danawaPrice": 10060,
+        "lowestPrice": 10060,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%8A%98%ED%95%B4%EB%9E%91%20%EB%AA%BB%EB%82%9C%EC%9D%B4%20%EA%B3%A0%EA%B5%AC%EB%A7%88%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=121922536&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "늘해랑 고구마 못난이 10kg (1개)",
+        "margin": 20,
+        "marginRate": 0.2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4885413296/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 14,
@@ -56638,7 +56762,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4547777434/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 15,
@@ -56652,28 +56777,29 @@
         "badge": "인기",
         "gmarketPrice": 11500,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4929644823",
-        "danawaPrice": 11500,
-        "lowestPrice": 11500,
+        "danawaPrice": 11970,
+        "lowestPrice": 11970,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EB%8B%AC%EC%BD%A4%ED%95%A8%EC%9D%B4%ED%8C%A1%ED%8C%A1%20%EC%84%A4%ED%96%A5%EB%94%B8%EA%B8%B0%20%EC%83%9D%EB%94%B8%EA%B8%B0%20350g%201%ED%8C%A9&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=100447595&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "자연맛남 당일수확 새콤달콤 설향 딸기 상 30~42구 500g (1개)",
+        "margin": -470,
+        "marginRate": -4.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4929644823/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 16,
@@ -56687,28 +56813,29 @@
         "badge": "인기",
         "gmarketPrice": 9900,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4883780207",
-        "danawaPrice": 9900,
-        "lowestPrice": 9900,
+        "danawaPrice": 48940,
+        "lowestPrice": 48940,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%99%84%EC%88%99%ED%86%A0%EB%A7%88%ED%86%A0%20%ED%98%BC%ED%95%A9%20%EA%B3%BC%205Kg%201%EB%B0%95%EC%8A%A4&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=123651841&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "쥬스용 완숙 토마토 실속형 혼합과 5kg (1개)",
+        "margin": -39040,
+        "marginRate": -394.3,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
-        "isCardDiscountApplied": false,
+        "isCardDiscountApplied": true,
         "bestMallName": "",
-        "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "cardDiscountLabel": "롯데ON",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4883780207/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 17,
@@ -56743,7 +56870,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4528977764/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 18,
@@ -56778,7 +56906,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3421744788/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 19,
@@ -56813,7 +56942,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4920959165/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 20,
@@ -56848,7 +56978,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3357508059/still",
         "deliveryFee": 3000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 21,
@@ -56883,7 +57014,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4919934392/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 22,
@@ -56918,7 +57050,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4919802400/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 23,
@@ -56953,7 +57086,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4780838614/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 24,
@@ -56988,7 +57122,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/3267034435/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 25,
@@ -57002,28 +57137,29 @@
         "badge": "인기",
         "gmarketPrice": 10970,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2127990668",
-        "danawaPrice": 10970,
-        "lowestPrice": 10970,
+        "danawaPrice": 10710,
+        "lowestPrice": 10710,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%9D%EC%83%9D%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%8A%A4%ED%85%8C%EB%B9%84%EC%95%84%20%EB%8C%80%EC%B6%94%20500g%204%ED%8C%A9&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%9D%EC%83%9D%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%8A%A4%ED%85%8C%EB%B9%84%EC%95%84%20%EB%8C%80%EC%B6%94%20500g%204%ED%8C%A9&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%9D%EC%83%9D%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%8A%A4%ED%85%8C%EB%B9%84%EC%95%84%20%EB%8C%80%EC%B6%94%20500g%204%ED%8C%A9&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%9D%EC%83%9D%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%8A%A4%ED%85%8C%EB%B9%84%EC%95%84%20%EB%8C%80%EC%B6%94%20500g%204%ED%8C%A9&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=32294378&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=32294378&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=32294378&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "생생스토리 스테비아대추방울 토망고 500g (4개)",
+        "margin": 260,
+        "marginRate": 2.4,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2127990668/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 26,
@@ -57058,7 +57194,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4891671904/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 27,
@@ -59653,7 +59790,7 @@
     ]
   },
   "100001002_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "스포츠/건강",
     "groupCode": "100001002",
     "subGroupCode": "ALL",
@@ -63162,7 +63299,7 @@
     ]
   },
   "100001002_200006009": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "스포츠/건강 > 마스크/의료",
     "groupCode": "100001002",
     "subGroupCode": "200006009",
@@ -66671,7 +66808,7 @@
     ]
   },
   "100001002_200006012": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "스포츠/건강 > 등산/아웃도어",
     "groupCode": "100001002",
     "subGroupCode": "200006012",
@@ -70180,7 +70317,7 @@
     ]
   },
   "100001002_200007001": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "스포츠/건강 > 골프/자전거",
     "groupCode": "100001002",
     "subGroupCode": "200007001",
@@ -73689,7 +73826,7 @@
     ]
   },
   "100001001_ALL": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생활/주방",
     "groupCode": "100001001",
     "subGroupCode": "ALL",
@@ -77198,7 +77335,7 @@
     ]
   },
   "100001001_200006006": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생활/주방 > 자동차용품",
     "groupCode": "100001001",
     "subGroupCode": "200006006",
@@ -80707,7 +80844,7 @@
     ]
   },
   "100000007_200006004": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생필품/육아 > 출산/유아용품",
     "groupCode": "100000007",
     "subGroupCode": "200006004",
@@ -84216,7 +84353,7 @@
     ]
   },
   "100000007_200001003": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생필품/육아 > 구강/위생용품",
     "groupCode": "100000007",
     "subGroupCode": "200001003",
@@ -87725,7 +87862,7 @@
     ]
   },
   "100000006_200000039": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "신선식품 > 쌀/잡곡/견과류",
     "groupCode": "100000006",
     "subGroupCode": "200000039",
@@ -87764,7 +87901,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2455619332/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 2,
@@ -87813,28 +87951,29 @@
         "badge": "HOT 3위",
         "gmarketPrice": 29330,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4868537353",
-        "danawaPrice": 29330,
-        "lowestPrice": 29330,
+        "danawaPrice": 29320,
+        "lowestPrice": 29320,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%ED%8A%B9%EB%93%B1%EA%B8%89%20%EC%8B%9D%EA%B0%90%EC%97%90%2010kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124568539&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "두드림 2026 햅쌀 식감에 반한쌀 10kg (1개)",
+        "margin": 10,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
-        "bestMallName": "",
+        "bestMallName": "옥션",
         "cardDiscountLabel": "",
         "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4868537353/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 4,
@@ -87869,7 +88008,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2395092504/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 5,
@@ -87974,7 +88114,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2360348569/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 8,
@@ -88009,7 +88150,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4926467339/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 9,
@@ -88044,7 +88186,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4246215390/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 10,
@@ -88061,25 +88204,26 @@
         "danawaPrice": 28980,
         "lowestPrice": 28980,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%80%2010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637421&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
+        "sourcingTitle": "그린올린 2026 햅쌀 새청무 10kg (1개)",
         "margin": 0,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4887111611/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 11,
@@ -88149,7 +88293,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/1587376882/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 13,
@@ -88166,25 +88311,26 @@
         "danawaPrice": 55450,
         "lowestPrice": 55450,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B7%B8%EB%A6%B0%EC%98%AC%EB%A6%B0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EC%8C%80%2020kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124363968&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
+        "sourcingTitle": "그린올린 2026 햅쌀 맛있는 쌀 20kg (1개)",
         "margin": 0,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4811341878/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 14,
@@ -88198,28 +88344,29 @@
         "badge": "인기",
         "gmarketPrice": 59760,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=203771527",
-        "danawaPrice": 59760,
-        "lowestPrice": 59760,
+        "danawaPrice": 59080,
+        "lowestPrice": 59080,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EB%B3%B4%EC%84%B1%EB%8B%A4%ED%96%A5%EB%AF%B8%2020kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124827767&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "보성농협 2026 햅쌀 보성 다향미 20kg (1개)",
+        "margin": 680,
+        "marginRate": 1.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/203771527/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 15,
@@ -88254,7 +88401,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4909234783/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 16,
@@ -88289,7 +88437,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4370336424/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 17,
@@ -88303,28 +88452,29 @@
         "badge": "인기",
         "gmarketPrice": 30880,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=176239022",
-        "danawaPrice": 30880,
-        "lowestPrice": 30880,
+        "danawaPrice": 33890,
+        "lowestPrice": 33890,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%82%A8%EC%9B%90%EB%86%8D%ED%98%91%20%EC%84%AC%EC%A7%84%EA%B0%95%EC%8C%8010kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637395&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "남원농협 2026 햅쌀 섬진강쌀 10kg (1개)",
+        "margin": -3010,
+        "marginRate": -9.7,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/176239022/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 18,
@@ -88338,28 +88488,29 @@
         "badge": "인기",
         "gmarketPrice": 30880,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=3938743757",
-        "danawaPrice": 30880,
-        "lowestPrice": 30880,
+        "danawaPrice": 31050,
+        "lowestPrice": 31050,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%83%88%EC%B2%AD%EB%AC%B4%20%EC%8C%8010kg%20%ED%8A%B9%EB%93%B1%EA%B8%89&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124608980&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "담양군농협 2026 햅쌀 대숲맑은 담양쌀 10kg (1개)",
+        "margin": -170,
+        "marginRate": -0.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/3938743757/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 19,
@@ -88373,28 +88524,29 @@
         "badge": "인기",
         "gmarketPrice": 11170,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4544584137",
-        "danawaPrice": 11170,
-        "lowestPrice": 11170,
+        "danawaPrice": 11640,
+        "lowestPrice": 11640,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%95%8C%EB%B0%A4%20%EC%99%95%EB%B0%A4%20%ED%96%87%EB%B0%A4%202kg&addDelivery=Y",
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637701&deliveryYN=Y",
         "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "sourcingTitle": "탐나유 알밤 대 2kg (1개)",
+        "margin": -470,
+        "marginRate": -4.2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4544584137/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 20,
@@ -88429,7 +88581,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4569612034/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 21,
@@ -88443,28 +88596,29 @@
         "badge": "인기",
         "gmarketPrice": 59760,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=1664748275",
-        "danawaPrice": 59760,
-        "lowestPrice": 59760,
+        "danawaPrice": 59110,
+        "lowestPrice": 59110,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%A9%94%EB%9A%9C%EA%B8%B0%EC%8C%80%2026%EB%85%84%ED%96%85%EC%8C%80%20%EB%B0%B1%EB%AF%B820kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=124181945&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "명가미곡처리장 2026 햅쌀 지리산 메뚜기쌀 20kg (1개)",
+        "margin": 650,
+        "marginRate": 1.1,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/1664748275/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 22,
@@ -88499,7 +88653,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4765694616/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 23,
@@ -88534,7 +88689,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2282178469/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 24,
@@ -88548,28 +88704,29 @@
         "badge": "인기",
         "gmarketPrice": 56850,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4780228023",
-        "danawaPrice": 56850,
-        "lowestPrice": 56850,
+        "danawaPrice": 55720,
+        "lowestPrice": 55720,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=2026%EB%85%84%20%ED%96%85%EC%8C%80%20%EC%9C%A0%EA%B0%80%EC%B0%B0%EC%A7%84%EC%8C%80%2020kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=125637521&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "참달성 2026 햅쌀 유가찰진쌀 20kg (1개)",
+        "margin": 1130,
+        "marginRate": 2,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/4780228023/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 25,
@@ -88604,7 +88761,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4652622925/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 26,
@@ -88618,28 +88776,29 @@
         "badge": "인기",
         "gmarketPrice": 48670,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2337547245",
-        "danawaPrice": 48670,
-        "lowestPrice": 48670,
+        "danawaPrice": 48650,
+        "lowestPrice": 48650,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20%EB%84%88%EC%B8%A0%20%EB%82%B1%EB%B4%89%20100%EB%B4%89&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=7090609&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "산과들에 원데이 프리미엄 20g (100개)",
+        "margin": 20,
         "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
-        "isCardDiscountApplied": false,
+        "isCardDiscountApplied": true,
         "bestMallName": "",
-        "cardDiscountLabel": "",
-        "shippingText": "",
+        "cardDiscountLabel": "삼성카드",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/2337547245/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 27,
@@ -88674,7 +88833,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4368503431/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 28,
@@ -88709,7 +88869,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4821981928/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 29,
@@ -88723,28 +88884,29 @@
         "badge": "인기",
         "gmarketPrice": 22900,
         "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=176467232",
-        "danawaPrice": 22900,
-        "lowestPrice": 22900,
+        "danawaPrice": 21850,
+        "lowestPrice": 21850,
         "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "danawaDetailUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "danawaUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "lowestUrl": "https://search.danawa.com/dsearch.php?query=%EA%B5%AD%EC%82%B0%20%EC%A0%81%EB%91%90%20%ED%8C%A5%202kg&addDelivery=Y",
-        "lowestPlatform": "지마켓단독",
-        "sourcingTitle": "",
-        "margin": 0,
-        "marginRate": 0,
-        "isDirectMatch": false,
-        "isDanawaDirect": false,
+        "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "danawaUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "lowestUrl": "https://prod.danawa.com/info/?pcode=112156748&deliveryYN=Y",
+        "lowestPlatform": "다나와",
+        "sourcingTitle": "삼원농산 적두 국산 2kg (1개)",
+        "margin": 1050,
+        "marginRate": 4.6,
+        "isDirectMatch": true,
+        "isDanawaDirect": true,
         "qtyVerified": true,
         "isDeliveryIncluded": true,
         "isCardDiscountApplied": false,
         "bestMallName": "",
         "cardDiscountLabel": "",
-        "shippingText": "배송비포함",
+        "shippingText": "무료배송",
         "imageUrl": "https://gdimg.gmarket.co.kr/176467232/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 30,
@@ -91234,7 +91396,7 @@
     ]
   },
   "100000006_200000041": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "신선식품 > 축산",
     "groupCode": "100000006",
     "subGroupCode": "200000041",
@@ -91273,7 +91435,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4920726046/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 2,
@@ -91308,7 +91471,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2210179701/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 3,
@@ -91343,7 +91507,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4821438894/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 4,
@@ -91378,7 +91543,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4803614726/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 5,
@@ -91483,7 +91649,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4895599712/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 8,
@@ -91518,7 +91685,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/2843163641/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 9,
@@ -91553,7 +91721,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4809263764/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 10,
@@ -91588,7 +91757,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4922398285/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 11,
@@ -91623,7 +91793,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4885858290/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 12,
@@ -91658,7 +91829,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4647941583/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 13,
@@ -91693,7 +91865,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4732384559/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 14,
@@ -91728,7 +91901,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4515774457/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 15,
@@ -91763,7 +91937,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4879727174/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 16,
@@ -91798,7 +91973,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4076216869/still",
         "deliveryFee": 0,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 17,
@@ -91833,7 +92009,8 @@
         "imageUrl": "https://gdimg.gmarket.co.kr/4663077857/still",
         "deliveryFee": 3000,
         "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-        "collectedAt": "2026-12-10T11:11:17.648Z"
+        "collectedAt": "2026-12-10T14:20:51.997Z",
+        "restSlowChecked": "2026-12-10"
       },
       {
         "rank": 18,
@@ -94743,7 +94920,7 @@
     ]
   },
   "100001001_200001007": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "생활/주방 > 생활잡화/보안/수납",
     "groupCode": "100001001",
     "subGroupCode": "200001007",
@@ -98252,7 +98429,7 @@
     ]
   },
   "100000005_200000036": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "가공식품 > 냉동/간편조리식품",
     "groupCode": "100000005",
     "subGroupCode": "200000036",
@@ -101761,7 +101938,7 @@
     ]
   },
   "100001002_200006013": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "스포츠/건강 > 캠핑/낚시",
     "groupCode": "100001002",
     "subGroupCode": "200006013",
@@ -105270,7 +105447,7 @@
     ]
   },
   "100000005_200000034": {
-    "updatedAt": "2026-12-10T11:11:17.648Z",
+    "updatedAt": "2026-12-10T14:20:51.997Z",
     "categoryLabel": "가공식품 > 과자/간식",
     "groupCode": "100000005",
     "subGroupCode": "200000034",

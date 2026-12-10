@@ -1,14 +1,18 @@
-name: 지마켓 100위 & 다나와 최저가 매일 자동 동기화
+name: 지마켓 31개 카테고리 & 다나와 최저가 매일 오전 9시 자동 최신화
 
 on:
   schedule:
-    # 매일 한국 시간 오전 9:00 (UTC 00:00)에 자동 실행
+    # 매일 한국 시간 오전 9:00 (UTC 00:00) 자동 실행
     - cron: '0 0 * * *'
-  workflow_dispatch: # 깃허브 웹 화면에서 언제든 [Run workflow] 버튼으로 즉시 수동 실행 가능!
+  workflow_dispatch: # GitHub Actions 탭에서 언제든 [Run workflow] 버튼으로 즉시 수동 실행 가능
+
+permissions:
+  contents: write
 
 jobs:
-  scrape-and-sync:
+  daily-sourcing-update:
     runs-on: windows-latest
+    timeout-minutes: 55
 
     steps:
       - name: 코드 체크아웃
@@ -20,12 +24,34 @@ jobs:
           node-version: 20
 
       - name: 의존성 패키지 설치
-        run: |
-          npm install
+        run: npm install
 
-      - name: 지마켓 100위 수집 및 다나와 최저가 매칭 & Supabase 전송
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      - name: 1단계 - 지마켓 31개 카테고리 오늘 최신 순위·판매가 수집
+        run: node update_all_today.js gmarket
+
+      - name: 2단계 - 핵심 카테고리 다나와 실시간 최저가 저속 안전 매칭
+        run: node update_all_today.js danawa core
+
+      - name: 3단계 - 최신 데이터 GitHub 자동 반영
+        shell: pwsh
         run: |
-          node sync_to_cloud.js full
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gmarket_best100_live.json gmarket_categories_cache.json
+          $diff = git diff --cached --name-only
+          if ($diff) {
+            $today = (Get-Date).AddHours(9).ToString("yyyy-MM-dd")
+            git commit -m "chore: daily sourcing radar auto-update ($today 09:00 KST)"
+            git push
+          } else {
+            Write-Host "변경된 데이터가 없습니다."
+          }
+
+      - name: 4단계 - Vercel 프로덕션 자동 배포 (VERCEL_TOKEN 시크릿 등록 시)
+        if: ${{ secrets.VERCEL_TOKEN != '' }}
+        shell: pwsh
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npx --yes vercel --prod --token $env:VERCEL_TOKEN --yes
+

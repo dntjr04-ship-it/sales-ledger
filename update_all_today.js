@@ -371,6 +371,11 @@ async function searchCorrectPcodeViaBrowser(query, gPrice, browser) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => {});
     await page.waitForSelector('li[data-product-seq], li.prod_item', { timeout: 4000 }).catch(() => {});
 
+    const pageTitle = await page.title().catch(() => '');
+    if (/Access Denied|접근이 거부/i.test(pageTitle)) {
+      return { blocked: true };
+    }
+
     const candidates = await page.evaluate(() => {
       const lis = [...document.querySelectorAll('li[data-product-seq], li.prod_item')].slice(0, 4);
       return lis.map(li => {
@@ -435,14 +440,27 @@ async function runDanawaRefresh(scope = 'all') {
   const liveData = JSON.parse(fs.readFileSync(LIVE_JSON_PATH, 'utf8'));
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  // 우선순위 카테고리 순서대로 unique goodsCode 수집 (아직 오늘 날짜 collectedAt으로 갱신되지 않은 항목 전체!)
-  const orderedKeys = [...new Set([...CATEGORY_PRIORITY, ...Object.keys(cacheObj)])].filter(k => cacheObj[k]);
-  const targetKeys = scope === 'core' ? orderedKeys.slice(0, 14) : orderedKeys;
+  const DONE_CORE6 = new Set([
+    '100000000_ALL',
+    '100000005_ALL', '100000005_200000037', '100000005_200000038', '100000005_200000036', '100000005_200000034'
+  ]);
 
-  const taskMap = new Map(); // goodsCode -> { goodsCode, name, kw, gPrice, pcode }
+  const orderedKeys = [...new Set([...CATEGORY_PRIORITY, ...Object.keys(cacheObj)])].filter(k => cacheObj[k]);
+  let targetKeys = orderedKeys;
+  if (scope === 'core') targetKeys = orderedKeys.slice(0, 14);
+  else if (scope === 'rest') targetKeys = orderedKeys.filter(k => !DONE_CORE6.has(k));
+
+  const taskMap = new Map();
   const enqueue = (it) => {
     if (!it || !it.goodsCode || taskMap.has(String(it.goodsCode))) return;
-    if (it.isDeliveryIncluded && String(it.collectedAt || '').startsWith(todayStr)) return;
+    const isToday = String(it.collectedAt || '').startsWith(todayStr);
+    // rest 모드에서는 오늘 이미 1:1 직매칭 완료된 항목만 스킵 (아까 차단으로 detach된 항목 포함 재매칭!)
+    if (scope === 'rest') {
+      if (it.isDanawaDirect && it.isDeliveryIncluded && isToday) return;
+      if (it.restSlowChecked === todayStr) return;
+    } else {
+      if (it.isDeliveryIncluded && isToday) return;
+    }
     const pm = String(it.danawaDetailUrl || '').match(/pcode=(\d+)/);
     taskMap.set(String(it.goodsCode), {
       goodsCode: String(it.goodsCode),
@@ -453,16 +471,28 @@ async function runDanawaRefresh(scope = 'all') {
     });
   };
 
-  (liveData.items || []).forEach(enqueue);
+  if (scope !== 'rest') {
+    (liveData.items || []).forEach(enqueue);
+  }
   targetKeys.forEach(k => (cacheObj[k].items || []).forEach(enqueue));
 
   const tasks = [...taskMap.values()];
-  console.log(`[2단계 다나와 오늘(${todayStr}) 실시간 최저가 갱신 | scope=${scope}] 대상 고유상품: ${tasks.length}건`);
+  console.log(`[2단계 다나와 오늘(${todayStr}) 저속 안전모드 | scope=${scope}] 대상 고유상품: ${tasks.length}건`);
   if (tasks.length === 0) return;
 
-  const { browser, proc, profileDir } = await launchEdge(true);
-  const resultMap = new Map(); // goodsCode -> { action: 'update'|'detach', ... }
-  const pcodeCache = new Map(); // pcode -> detail
+  let session = await launchEdge(true);
+  const resultMap = new Map();
+  const pcodeCache = new Map();
+
+  const restartBrowserWithCooldown = async (waitSec = 30) => {
+    console.log(`🧊 다나와 속도제한 감지! ${waitSec}초 쿨다운 후 새 브라우저 세션으로 재연결합니다...`);
+    try { await session.browser.close(); } catch (e) {}
+    try { session.proc.kill(); } catch (e) {}
+    try { fs.rmSync(session.profileDir, { recursive: true, force: true }); } catch (e) {}
+    await new Promise(r => setTimeout(r, waitSec * 1000));
+    session = await launchEdge(true);
+    console.log('🔄 새 Edge 세션 재연결 완료! 수집을 이어갑니다.');
+  };
 
   const saveAll = () => {
     const nowIso = new Date().toISOString();
@@ -488,6 +518,7 @@ async function runDanawaRefresh(scope = 'all') {
           isDirectMatch: true,
           isDanawaDirect: true,
           qtyVerified: true,
+          restSlowChecked: todayStr,
           sourcingTitle: r.detail.h1 || it.sourcingTitle || '',
           lowestPlatform: dPrice < gPrice ? '다나와' : '지마켓단독',
           bestMallName: r.detail.bestMallName || '',
@@ -511,6 +542,7 @@ async function runDanawaRefresh(scope = 'all') {
           isDirectMatch: false,
           isDanawaDirect: false,
           qtyVerified: true,
+          restSlowChecked: todayStr,
           sourcingTitle: '',
           lowestPlatform: '지마켓단독',
           bestMallName: '',
@@ -537,72 +569,103 @@ async function runDanawaRefresh(scope = 'all') {
     fs.writeFileSync(CACHE_JSON_PATH, JSON.stringify(cacheObj, null, 2), 'utf8');
   };
 
+  const withTimeout = (promise, ms) => Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(null), ms))
+  ]);
+
   try {
     let idx = 0;
     let done = 0;
     let updated = 0;
     let detached = 0;
+    let consecutiveBlocks = 0;
 
-    async function worker() {
-      while (idx < tasks.length) {
-        const t = tasks[idx++];
-        let targetPcode = t.pcode;
-        let detail = null;
+    // 단일 순차 워커 + strict timeout: 브라우저 충돌·데드락 0%, 다나와 차단 최소화!
+    while (idx < tasks.length) {
+      const t = tasks[idx++];
+      let targetPcode = t.pcode;
+      let detail = null;
+      let wasBlocked = false;
 
-        if (targetPcode) {
-          detail = pcodeCache.has(targetPcode) ? pcodeCache.get(targetPcode) : await fetchFastDetailAndH1(targetPcode, browser);
+      if (targetPcode) {
+        detail = pcodeCache.has(targetPcode)
+          ? pcodeCache.get(targetPcode)
+          : await withTimeout(fetchFastDetailAndH1(targetPcode, session.browser), 18000);
+        if (detail && detail.blocked) {
+          wasBlocked = true;
+          detail = null;
+        } else {
           if (detail) pcodeCache.set(targetPcode, detail);
-          // 수량 불일치면 재검색
           if (detail && isDanawaH1QtyMismatch(t.kw, detail.h1)) {
             detail = null;
             targetPcode = '';
           }
         }
+      }
 
-        if (!detail) {
-          const found = await searchCorrectPcodeViaBrowser(t.kw, t.gPrice, browser);
-          if (found && found.pcode) {
-            detail = pcodeCache.has(found.pcode) ? pcodeCache.get(found.pcode) : await fetchFastDetailAndH1(found.pcode, browser);
+      if (!detail && !wasBlocked) {
+        const found = await withTimeout(searchCorrectPcodeViaBrowser(t.kw, t.gPrice, session.browser), 15000);
+        if (found && found.blocked) {
+          wasBlocked = true;
+        } else if (found && found.pcode) {
+          detail = pcodeCache.has(found.pcode)
+            ? pcodeCache.get(found.pcode)
+            : await withTimeout(fetchFastDetailAndH1(found.pcode, session.browser), 18000);
+          if (detail && detail.blocked) {
+            wasBlocked = true;
+            detail = null;
+          } else {
             if (detail) pcodeCache.set(found.pcode, detail);
             if (detail && isDanawaH1QtyMismatch(t.kw, detail.h1)) detail = null;
           }
         }
+      }
 
-        if (detail && detail.blocked) {
-          // 다나와 속도제한(Access Denied) 시 기존 데이터를 절대 날리지 않고 안전 보존!
-          done++;
-          await new Promise(r => setTimeout(r, 1500));
+      if (wasBlocked) {
+        consecutiveBlocks++;
+        if (consecutiveBlocks >= 2) {
+          saveAll();
+          await restartBrowserWithCooldown(35);
+          consecutiveBlocks = 0;
+          if (!t._retried) {
+            t._retried = true;
+            tasks.push(t);
+          }
           continue;
         }
-        if (detail && detail.lowestPrice >= 1000) {
-          resultMap.set(t.goodsCode, { action: 'update', detail });
-          updated++;
-        } else {
-          resultMap.set(t.goodsCode, { action: 'detach' });
-          detached++;
-        }
-
         done++;
-        await new Promise(r => setTimeout(r, 350));
-        if (done % 40 === 0 || done === tasks.length) {
-          console.log(`Progress: ${done}/${tasks.length} | matched:${updated} searchOnly:${detached}`);
-        }
-        if (done % 150 === 0 && done < tasks.length) {
-          saveAll();
-          console.log(`💾 Checkpoint saved at ${done}/${tasks.length}`);
-        }
+        await new Promise(r => setTimeout(r, 1800));
+        continue;
+      }
+
+      consecutiveBlocks = 0;
+
+      if (detail && detail.lowestPrice >= 1000) {
+        resultMap.set(t.goodsCode, { action: 'update', detail });
+        updated++;
+      } else {
+        resultMap.set(t.goodsCode, { action: 'detach' });
+        detached++;
+      }
+
+      done++;
+      await new Promise(r => setTimeout(r, 500));
+      if (done % 40 === 0 || done === tasks.length) {
+        console.log(`Progress: ${done}/${tasks.length} | matched:${updated} searchOnly:${detached}`);
+      }
+      if (done % 100 === 0 && done < tasks.length) {
+        saveAll();
+        console.log(`💾 Checkpoint saved at ${done}/${tasks.length}`);
       }
     }
 
-    const CONCURRENCY = 3;
-    await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-
     saveAll();
-    console.log(`\n🎉 [2단계 다나와 실시간 최저가 갱신 완료] matched:${updated} searchOnly:${detached} / total:${tasks.length}`);
+    console.log(`\n🎉 [2단계 다나와 저속 안전모드 완료] matched:${updated} searchOnly:${detached} / total:${done}`);
   } finally {
-    await browser.close().catch(() => {});
-    try { proc.kill(); } catch (e) {}
-    try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) {}
+    try { await session.browser.close(); } catch (e) {}
+    try { session.proc.kill(); } catch (e) {}
+    try { fs.rmSync(session.profileDir, { recursive: true, force: true }); } catch (e) {}
   }
 }
 
