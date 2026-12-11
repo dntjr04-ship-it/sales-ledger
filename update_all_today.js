@@ -82,22 +82,62 @@ function extractVolumes(text) {
 
 function isDanawaH1QtyMismatch(kw, h1, name = '', gPrice = 0, dPrice = 0) {
   if (!kw || !h1) return false;
+  const fullG = `${name} ${kw}`;
 
-  // 0. 모음전/골라담기/전상품은 단일 1:1 카탈로그 매칭 금지
-  if (name && /전상품|골라담기|택1|선택구매|모음전/.test(name)) return true;
+  // 0. 모음전/골라담기/옵션선택/맛선택/전상품/다중사이즈 모음은 단일 1:1 카탈로그 매칭 금지!
+  if (name && /전상품|골라담기|택1|선택구매|모음전|옵션선택|맛선택|소\/중\/대|중형\/소형|소형\/대형/.test(name)) return true;
+  if (name && /(?:^|\s)[2-9]종(?:\s|$)/.test(name) && !/\+/.test(name) && !h1.includes('종')) return true;
 
-  // 1. 핵심 품종/맛/라인업 충돌 검사
-  const strictVariants = ['새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '큰공기', '작은공기', '디카페인', '고소한맛', '구수한맛', '호두맛', '블루 브리즈', '미스티크', '에브리타임', '스텝1'];
-  for (const vt of strictVariants) {
-    if (kw.includes(vt) && !h1.includes(vt)) {
+  // 1. 핵심 품종·맛·향·라인업·등급 양방향 엄격 충돌 검사!
+  // 1-A. 지마켓 상품에 있는데 다나와 H1에 없는 필수 구분어
+  const mustMatchInH1 = [
+    '새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '삼광', '알찬미', '추청', '강화섬쌀', '고시히카리', '오대쌀',
+    '백미', '현미', '찹쌀', '큰공기', '작은공기', '디카페인',
+    '고소한맛', '구수한맛', '호두맛', '순한맛', '매운맛', '초코', '딸기', '요거트', '블루베리',
+    '블루 브리즈', '미스티크', '라벤더', '에브리타임', '스텝1', '총각김치', 'E에너지', '이에너지',
+    '특대', '중대과', '로얄과', '소과', '대형', '중형', '등심', '오징어짬뽕', '짜파게티', '안성탕면'
+  ];
+  for (const vt of mustMatchInH1) {
+    if (fullG.includes(vt) && !h1.includes(vt)) {
       if (vt === '새청무쌀' && h1.includes('새청무')) continue;
+      if (vt === '삼광쌀' && h1.includes('삼광')) continue;
       if (vt === '블루 브리즈' && h1.includes('블루')) continue;
+      if (vt === '백미' && !h1.includes('현미') && !h1.includes('찹쌀') && !h1.includes('잡곡')) continue;
+      if (vt === 'E에너지' && h1.includes('이에너지')) continue;
+      if (vt === '이에너지' && h1.includes('E에너지')) continue;
+      if (vt === '대형' && !h1.includes('중형') && !h1.includes('소형') && !h1.includes('숙면팬티') && !h1.includes('오버나이트')) continue;
+      if (vt === '중형' && !h1.includes('대형') && !h1.includes('소형')) continue;
+      if (vt === '중대과' && !h1.includes('주스용') && !h1.includes('소과') && !h1.includes('랜덤과')) continue;
+      if (vt === '로얄과' && !h1.includes('중과') && !h1.includes('대과') && !h1.includes('소과')) continue;
+      if (vt === '소과' && !h1.includes('중과') && !h1.includes('대과')) continue;
+      if (vt === '특대' && !/(?:^|\s)대(?=\s|$)/.test(h1) && !h1.includes('중과') && !h1.includes('소과')) continue;
       return true;
     }
   }
-  // 일반 불닭볶음면인데 까르보 불닭으로 매칭된 경우 등 역방향 변형 충돌
-  if (h1.includes('까르보') && !kw.includes('까르보') && !name.includes('까르보')) return true;
-  if (h1.includes('화애락') && !kw.includes('화애락') && !name.includes('화애락')) return true;
+
+  // 1-B. 다나와 H1에만 뜬금없이 붙은 다른 라인업/맛/등급/곡물 역방향 차단!
+  const reverseBlockTokens = [
+    '제로', '까르보', '화애락', '스위트아메리카노', '기억력+', '수면조끼', '아스타잔틴', '이지+',
+    '현미찹쌀', '현미', '갓물김치', '파워젤', '숙면팬티', '주스용', '구미', '키즈', '치즈퀴노아',
+    '소 한마리', 'C 플러스', '커피'
+  ];
+  for (const rt of reverseBlockTokens) {
+    if (h1.includes(rt) && !fullG.includes(rt)) {
+      if (rt === '커피' && /커피|카페|아메리카노|라떼|모카|카누|맥심|원두|캡슐|티오피|레쓰비|바리스타|G7/.test(fullG)) continue;
+      if (rt === '현미' && fullG.includes('현미')) continue;
+      if (rt === '키즈' && /키즈|어린이|유아|아동|초등/.test(fullG)) continue;
+      if (rt === '제로' && /제로|zero|무설탕/i.test(fullG)) continue;
+      if (rt === '이지+' && /이지/.test(fullG)) continue;
+      if (rt === '파워젤' && /파워/.test(fullG)) continue;
+      if (rt === '구미' && /구미|젤리/.test(fullG)) continue;
+      return true;
+    }
+  }
+  // 일반 비타민C인데 비타민D 복합제품이 매칭된 경우
+  if (h1.includes('비타민D') && !fullG.includes('비타민D') && !fullG.includes('+D') && !fullG.includes('D ')) return true;
+  // 일반 1종 상품인데 다나와 H1에 '+' 혼합세트(신라면+너구리+오징어짬뽕 등)가 매칭된 경우
+  const cleanNameNoPromo = String(name || kw).replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백|쿠폰|적립|포인트|무배)[^+()\[\]]*/gi, '');
+  if (/\+/.test(h1) && !/\+/.test(cleanNameNoPromo)) return true;
 
   // 2. 핵심 단어 교집합 최소 검증 (율무차->바지, 차돌박이->에센스, 서리태->고춧가루 원천 차단)
   const stopWords = new Set(['국내산', '국산', '냉동', '냉장', '오리지널', '프리미엄', '미니', '대용량', '기획', '선물세트', '세트', '박스', '증정', '무료배송', '할인', '특가', '2026년', '2026년산', '26년', '햅쌀', '신선']);
@@ -133,27 +173,33 @@ function isDanawaH1QtyMismatch(kw, h1, name = '', gPrice = 0, dPrice = 0) {
   }
 
   // 4. 본품 A+B 묶음(1kg+1kg, 24입+24입 등)인데 H1이 단품(1개 또는 절반 수량)인 경우 차단
-  const cleanNameNoPromo = String(name || kw).replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백|쿠폰|적립|포인트|무배)[^+()\[\]]*/gi, '');
-  if (/\d+\s*(?:입|팩|개|캔|병|봉|박스|kg|g|ml|L)\s*\+/.test(cleanNameNoPromo) && !/\+/.test(h1)) {
-    const sameVolPlus = cleanNameNoPromo.match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\s*\+\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l)/i);
+  if (/\d+\s*(?:입|팩|개|캔|병|봉|박스|kg|g|ml|L)\)?\s*\+/.test(cleanNameNoPromo) && !/\+/.test(h1)) {
+    const sameVolPlus = cleanNameNoPromo.match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\)?\s*\+\s*\(?(\d+(?:\.\d+)?)\s*(kg|g|ml|l)/i);
     if (sameVolPlus && /\(1개\)/.test(h1)) return true;
-    const twoQtyPlus = cleanNameNoPromo.match(/(\d+)\s*(입|개|팩|봉|캔|병)\s*\+[^+]*?(\d+)\s*(입|개|팩|봉|캔|병)/i);
+    const twoQtyPlus = cleanNameNoPromo.match(/(\d+)\s*(입|개|팩|봉|캔|병)\)?\s*\+[^+]*?(\d+)\s*(입|개|팩|봉|캔|병)/i);
     if (twoQtyPlus) {
       const sumQ = parseInt(twoQtyPlus[1], 10) + parseInt(twoQtyPlus[3], 10);
       if (!h1.includes(String(sumQ))) return true;
     }
   }
 
+  // 4-B. 쪽수/과수 충돌 검사 (과메기 20쪽 vs 40쪽, 사과 24~28과 vs 12~20과)
+  const gJjok = fullG.match(/(\d+)\s*쪽/);
+  const hJjok = h1.match(/(\d+)\s*쪽/);
+  if (gJjok && hJjok && gJjok[1] !== hJjok[1]) return true;
+  const gGwa = fullG.match(/(\d+)\s*과\s*[-~]\s*(\d+)\s*과/);
+  const hGwa = h1.match(/(\d+)\s*[-~]\s*(\d+)\s*과/);
+  if (gGwa && hGwa && (parseInt(gGwa[1], 10) > parseInt(hGwa[2], 10) || parseInt(hGwa[1], 10) > parseInt(gGwa[2], 10))) return true;
+  // 본품1+리필2 vs (본품2개+리필4개)
+  const hRefill = h1.match(/리필\s*(\d+)\s*개/);
+  const gRefill = fullG.match(/리필\s*(\d+)\s*개/);
+  if (hRefill && gRefill && hRefill[1] !== gRefill[1]) return true;
+
   // 5. '2박스' 단독 표기인데 H1이 '(2개)'이고 가격 차이가 1.8배 이상 벌어지는 경우 차단
   if (/(\d+)\s*박스/.test(kw) && !/\d+\s*(?:개|입|팩|봉|캔|병|정|포|캡슐|T)/.test(kw)) {
     const bm = kw.match(/(\d+)\s*박스/);
     const hm = h1.match(/\((\d+)\s*개\)/);
     if (bm && hm && bm[1] === hm[1] && gPrice > 0 && dPrice > 0 && gPrice / dPrice > 1.8) return true;
-  }
-
-  // 6. H1에 본품에 없는 '+' 합본 세트가 붙어 가격이 크게 다른 경우 차단
-  if (/\+/.test(h1) && !/\+/.test(cleanNameNoPromo) && gPrice > 0 && dPrice > 0 && Math.abs(gPrice - dPrice) / gPrice > 0.25) {
-    return true;
   }
 
   if (kwNums.length === 0) return false;
@@ -174,7 +220,6 @@ function isDanawaH1QtyMismatch(kw, h1, name = '', gPrice = 0, dPrice = 0) {
       const parenN = parenQty ? parseInt(parenQty[1], 10) : 1;
       if (!sameInH1.some(hc => hc.n * parenN === kc.n)) return true;
     }
-    // 210T vs 400개입 등 T <-> 개입/개 수량 충돌도 차단!
     if (kc.u === 'T') {
       const h1Sticks = h1Nums.filter(hc => hc.u === 'T' || hc.u === '개' || hc.u === '입' || hc.u === '포');
       const largeH1 = h1Sticks.filter(hc => hc.n >= 20);

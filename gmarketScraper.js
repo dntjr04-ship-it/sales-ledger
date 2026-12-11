@@ -110,10 +110,18 @@ function deriveCleanKeyword(name) {
     if (str.includes('3만원')) return '구글 플레이 기프트카드 3만원권';
   }
 
-  // 1. 증정/사은품 꼬리표 사전 제거 + 맨 앞 여는 괄호 없는 홍보 말머리("한정수량)", "카드 24.9만)", "12~17시 타임딜 초특가)" 등) 제거
+  // 1. 증정/사은품 꼬리표 + 판매자 관리번호(7~9자리 순수숫자 꼬리표) + 붙어있는 용량·수량 토큰(4.5G12EA, 180정2병, 5g54봉, x24팩 등) 사전 정규화
   str = str
     .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
     .replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ')
+    // '4.5G12EA', '20g100봉', '5g54봉', '180정2병', '400T_m' 등 붙어있는 규격/단위 깔끔히 분리
+    .replace(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\s*(\d+)\s*(ea|입|개입|개|봉|팩|캔|병|정|포|캡슐)/gi, '$1$2 $3$4')
+    .replace(/(\d+)\s*(정|캡슐|포|스틱)\s*(\d+)\s*(병|통|박스|개|팩)/gi, '$1$2 $3$4')
+    .replace(/([가-힣])(\d+(?:\.\d+)?(?:kg|g|ml|l|입|개입|개|봉|팩|캔|병|정|포|구|롤|매|T))/gi, '$1 $2')
+    .replace(/_[a-zA-Z0-9]{1,3}(?=\s|$)/g, ' ')
+    // 상품명 끝이나 뒤에 붙은 7~10자리 판매자 상품번호(예: 35937497, 36301087) 제거
+    .replace(/(?<![a-zA-Z0-9-])\d{7,10}(?=\s|$|\.)/g, ' ')
+    .replace(/([가-힣a-zA-Z])\d{7,10}(?=\s|$|\.)/g, '$1 ')
     .replace(/^[\s]*(?:\([^)]*\)\s*)*([^()\[\]]{1,38})\)\s*(?=\S{2,})/g, (m, inner) => {
       const trimmed = inner.trim();
       if (/본사$|공식$|직영$|한정수량|타임딜|특가|할인|캐시|쿠폰|카드|무배|SET|증정|사은|오늘|단하루|만원|천원|원대|\d+~/i.test(trimmed)) {
@@ -198,7 +206,7 @@ function deriveCleanKeyword(name) {
   const tokens = clean.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
   const nameTokens = tokens.filter(t => {
     if (dosageNums.has(t)) return true; // 비타민C 1000 등 함량 숫자 보존!
-    if (/^\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트|종|권|원|만원|천원|시|일|주)?$/i.test(t)) return false;
+    if (/^[xX×*]?\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|개입|P|조|세트|종|권|원|만원|천원|시|일|주|ea|EA|펫|PET|낱봉)?$/i.test(t)) return false;
     return true;
   });
 
@@ -560,6 +568,8 @@ function enrichKeywordWithCount(name, oldKw) {
   const finalizeKw = (s) => {
     let out = String(s || '')
       .replace(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L))\s*[xX\*×]\s*(\d+)/gi, '$1 $2')
+      .replace(/(?:^|\s)[xX×*](\d+(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|펫|PET))/gi, ' $1')
+      .replace(/(?:^|\s)총(\d+(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|펫|PET))/gi, ' $1')
       .replace(/\s+/g, ' ')
       .trim();
     const parts = out.split(' ').filter(Boolean);

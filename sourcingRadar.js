@@ -21,10 +21,16 @@ function cleanSearchKeyword(name) {
     if (str.includes('3만원')) return '구글 플레이 기프트카드 3만원권';
   }
 
-  // 2. 증정/사은품 꼬리표 및 여는 괄호 없는 홍보 말머리("한정수량)", "12~17시 타임딜 초특가)" 등) 사전 제거
+  // 2. 증정/사은품 꼬리표 + 판매자 관리번호 + 붙어있는 규격/수량 토큰(4.5G12EA, 180정2병, 5g54봉 등) 사전 정규화
   str = str
     .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
     .replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ')
+    .replace(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\s*(\d+)\s*(ea|입|개입|개|봉|팩|캔|병|정|포|캡슐)/gi, '$1$2 $3$4')
+    .replace(/(\d+)\s*(정|캡슐|포|스틱)\s*(\d+)\s*(병|통|박스|개|팩)/gi, '$1$2 $3$4')
+    .replace(/([가-힣])(\d+(?:\.\d+)?(?:kg|g|ml|l|입|개입|개|봉|팩|캔|병|정|포|구|롤|매|T))/gi, '$1 $2')
+    .replace(/_[a-zA-Z0-9]{1,3}(?=\s|$)/g, ' ')
+    .replace(/(?<![a-zA-Z0-9-])\d{7,10}(?=\s|$|\.)/g, ' ')
+    .replace(/([가-힣a-zA-Z])\d{7,10}(?=\s|$|\.)/g, '$1 ')
     .replace(/^[\s]*(?:\([^)]*\)\s*)*([^()\[\]]{1,38})\)\s*(?=\S{2,})/g, (m, inner) => {
       const trimmed = inner.trim();
       if (/본사$|공식$|직영$|한정수량|타임딜|특가|할인|캐시|쿠폰|카드|무배|SET|증정|사은|오늘|단하루|만원|천원|원대|\d+~/i.test(trimmed)) {
@@ -106,7 +112,7 @@ function cleanSearchKeyword(name) {
   const tokens = clean.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
   const nameTokens = tokens.filter(t => {
     if (dosageNums.has(t)) return true;
-    if (/^\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트|종|권|원|만원|천원|시|일|주)?$/i.test(t)) return false;
+    if (/^[xX×*]?\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|개입|P|조|세트|종|권|원|만원|천원|시|일|주|ea|EA|펫|PET|낱봉)?$/i.test(t)) return false;
     return true;
   });
 
@@ -472,8 +478,10 @@ function enrichSearchKeywordWithCount(name, oldKw) {
 
   const finalizeKw = (s) => {
     let out = String(s || '')
-      // '200mlx24팩' -> '200ml 24팩'
+      // '200mlx24팩' -> '200ml 24팩', 'x24팩' -> '24팩', '총90캔' -> '90캔'
       .replace(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L))\s*[xX\*×]\s*(\d+)/gi, '$1 $2')
+      .replace(/(?:^|\s)[xX×*](\d+(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|펫|PET))/gi, ' $1')
+      .replace(/(?:^|\s)총(\d+(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|펫|PET))/gi, ' $1')
       .replace(/\s+/g, ' ')
       .trim();
     // 연속 중복 토큰 및 동일 수량/단위 중복 완전 제거 (예: '60정 60정 60정 3개' -> '60정 3개')
@@ -3254,22 +3262,60 @@ function getRadarProductOverrideKey(prod) {
   return 'nm_' + String(prod.name || '').trim().slice(0, 60);
 }
 
-// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량·용량·핵심 품종/맛 옵션이 명백히 충돌하는지 검사
+// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량·용량·핵심 품종/맛 옵션이 명백히 충돌하는지 초엄격 검사
 function hasCatalogQuantityConflict(kw, title, name = '', gPrice = 0, dPrice = 0) {
   if (!kw || !title) return false;
-  if (name && /전상품|골라담기|택1|선택구매|모음전/.test(name)) return true;
+  const fullG = `${name} ${kw}`;
+  if (name && /전상품|골라담기|택1|선택구매|모음전|옵션선택|맛선택|소\/중\/대|중형\/소형|소형\/대형/.test(name)) return true;
+  if (name && /(?:^|\s)[2-9]종(?:\s|$)/.test(name) && !/\+/.test(name) && !title.includes('종')) return true;
 
-  // 핵심 품종/옵션 충돌 검사
-  const strictVariantTokens = ['새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '큰공기', '작은공기', '디카페인', '고소한맛', '구수한맛', '호두맛', '블루 브리즈', '미스티크', '에브리타임', '스텝1'];
-  for (const vt of strictVariantTokens) {
-    if ((kw.includes(vt) || (name && name.includes(vt))) && !title.includes(vt)) {
+  // 1-A. 지마켓 상품에 있는데 다나와 H1에 없는 필수 구분어
+  const mustMatchInH1 = [
+    '새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '삼광', '알찬미', '추청', '강화섬쌀', '고시히카리', '오대쌀',
+    '백미', '현미', '찹쌀', '큰공기', '작은공기', '디카페인',
+    '고소한맛', '구수한맛', '호두맛', '순한맛', '매운맛', '초코', '딸기', '요거트', '블루베리',
+    '블루 브리즈', '미스티크', '라벤더', '에브리타임', '스텝1', '총각김치', 'E에너지', '이에너지',
+    '특대', '중대과', '로얄과', '소과', '대형', '중형', '등심', '오징어짬뽕', '짜파게티', '안성탕면'
+  ];
+  for (const vt of mustMatchInH1) {
+    if (fullG.includes(vt) && !title.includes(vt)) {
       if (vt === '새청무쌀' && title.includes('새청무')) continue;
+      if (vt === '삼광쌀' && title.includes('삼광')) continue;
       if (vt === '블루 브리즈' && title.includes('블루')) continue;
+      if (vt === '백미' && !title.includes('현미') && !title.includes('찹쌀') && !title.includes('잡곡')) continue;
+      if (vt === 'E에너지' && title.includes('이에너지')) continue;
+      if (vt === '이에너지' && title.includes('E에너지')) continue;
+      if (vt === '대형' && !title.includes('중형') && !title.includes('소형') && !title.includes('숙면팬티') && !title.includes('오버나이트')) continue;
+      if (vt === '중형' && !title.includes('대형') && !title.includes('소형')) continue;
+      if (vt === '중대과' && !title.includes('주스용') && !title.includes('소과') && !title.includes('랜덤과')) continue;
+      if (vt === '로얄과' && !title.includes('중과') && !title.includes('대과') && !title.includes('소과')) continue;
+      if (vt === '소과' && !title.includes('중과') && !title.includes('대과')) continue;
+      if (vt === '특대' && !/(?:^|\s)대(?=\s|$)/.test(title) && !title.includes('중과') && !title.includes('소과')) continue;
       return true;
     }
   }
-  if (title.includes('까르보') && !kw.includes('까르보') && !name.includes('까르보')) return true;
-  if (title.includes('화애락') && !kw.includes('화애락') && !name.includes('화애락')) return true;
+
+  // 1-B. 다나와 H1에만 뜬금없이 붙은 다른 라인업/맛/등급/곡물 역방향 차단
+  const reverseBlockTokens = [
+    '제로', '까르보', '화애락', '스위트아메리카노', '기억력+', '수면조끼', '아스타잔틴', '이지+',
+    '현미찹쌀', '현미', '갓물김치', '파워젤', '숙면팬티', '주스용', '구미', '키즈', '치즈퀴노아',
+    '소 한마리', 'C 플러스', '커피'
+  ];
+  for (const rt of reverseBlockTokens) {
+    if (title.includes(rt) && !fullG.includes(rt)) {
+      if (rt === '커피' && /커피|카페|아메리카노|라떼|모카|카누|맥심|원두|캡슐|티오피|레쓰비|바리스타|G7/.test(fullG)) continue;
+      if (rt === '현미' && fullG.includes('현미')) continue;
+      if (rt === '키즈' && /키즈|어린이|유아|아동|초등/.test(fullG)) continue;
+      if (rt === '제로' && /제로|zero|무설탕/i.test(fullG)) continue;
+      if (rt === '이지+' && /이지/.test(fullG)) continue;
+      if (rt === '파워젤' && /파워/.test(fullG)) continue;
+      if (rt === '구미' && /구미|젤리/.test(fullG)) continue;
+      return true;
+    }
+  }
+  if (title.includes('비타민D') && !fullG.includes('비타민D') && !fullG.includes('+D') && !fullG.includes('D ')) return true;
+  const cleanNameNoPromo = String(name || kw).replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백|쿠폰|적립|포인트|무배)[^+()\[\]]*/gi, '');
+  if (/\+/.test(title) && !/\+/.test(cleanNameNoPromo)) return true;
 
   const normU = (u) => {
     const low = String(u || '').trim();
@@ -4194,9 +4240,14 @@ function renderSourcingRadar() {
               🔗링크
             </button>
           </div>
-          <div style="font-size:15px;font-weight:900;color:#1e40af;margin-bottom:3px;">
+          <div style="font-size:15px;font-weight:900;color:#1e40af;margin-bottom:2px;">
             ${formatKRW(p.danawaPrice)}
           </div>
+          ${p.isDanawaDirect && p.sourcingTitle ? `
+            <div style="font-size:10px;color:#475569;margin-bottom:4px;max-width:250px;margin-left:auto;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="다나와 1:1 연결 상품명: ${p.sourcingTitle}">
+              📎 ${p.sourcingTitle}
+            </div>
+          ` : ''}
           <div style="font-size:10.5px;color:#475569;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;">
             ${(p.isDanawaDirect || p.isDanawaConfirmed) ? `
               ${p.isDeliveryIncluded ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:1px 5px;border-radius:4px;font-weight:700;">🚚 배송비포함</span>` : ''}
