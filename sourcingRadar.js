@@ -68,7 +68,7 @@ function cleanSearchKeyword(name) {
   const coreCategoryNouns = ['치약', '칫솔', '기저귀', '물티슈', '화장지', '세제', '샴푸', '린스', '비누', '바디워시', '호빵', '라면', '햇반', '생수', '멸균우유', '치킨텐더', '빅파이', '커피', '김치', '참치', '스팸', '만두'];
   const foundNouns = coreCategoryNouns.filter(noun => name.includes(noun));
 
-  const fillerSingleWords = new Set(['의', '특', '신', '더', '및', '외', '용', '형', 'x', 'X', '총']);
+  const fillerSingleWords = new Set(['의', '신', '더', '및', '외', '용', '형', 'x', 'X', '총']);
   const tokens = str.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
   const nameTokens = tokens.filter(t => !/^\d+[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트)?$/i.test(t));
   
@@ -76,7 +76,46 @@ function cleanSearchKeyword(name) {
   const filteredTokens = unique.filter((t, idx) => {
     return !unique.some((other, oIdx) => oIdx !== idx && other.length > t.length && other.includes(t));
   });
-  let baseKw = filteredTokens.slice(0, 3).join(' ');
+  // ⭐ 4번째 단어에 있는 핵심 품종/옵션/맛/등급(새청무쌀, 작은공기, 고소한맛, 마일드, 특 등)이 잘리지 않도록 4단어까지 기본 보존!
+  let baseKw = filteredTokens.slice(0, 4).join(' ');
+
+  // ⭐ 본품명에 명시된 핵심 품종·등급·맛·라인업 옵션은 4단어 바깥에 있더라도 검색어에 반드시 포함 (증정/골라담기 괄호 제외)
+  const coreForOpt = name
+    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
+    .replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백)[^+()\[\]]*/gi, ' ')
+    .replace(/\([^)]*(?:골라담기|옵션|선택|증정|사은품|할인|쿠폰|카드)[^)]*\)/gi, ' ');
+  const isPickChoice = /골라담기|택1|선택구매|옵션선택|중\s*택/i.test(name);
+  const essentialOptionTokens = [
+    '새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '향미쌀', '백진주', '큰공기', '작은공기',
+    '특등급', '특대', '대과', '로얄과', '꿀사과', '타이벡', '노지',
+    '유기농', '무항생제', '무농약', '저당', '무설탕', '무가당', '제로', '디카페인', '마일드', '다크', '오리지널',
+    '순한맛', '매운맛', '얼큰한맛', '고소한맛', '구수한맛', '호두맛', '초코', '딸기', '바닐라', '라임', '레몬',
+    '캡형', '리필', '드럼', '실내건조', '무향', '플러스', '트리플', '미니', '키즈', '시니어'
+  ];
+  // '특' 단독 등급 옵션 보존 (예: '임성근 조리기능장 의 특 도가니탕' -> '특')
+  if (/(?:^|\s|\()특(?=\s|\)|$)/.test(coreForOpt) && !/(?:^|\s)특(?=\s|$)/.test(baseKw)) {
+    // '특' 바로 뒤 명사 앞에 배치하면 가장 자연스러움
+    const afterTeuk = coreForOpt.match(/(?:^|\s|\()특\s+([가-힣a-zA-Z0-9]{2,})/);
+    if (afterTeuk && baseKw.includes(afterTeuk[1])) {
+      baseKw = baseKw.replace(afterTeuk[1], '특 ' + afterTeuk[1]);
+    } else {
+      baseKw += ' 특';
+    }
+  }
+  if (!isPickChoice) {
+    let addedOpts = 0;
+    for (const opt of essentialOptionTokens) {
+      if (addedOpts >= 2) break;
+      if (coreForOpt.includes(opt) && !baseKw.includes(opt)) {
+        // '새청무쌀'이 이미 포함되면 '새청무' 중복 추가 방지
+        if (opt === '새청무' && baseKw.includes('새청무쌀')) continue;
+        // '프로' 같은 단어 일부 매칭 방지 (프로그램 등) -> 단어 경계 또는 한글 복합어 체크
+        if ((opt === '초코' || opt === '딸기' || opt === '라임' || opt === '레몬' || opt === '제로' || opt === '미니' || opt === '플러스') && !new RegExp('(?:^|\\s|/|\\()' + opt).test(coreForOpt)) continue;
+        baseKw += ' ' + opt;
+        addedOpts++;
+      }
+    }
+  }
 
   foundNouns.forEach(noun => {
     if (!baseKw.includes(noun)) {
@@ -3136,9 +3175,17 @@ function getRadarProductOverrideKey(prod) {
   return 'nm_' + String(prod.name || '').trim().slice(0, 60);
 }
 
-// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량이 명백히 충돌하는지 검사 (예: 3개 상품에 (2개) 카탈로그 매칭 차단)
+// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량 또는 핵심 품종/맛 옵션이 명백히 충돌하는지 검사
 function hasCatalogQuantityConflict(kw, title) {
   if (!kw || !title) return false;
+  // 핵심 품종/옵션 충돌 검사 (예: 새청무쌀 상품에 일반 백미 카탈로그, 고소한맛 상품에 초코 카탈로그 등)
+  const strictVariantTokens = ['새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '큰공기', '작은공기', '디카페인', '고소한맛', '구수한맛', '호두맛'];
+  for (const vt of strictVariantTokens) {
+    if (kw.includes(vt) && !title.includes(vt)) {
+      if (vt === '새청무쌀' && title.includes('새청무')) continue;
+      return true;
+    }
+  }
   const normU = (u) => (u === '개입' ? '개' : u);
   const parseNums = (txt) => [...String(txt).replace(/\([^)]*(?:증정|사은품|덤|리뷰|개월|일분)[^)]*\)/gi, ' ')
     .matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|알)(?!월|[가-힣])/gi)]

@@ -153,7 +153,7 @@ function deriveCleanKeyword(name) {
   const coreCategoryNouns = ['치약', '칫솔', '기저귀', '물티슈', '화장지', '세제', '샴푸', '린스', '비누', '바디워시', '호빵', '라면', '햇반', '생수', '멸균우유', '치킨텐더', '빅파이', '커피', '김치', '참치', '스팸', '만두'];
   const foundNouns = coreCategoryNouns.filter(noun => name.includes(noun));
 
-  const fillerSingleWords = new Set(['의', '특', '신', '더', '및', '외', '용', '형', 'x', 'X', '총']);
+  const fillerSingleWords = new Set(['의', '신', '더', '및', '외', '용', '형', 'x', 'X', '총']);
   const tokens = clean.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
   const nameTokens = tokens.filter(t => !/^\d+[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트)?$/i.test(t));
   
@@ -161,7 +161,40 @@ function deriveCleanKeyword(name) {
   const filteredTokens = unique.filter((t, idx) => {
     return !unique.some((other, oIdx) => oIdx !== idx && other.length > t.length && other.includes(t));
   });
-  let baseKw = filteredTokens.slice(0, 3).join(' ');
+  let baseKw = filteredTokens.slice(0, 4).join(' ');
+
+  const coreForOpt = name
+    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
+    .replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백)[^+()\[\]]*/gi, ' ')
+    .replace(/\([^)]*(?:골라담기|옵션|선택|증정|사은품|할인|쿠폰|카드)[^)]*\)/gi, ' ');
+  const isPickChoice = /골라담기|택1|선택구매|옵션선택|중\s*택/i.test(name);
+  const essentialOptionTokens = [
+    '새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '향미쌀', '백진주', '큰공기', '작은공기',
+    '특등급', '특대', '대과', '로얄과', '꿀사과', '타이벡', '노지',
+    '유기농', '무항생제', '무농약', '저당', '무설탕', '무가당', '제로', '디카페인', '마일드', '다크', '오리지널',
+    '순한맛', '매운맛', '얼큰한맛', '고소한맛', '구수한맛', '호두맛', '초코', '딸기', '바닐라', '라임', '레몬',
+    '캡형', '리필', '드럼', '실내건조', '무향', '플러스', '트리플', '미니', '키즈', '시니어'
+  ];
+  if (/(?:^|\s|\()특(?=\s|\)|$)/.test(coreForOpt) && !/(?:^|\s)특(?=\s|$)/.test(baseKw)) {
+    const afterTeuk = coreForOpt.match(/(?:^|\s|\()특\s+([가-힣a-zA-Z0-9]{2,})/);
+    if (afterTeuk && baseKw.includes(afterTeuk[1])) {
+      baseKw = baseKw.replace(afterTeuk[1], '특 ' + afterTeuk[1]);
+    } else {
+      baseKw += ' 특';
+    }
+  }
+  if (!isPickChoice) {
+    let addedOpts = 0;
+    for (const opt of essentialOptionTokens) {
+      if (addedOpts >= 2) break;
+      if (coreForOpt.includes(opt) && !baseKw.includes(opt)) {
+        if (opt === '새청무' && baseKw.includes('새청무쌀')) continue;
+        if ((opt === '초코' || opt === '딸기' || opt === '라임' || opt === '레몬' || opt === '제로' || opt === '미니' || opt === '플러스') && !new RegExp('(?:^|\\s|/|\\()' + opt).test(coreForOpt)) continue;
+        baseKw += ' ' + opt;
+        addedOpts++;
+      }
+    }
+  }
 
   foundNouns.forEach(noun => {
     if (!baseKw.includes(noun)) {
