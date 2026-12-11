@@ -13,7 +13,7 @@ if (typeof formatKRW === 'undefined') {
 // 🔍 검색 키워드 정제기 (브랜드명, 수량, 용량, 규격, 핵심 품목명을 정밀 보존하여 정확한 상품 매칭)
 function cleanSearchKeyword(name) {
   if (!name) return '';
-  let str = name;
+  let str = String(name);
   // 1. 구글 플레이 기프트카드 전용 정제
   if (str.includes('Google Play') || str.includes('구글')) {
     if (str.includes('10만원')) return '구글 플레이 기프트카드 10만원권';
@@ -21,70 +21,120 @@ function cleanSearchKeyword(name) {
     if (str.includes('3만원')) return '구글 플레이 기프트카드 3만원권';
   }
 
-  // 2. 증정/사은품 꼬리표 사전 제거 (예: +크림빵 2봉 증정, +토너 증정 등)
-  str = str.replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ');
+  // 2. 증정/사은품 꼬리표 및 여는 괄호 없는 홍보 말머리("한정수량)", "12~17시 타임딜 초특가)" 등) 사전 제거
+  str = str
+    .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
+    .replace(/\+[\s가-힣0-9a-zA-Z]*(?:증정|사은품|덤)[\s]*/gi, ' ')
+    .replace(/^[\s]*(?:\([^)]*\)\s*)*([^()\[\]]{1,38})\)\s*(?=\S{2,})/g, (m, inner) => {
+      const trimmed = inner.trim();
+      if (/본사$|공식$|직영$|한정수량|타임딜|특가|할인|캐시|쿠폰|카드|무배|SET|증정|사은|오늘|단하루|만원|천원|원대|\d+~/i.test(trimmed)) {
+        return ' ';
+      }
+      return trimmed + ' ';
+    });
 
   // 3. 1kg+1kg, 500g+500g 등 동일 용량 더하기 패턴 감지 -> '1kg 2개'로 변환
-  const plusMatch = str.match(/(\d+[\s]*(?:kg|g|ml|l|L))\s*\+\s*(\d+[\s]*(?:kg|g|ml|l|L))/i);
+  const plusMatch = str.match(/(\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L))\s*\+\s*(\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L))/i);
   let bundleMultiplier = '';
-  if (plusMatch) {
+  if (plusMatch && plusMatch[1].replace(/\s+/g, '').toLowerCase() === plusMatch[2].replace(/\s+/g, '').toLowerCase()) {
     bundleMultiplier = plusMatch[1].replace(/\s+/g, '') + ' 2개';
-  } else if (/1\+1/i.test(str)) {
+  } else if (/(?<![0-9])1\+1(?![0-9%])/i.test(str)) {
     bundleMultiplier = '2개';
   }
 
-  // 4. x 72입, x 24개 등 곱하기 수량 정규화 (예: x 72입 -> 72입)
-  const xMatch = str.match(/x\s*(\d+[\s]*(?:입|개|팩|캔|봉|병|롤|매|박스|세트))/i);
+  // 4. x 72입, x 24개, x 40PET 등 곱하기 수량 정규화
+  const xMatch = str.match(/x\s*(\d+[\s]*(?:입|개|팩|캔|봉|병|롤|매|박스|세트|펫|PET|낱봉))/i);
   let xCount = xMatch ? xMatch[1].replace(/\s+/g, '') : '';
 
-  // 5. 모든 용량 및 수량 스펙 추출
-  const allSpecs = [...str.matchAll(/\d+[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트)/gi)].map(m => m[0].replace(/\s+/g, ''));
+  // 5. 모든 용량 및 수량 스펙 추출 (소수점 용량 + 펫/PET/낱봉 포함)
+  const allSpecs = [...str.matchAll(/(?<![0-9.])\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트|펫|PET|낱봉)(?![가-힣a-zA-Z])/gi)]
+    .map(m => m[0].replace(/\s+/g, ''));
 
-  // 6. 불필요한 홍보성 접두어/말머리 제거: (신선집중), (앵콜특가), [단독] 등
-  str = str.replace(/^[\s(\[]*(?:신선집중|앵콜행사|앵콜|특가|단독특가|초특가|한정특가|신선직송|당일발송|예약발송|단독|주문폭주|라이브|기획전|사은행사)[^)\]]*[)\]]\s*/gi, '');
-  str = str.replace(/\((?:신선집중|앵콜행사|앵콜|특가|단독특가|초특가|한정특가|신선직송|당일발송|예약발송|단독|주문폭주[^)]*|라이브[^)]*|\d+[\/.]\d+[^)]*|쿠폰[^)]*|카드[^)]*|적립[^)]*)\)/gi, ' ');
-  str = str.replace(/\[(?:신선집중|앵콜행사|앵콜|특가|단독특가|초특가|한정특가|신선직송|당일발송|예약발송|단독|주문폭주[^\]]*|라이브[^\]]*|\d+[\/.]\d+[^\]]*|쿠폰[^\]]*|카드[^\]]*|적립[^\]]*)\]/gi, ' ');
-  str = str.replace(/\([^)]*(?:할인|쿠폰|카드|주문폭주|발송|당일|특가|단독|행사|무배|사은|증정|옵션|마일리지|포인트)[^)]*\)/gi, ' ');
-  str = str.replace(/\[[^\]]*(?:할인|쿠폰|카드|주문폭주|발송|당일|특가|단독|행사|무배|사은|증정|옵션|마일리지|포인트)[^\]]*\]/gi, ' ');
-  str = str.replace(/\([^)]*\)/g, ' ');
-  str = str.replace(/\[[^\]]*\]/g, ' ');
+  // 6. 불필요한 마케팅 노이즈 및 괄호 제거
+  let clean = str
+    .replace(/\([^)]*(?:할인|쿠폰|카드|주문폭주|발송|당일|출고|특가|단독|행사|무배|사은|증정|옵션|마일리지|포인트|한정|세일|SALE|%)[^)]*\)/gi, ' ')
+    .replace(/\[[^\]]*(?:할인|쿠폰|카드|주문폭주|발송|당일|출고|특가|단독|행사|무배|사은|증정|옵션|마일리지|포인트|한정|세일|SALE|%)[^\]]*\]/gi, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[()\[\]]/g, ' ');
 
-  const noise = [
-    '사은품', '증정', '특가', '1+1', '주문폭주', '예약발송', '창고대방출',
-    '네이버페이', '포인트', '골라담기', '시리즈', '모음전', '첫수확', '로얄과',
-    '신선직송', '단독', '앵콜행사', '선착순', '토너포함', '무료배송', '당일발송',
-    '쿠폰', '할인', '행사', '라이브', '본사직영', '공식', '정품', '국내산', 'GAP획득',
-    '랜덤', '가정용', '무라벨', '선택구매', '패밀리박스', '전국무료배송', '고객감사특가',
-    '신세계강남점', '현대홈쇼핑', '김장용', '초특가', '핫딜', '옵션선택', '대용량',
-    '기타브랜드', '브랜드', '프리미엄', '신선집중', '최대혜택', '최종', '카드할인',
-    '온에어핫딜', '온에어', '추천', '업소용', '100% 천연펄프', '무형광'
+  // '노브랜드' 보호 ('브랜드' 노이즈 제거 시 '노'로 훼손 방지!)
+  clean = clean.replace(/노브랜드/g, 'NOBRANDTOKEN');
+
+  const phraseNoise = [
+    '100% 천연펄프', '특가끝나기전에', '고객감사특가', '전국무료배송', '무조건당일발송',
+    '창고대방출', '생수전문배송', '홈쇼핑 방송상품', '판매자도정', '당일도정', '일반 아이스박스 포장',
+    '아이스박스 포장', '박스포장', '리뷰이벤트', '네이버페이', '온에어핫딜', '패밀리박스',
+    '신세계강남점', '현대홈쇼핑', '기타브랜드', '본사직영', '무료배송', '당일발송', '당일출고',
+    '예약발송', '주문폭주', '앵콜행사', '신선직송', '신선집중', '최대혜택', '카드할인',
+    '겨울한정', '오늘한정', '한정수량', '골라담기', '선택구매', '옵션선택', '도착보장',
+    '사은품', '증정품', '모음전', '첫수확', '로얄과', '선착순', '토너포함', 'GAP획득',
+    '김장용', '초특가', '업소용', '가정용', '무라벨', '무형광', '전상품', '겨울필수템',
+    '대량특가', '타임딜', '단하루', '기획팩', '방송상품', '홈쇼핑', '겨울맞이SALE', '겨울맞이',
+    '베스트템', '최저가', '1+1', '포인트', '시리즈', '라이브', '국내산', '프리미엄', '대용량',
+    '온에어', '브랜드', '할인', '쿠폰', '특가', '행사', '단독', '증정', '공식', '정품',
+    '랜덤', '핫딜', '최종', '추천', '무배', '인기', '베스트', '신상', '세일', '모음', '무조건', '본격'
   ];
-  for (const w of noise) {
-    str = str.split(w).join(' ');
+  for (const w of phraseNoise) {
+    if (w.length <= 2 && /^[가-힣]+$/.test(w)) {
+      clean = clean.replace(new RegExp('(?:^|[\\s,/|+~·:-])' + w + '(?=$|[\\s,/|+~·:-])', 'gi'), ' ');
+    } else {
+      clean = clean.split(w).join(' ');
+    }
   }
-  str = str.replace(/[,\/\|\&~\!@#\$%\^_\=\+]/g, ' ').replace(/\s+/g, ' ').trim();
+  clean = clean.replace(/NOBRANDTOKEN/g, '노브랜드');
+  clean = clean
+    .replace(/\b(?:SALE|BEST|NEW|HOT|EVENT|FW|SS)\b/gi, ' ')
+    .replace(/\d+(?:\.\d+)?\s*%\s*/g, ' ')
+    .replace(/[,\/\|\&~\!@#\$%\^_\=\+:;'"`]/g, ' ')
+    .replace(/(?:^|\s)-(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   // 7. 필수 보존 품목 명사
   const coreCategoryNouns = ['치약', '칫솔', '기저귀', '물티슈', '화장지', '세제', '샴푸', '린스', '비누', '바디워시', '호빵', '라면', '햇반', '생수', '멸균우유', '치킨텐더', '빅파이', '커피', '김치', '참치', '스팸', '만두'];
-  const foundNouns = coreCategoryNouns.filter(noun => name.includes(noun));
+  const foundNouns = coreCategoryNouns.filter(noun => str.includes(noun));
 
-  const fillerSingleWords = new Set(['의', '신', '더', '및', '외', '용', '형', 'x', 'X', '총']);
-  const tokens = str.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
-  const nameTokens = tokens.filter(t => !/^\d+[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트)?$/i.test(t));
-  
+  // 핵심 함량/규격 순수 숫자 보존 판별 (예: 비타민C 1000, 콜라겐 3270 등)
+  const dosageNums = new Set();
+  for (const dm of str.matchAll(/(?:비타민[A-Za-z0-9]*|비타|마그네슘|칼슘|아연|루테인|코엔자임Q?|Q10|프로폴리스|밀크씨슬|콜라겐|단백질|글루타치온|유산균|오메가)\s*(\d{2,4})(?=\s|$|\()/gi)) {
+    dosageNums.add(dm[1]);
+  }
+
+  const fillerSingleWords = new Set(['의', '신', '더', '및', '외', '용', '형', 'x', 'X', '총', '초', '과', '중', '등', '각', '전', '대', '-']);
+  const tokens = clean.split(' ').filter(t => t.length > 0 && !fillerSingleWords.has(t));
+  const nameTokens = tokens.filter(t => {
+    if (dosageNums.has(t)) return true;
+    if (/^\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T|매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트|종|권|원|만원|천원|시|일|주)?$/i.test(t)) return false;
+    return true;
+  });
+
   const unique = [...new Set(nameTokens)];
   const filteredTokens = unique.filter((t, idx) => {
+    if (dosageNums.has(t)) return true;
     return !unique.some((other, oIdx) => oIdx !== idx && other.length > t.length && other.includes(t));
   });
-  // ⭐ 4번째 단어에 있는 핵심 품종/옵션/맛/등급(새청무쌀, 작은공기, 고소한맛, 마일드, 특 등)이 잘리지 않도록 4단어까지 기본 보존!
-  let baseKw = filteredTokens.slice(0, 4).join(' ');
 
-  // ⭐ 본품명에 명시된 핵심 품종·등급·맛·라인업 옵션은 4단어 바깥에 있더라도 검색어에 반드시 포함 (증정/골라담기 괄호 제외)
-  const coreForOpt = name
+  // 4단어까지 기본 보존하되, 마지막 단어가 관형격 조사 '의'로 끝나면 5번째 단어까지 자연스럽게 포함!
+  let takeCount = 4;
+  if (filteredTokens.length > 4 && /의$/.test(filteredTokens[3]) && !/(?:주의|편의|동의|물의|상의|하의|내의|외의)$/.test(filteredTokens[3])) {
+    takeCount = 5;
+  }
+  let baseKw = filteredTokens.slice(0, takeCount).join(' ');
+
+  // 전자/패션 등 고유 모델코드(MWR-1502EF 등)는 브랜드명과 함께 보존
+  const modelMatch = str.match(/(?<![가-힣a-zA-Z0-9])([A-Z]{2,}[0-9]*-[A-Z0-9]{3,}[A-Z0-9]*)(?![a-zA-Z0-9])/);
+  if (modelMatch && !baseKw.includes(modelMatch[1]) && !/^(?:1\+1|20\+)/.test(modelMatch[1])) {
+    baseKw = (baseKw + ' ' + modelMatch[1]).trim();
+  }
+
+  // 본품명에 명시된 핵심 품종·등급·맛·라인업 옵션 보존
+  const coreForOpt = str
     .replace(/(?:사은품|증정품)\s*[:：].*$/gi, ' ')
     .replace(/\+[^+()\[\]]*(?:증정|사은품|덤|쇼핑백)[^+()\[\]]*/gi, ' ')
     .replace(/\([^)]*(?:골라담기|옵션|선택|증정|사은품|할인|쿠폰|카드)[^)]*\)/gi, ' ');
-  const isPickChoice = /골라담기|택1|선택구매|옵션선택|중\s*택/i.test(name);
+  const isPickChoice = /골라담기|택1|선택구매|옵션선택|중\s*택/i.test(str);
   const essentialOptionTokens = [
     '새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '향미쌀', '백진주', '큰공기', '작은공기',
     '특등급', '특대', '대과', '로얄과', '꿀사과', '타이벡', '노지',
@@ -92,9 +142,7 @@ function cleanSearchKeyword(name) {
     '순한맛', '매운맛', '얼큰한맛', '고소한맛', '구수한맛', '호두맛', '초코', '딸기', '바닐라', '라임', '레몬',
     '캡형', '리필', '드럼', '실내건조', '무향', '플러스', '트리플', '미니', '키즈', '시니어'
   ];
-  // '특' 단독 등급 옵션 보존 (예: '임성근 조리기능장 의 특 도가니탕' -> '특')
   if (/(?:^|\s|\()특(?=\s|\)|$)/.test(coreForOpt) && !/(?:^|\s)특(?=\s|$)/.test(baseKw)) {
-    // '특' 바로 뒤 명사 앞에 배치하면 가장 자연스러움
     const afterTeuk = coreForOpt.match(/(?:^|\s|\()특\s+([가-힣a-zA-Z0-9]{2,})/);
     if (afterTeuk && baseKw.includes(afterTeuk[1])) {
       baseKw = baseKw.replace(afterTeuk[1], '특 ' + afterTeuk[1]);
@@ -107,9 +155,7 @@ function cleanSearchKeyword(name) {
     for (const opt of essentialOptionTokens) {
       if (addedOpts >= 2) break;
       if (coreForOpt.includes(opt) && !baseKw.includes(opt)) {
-        // '새청무쌀'이 이미 포함되면 '새청무' 중복 추가 방지
         if (opt === '새청무' && baseKw.includes('새청무쌀')) continue;
-        // '프로' 같은 단어 일부 매칭 방지 (프로그램 등) -> 단어 경계 또는 한글 복합어 체크
         if ((opt === '초코' || opt === '딸기' || opt === '라임' || opt === '레몬' || opt === '제로' || opt === '미니' || opt === '플러스') && !new RegExp('(?:^|\\s|/|\\()' + opt).test(coreForOpt)) continue;
         baseKw += ' ' + opt;
         addedOpts++;
@@ -123,18 +169,18 @@ function cleanSearchKeyword(name) {
     }
   });
 
-  // 8. 🌟 [복합 스펙 완벽 지원] (1kg 2개, 30롤 2팩, 200ml 72입 등)
+  // 8. 복합 스펙 결합
   let finalSpecs = [];
   if (bundleMultiplier) {
     finalSpecs.push(bundleMultiplier);
   } else {
-    const vol = allSpecs.find(s => /\d+[\s]*(?:kg|g|ml|l|L|T)/i.test(s));
+    const vol = allSpecs.find(s => /\d+(?:\.\d+)?[\s]*(?:kg|g|ml|l|L|T)/i.test(s));
     if (vol) finalSpecs.push(vol);
 
     if (xCount) {
       finalSpecs.push(xCount);
     } else {
-      const qtyList = allSpecs.filter(s => /\d+[\s]*(?:매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트)/i.test(s));
+      const qtyList = allSpecs.filter(s => /\d+[\s]*(?:매|롤|캔|봉|병|팩|개|구|마리|미|박스|정|포|입|P|조|세트|펫|PET|낱봉)/i.test(s));
       if (qtyList.length >= 2) {
         finalSpecs.push(qtyList[qtyList.length - 2]);
         finalSpecs.push(qtyList[qtyList.length - 1]);
@@ -149,7 +195,7 @@ function cleanSearchKeyword(name) {
     if (!res.includes(s)) res += ' ' + s;
   });
 
-  const baseResult = res.replace(/\s+/g, ' ').trim() || name.substring(0, 20);
+  const baseResult = res.replace(/\s+/g, ' ').trim() || str.substring(0, 20);
   return enrichSearchKeywordWithCount(name, baseResult);
 }
 
@@ -216,7 +262,7 @@ function enrichSearchKeywordWithCount(name, oldKw) {
   for (const pm of parenMatches) {
     const inner = pm[1].trim();
     if (!inner || inner.length > 42) continue;
-    if (/(?:할인|쿠폰|카드|증정|사은품|덤|배송|적립|골라담기|선택|분리배송|외\s*\d|개월)/i.test(inner)) continue;
+    if (/(?:할인|쿠폰|카드|증정|사은품|덤|배송|적립|골라담기|선택|분리배송|외\s*\d|개월|무배|즉시|%|원|천원|만원)/i.test(inner)) continue;
     const normalized = inner.replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
     if (/\d+\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알|장)?\s*\+\s*[가-힣a-zA-Z0-9.]+/i.test(normalized)) {
       plusExpr = normalized;
@@ -227,19 +273,48 @@ function enrichSearchKeywordWithCount(name, oldKw) {
     const itemPlusRe = /([가-힣][가-힣a-zA-Z0-9]*\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?:\s*\+\s*[가-힣][가-힣a-zA-Z0-9]*\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알))+)/gi;
     const ipm = coreName.match(itemPlusRe);
     if (ipm && ipm[0].length <= 45) {
-      plusExpr = ipm[0].replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
+      const cand = ipm[0].replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
+      if (!/^(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|박스|세트|판|통)\s*\d/.test(cand)) {
+        plusExpr = cand;
+      }
     }
   }
   if (!plusExpr) {
-    const specPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알))+)(?![가-힣])/gi;
+    const specPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알)(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|마리|미|알))+)(?![가-힣%])/gi;
     const spm = coreName.match(specPlusRe);
     if (spm) plusExpr = spm[0].replace(/\s*\+\s*/g, '+').replace(/\s+/g, '');
   }
   if (!plusExpr) {
-    const numPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\s*\+\s*\d+)+(?:팩|개|입|봉|병|캔|박스|세트)?)(?![가-힣a-zA-Z0-9.])/g;
+    const numPlusRe = /(?<![가-힣a-zA-Z0-9.])(\d+(?:\s*\+\s*\d+)+(?:팩|개|입|봉|병|캔|박스|세트)?)(?![가-힣a-zA-Z0-9.%])/g;
     const npm = coreName.match(numPlusRe);
-    if (npm) plusExpr = npm[0].replace(/\s+/g, '');
+    if (npm) {
+      const cleaned = npm[0].replace(/\s+/g, '');
+      const numsOnly = cleaned.split('+').map(x => parseInt(x, 10));
+      const isDiscountRate = numsOnly.every(n => !isNaN(n) && n >= 10) && !/(?:팩|개|입|봉|병|캔|박스|세트)$/.test(cleaned);
+      if (!isDiscountRate) plusExpr = cleaned;
+    }
   }
+
+  const dedupFinal = (s) => {
+    let out = String(s || '')
+      .replace(/(\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L))\s*[xX\*×]\s*(\d+)/gi, '$1 $2')
+      .replace(/[()\[\]]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const parts = out.split(' ').filter(Boolean);
+    const dedup = [];
+    const seenSpec = new Set();
+    for (const tok of parts) {
+      const low = tok.toLowerCase();
+      if (dedup.length > 0 && dedup[dedup.length - 1].toLowerCase() === low) continue;
+      if (/^\d+(?:\.\d+)?(?:kg|g|ml|l|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|t|박스|세트|판|통|마리|미|알|개월분|개월)$/i.test(tok)) {
+        if (seenSpec.has(low)) continue;
+        seenSpec.add(low);
+      }
+      dedup.push(tok);
+    }
+    return dedup.join(' ').trim();
+  };
 
   if (plusExpr) {
     if (!kw.includes('+')) {
@@ -276,9 +351,13 @@ function enrichSearchKeywordWithCount(name, oldKw) {
         let candidate = kw;
         plusWords.forEach(pw => {
           candidate = candidate.replace(new RegExp('(?:^|\\s)' + escapeRegExp(pw) + '(?=\\s|$)', 'gi'), ' ');
-          const wordOnly = pw.replace(/\d+\s*(?:개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T).*/i, '').trim();
+          const wordOnly = pw.replace(/\d+(?:\.\d+)?\s*(?:kg|g|ml|l|L|개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T).*/i, '').trim();
           if (wordOnly.length >= 2) {
             candidate = candidate.replace(new RegExp('(?:^|\\s)' + escapeRegExp(wordOnly) + '(?=\\s|$)', 'gi'), ' ');
+          }
+          const volOnly = pw.match(/\d+(?:\.\d+)?(?:kg|g|ml|l|L)/i);
+          if (volOnly) {
+            candidate = candidate.replace(new RegExp('(?:^|\\s)' + escapeRegExp(volOnly[0]) + '(?=\\s|$)', 'gi'), ' ');
           }
         });
         candidate = candidate.replace(/\s+/g, ' ').trim();
@@ -301,7 +380,7 @@ function enrichSearchKeywordWithCount(name, oldKw) {
         kw = (kw + ' ' + qTok).replace(/\s+/g, ' ').trim();
       }
     }
-    return kw.replace(/\s+/g, ' ').trim();
+    return dedupFinal(kw);
   }
 
   // [4] 플러스 없는 일반 상품: 총 개수 / 곱셈 / 이중 스펙 / 캡슐·정·포·통·박스 누락 보강
@@ -3175,23 +3254,58 @@ function getRadarProductOverrideKey(prod) {
   return 'nm_' + String(prod.name || '').trim().slice(0, 60);
 }
 
-// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량 또는 핵심 품종/맛 옵션이 명백히 충돌하는지 검사
-function hasCatalogQuantityConflict(kw, title) {
+// 🛡️ 다나와 카탈로그 제목(sourcingTitle)과 검색어(cleanKw)의 묶음 수량·용량·핵심 품종/맛 옵션이 명백히 충돌하는지 검사
+function hasCatalogQuantityConflict(kw, title, name = '', gPrice = 0, dPrice = 0) {
   if (!kw || !title) return false;
-  // 핵심 품종/옵션 충돌 검사 (예: 새청무쌀 상품에 일반 백미 카탈로그, 고소한맛 상품에 초코 카탈로그 등)
-  const strictVariantTokens = ['새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '큰공기', '작은공기', '디카페인', '고소한맛', '구수한맛', '호두맛'];
+  if (name && /전상품|골라담기|택1|선택구매|모음전/.test(name)) return true;
+
+  // 핵심 품종/옵션 충돌 검사
+  const strictVariantTokens = ['새청무쌀', '새청무', '수향미', '신동진', '삼광쌀', '고시히카리', '오대쌀', '큰공기', '작은공기', '디카페인', '고소한맛', '구수한맛', '호두맛', '블루 브리즈', '미스티크', '에브리타임', '스텝1'];
   for (const vt of strictVariantTokens) {
-    if (kw.includes(vt) && !title.includes(vt)) {
+    if ((kw.includes(vt) || (name && name.includes(vt))) && !title.includes(vt)) {
       if (vt === '새청무쌀' && title.includes('새청무')) continue;
+      if (vt === '블루 브리즈' && title.includes('블루')) continue;
       return true;
     }
   }
-  const normU = (u) => (u === '개입' ? '개' : u);
+  if (title.includes('까르보') && !kw.includes('까르보') && !name.includes('까르보')) return true;
+  if (title.includes('화애락') && !kw.includes('화애락') && !name.includes('화애락')) return true;
+
+  const normU = (u) => {
+    const low = String(u || '').trim();
+    if (low === '개입') return '개';
+    if (/^(?:펫|pet)$/i.test(low)) return '병';
+    if (low === '낱봉') return '봉';
+    if (/^t$/i.test(low)) return 'T';
+    return low;
+  };
   const parseNums = (txt) => [...String(txt).replace(/\([^)]*(?:증정|사은품|덤|리뷰|개월|일분)[^)]*\)/gi, ' ')
-    .matchAll(/(?<![가-힣a-zA-Z0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|알)(?!월|[가-힣])/gi)]
+    .matchAll(/(?<![0-9.])(\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통|알|펫|PET|낱봉)(?!월|[가-힣])/gi)]
     .map(m => ({ n: parseInt(m[1], 10), u: normU(m[2]) }));
   const kwNums = parseNums(kw);
   const titleNums = parseNums(title);
+
+  // 용량(g/ml/kg/L) 불일치 검사
+  const parseVols = (txt) => [...String(txt).matchAll(/(?<![0-9.])(\d+(?:\.\d+)?)\s*(kg|g|ml|l)(?![a-z가-힣])/gi)].map(m => {
+    let val = parseFloat(m[1]);
+    let unit = m[2].toLowerCase();
+    if (unit === 'kg') { val *= 1000; unit = 'g'; }
+    if (unit === 'l') { val *= 1000; unit = 'ml'; }
+    return { val, unit };
+  });
+  const kwVols = parseVols(kw);
+  const titleVols = parseVols(title);
+  if (kwVols.length > 0 && titleVols.length > 0) {
+    const kv = kwVols[0];
+    const sameU = titleVols.filter(v => v.unit === kv.unit);
+    if (sameU.length > 0) {
+      const ok = sameU.some(v => Math.abs(v.val - kv.val) <= Math.max(5, kv.val * 0.02)) ||
+        kwNums.some(kn => sameU.some(v => Math.abs(v.val * kn.n - kv.val) <= Math.max(10, kv.val * 0.03))) ||
+        titleNums.some(tn => sameU.some(v => Math.abs(v.val * tn.n - kv.val) <= Math.max(10, kv.val * 0.03)));
+      if (!ok) return true;
+    }
+  }
+
   if (kwNums.length === 0 || titleNums.length === 0) return false;
 
   const parenQty = String(title).match(/\((\d+)\s*(개입|개|입|팩|봉|캔|병|롤|매|구|포|정|캡슐|스틱|T|박스|세트|판|통)\)/);
@@ -3228,7 +3342,7 @@ function buildSourcingPriceComparison(baseProduct) {
   const danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(cleanKw)}&addDelivery=Y`;
   // 2. 다나와에서 검색된 최저가 상세 링크 (1:1 카탈로그가 있으면 배송비포함 ON 카탈로그, 없으면 배송비포함 ON 검색결과)
   // 중요: 사용자가 검색어를 수정한 경우 또는 기존 카탈로그 수량이 검색어와 명백히 충돌하는 경우 새 검색결과로 안전하게 연결!
-  const catalogQtyConflict = !userDetailUrls[pKey] && hasCatalogQuantityConflict(cleanKw, baseProduct.sourcingTitle);
+  const catalogQtyConflict = !userDetailUrls[pKey] && hasCatalogQuantityConflict(cleanKw, baseProduct.sourcingTitle, baseProduct.name, gPrice, baseProduct.danawaPrice);
   let danawaDetailUrl;
   let isDanawaDirect = false;
 
@@ -3608,62 +3722,34 @@ async function loadLiveBestJson() {
     if (!SourcingRadarState.categoryCache) SourcingRadarState.categoryCache = {};
     SourcingRadarState.categoryCache[loadedKey] = SourcingRadarState.products;
     SourcingRadarState.loadedCategoryKey = loadedKey;
+    SourcingRadarState.lastDataUpdatedAt = liveData.updatedAt || (liveData.items[0] && (liveData.items[0].collectedAt || liveData.items[0].gmarketUpdatedAt)) || '';
 
-    // 3. Supabase 클라우드 보물창고 및 로컬 캐시에서 29개 전 카테고리 프리로드!
-    const SUPABASE_URL = 'https://fmphjhykjlujpnjoyniq.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_XZcvcfoDRUWUtSPCEBK2MQ_ebnPPFvS';
-
-    try {
-      // 우선 Supabase 클라우드에서 최신 카테고리 데이터 조회
-      const spRes = await fetch(`${SUPABASE_URL}/rest/v1/categories_cache?select=*`, {
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (spRes.ok) {
-        const spRows = await spRes.json();
-        if (Array.isArray(spRows) && spRows.length > 0) {
-          spRows.forEach(row => {
-            const k = row.category_id;
-            const items = row.products || [];
-            if (k && Array.isArray(items) && items.length > 0 && !SourcingRadarState.categoryCache[k]) {
-              SourcingRadarState.categoryCache[k] = items.map(it => {
-                const p = buildSourcingPriceComparison(it);
-                p.isLiveCrawled = true;
-                p.liveCollectedAt = it.collectedAt || row.updated_at;
-                return p;
-              });
-            }
-          });
-          console.log(`☁️ Supabase 클라우드에서 ${spRows.length}개 카테고리 프리로드 완료!`);
-        }
-      }
-    } catch (spErr) {
-      console.warn('Supabase 로드 건너뜀, 로컬 파일 캐시로 대체합니다:', spErr);
-    }
-
-    // 로컬 캐시 파일(gmarket_categories_cache.json) 폴백
+    // 3. 매일 9시 자동 최신화되는 공식 카테고리 캐시(gmarket_categories_cache.json)를 1순위로 프리로드!
+    // (구버전 Supabase 옛날 데이터가 최신 배포 JSON을 덮어쓰지 않도록 정적 최신 JSON만 사용)
     try {
       const cacheRes = await fetch(`./gmarket_categories_cache.json?t=${Date.now()}`, { cache: 'no-store' });
       if (cacheRes.ok) {
         const allCacheObj = await cacheRes.json();
         Object.keys(allCacheObj).forEach(k => {
           const entry = allCacheObj[k];
-          if (entry && Array.isArray(entry.items) && entry.items.length > 0 && !SourcingRadarState.categoryCache[k]) {
+          if (entry && Array.isArray(entry.items) && entry.items.length > 0) {
+            if (k === loadedKey && SourcingRadarState.categoryCache[k]) return;
             SourcingRadarState.categoryCache[k] = entry.items.map(it => {
               const p = buildSourcingPriceComparison(it);
               p.isLiveCrawled = true;
-              p.liveCollectedAt = it.collectedAt;
+              p.liveCollectedAt = it.collectedAt || entry.updatedAt;
               return p;
             });
           }
         });
-        console.log(`⚡ 분류별 100위 캐시 ${Object.keys(SourcingRadarState.categoryCache).length}개 프리로드 완료!`);
+        console.log(`⚡ 최신 분류별 100위 캐시 ${Object.keys(SourcingRadarState.categoryCache).length}개 프리로드 완료!`);
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('카테고리 캐시 로드 알림:', e);
+    }
 
     updateAlertBadge();
+    updateMonitorUI();
     renderSourcingRadar();
     console.log(`✅ 실시간 크롤링 데이터 ${liveData.items.length}개가 레이더에 성공적으로 동기화되었습니다.`);
     showRadarToast(`🚀 다나와 중심 가격비교 & 최저가 상세 100개 데이터가 준비되었습니다!`);
@@ -3894,13 +3980,53 @@ function updateAlertBadge() {
 
 function updateMonitorUI() {
   const timerText = document.getElementById('monitorCountdownText');
-  if (timerText) {
-    if (SourcingRadarState.autoMonitorEnabled) {
-      timerText.innerHTML = `🟢 <strong>감시 중</strong> (다음 재조회: <span style="color:#4f46e5;font-weight:800;">${formatSecondsToMS(SourcingRadarState.countdownSeconds)}</span>)`;
-    } else {
-      timerText.innerHTML = `⚪ <span style="color:#94a3b8;">감시 일시중지됨</span>`;
-    }
+  if (!timerText) return;
+  let updatedBadge = '';
+  if (SourcingRadarState.lastDataUpdatedAt) {
+    try {
+      const dt = new Date(SourcingRadarState.lastDataUpdatedAt);
+      if (!isNaN(dt.getTime())) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        updatedBadge = `<span style="background:#eef2ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:700;margin-right:6px;">📅 기준: ${y}-${m}-${d} ${hh}:${mm}</span>`;
+      }
+    } catch (e) {}
   }
+  const isCloudEnv = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  if (isCloudEnv) {
+    timerText.innerHTML = `${updatedBadge}<span style="color:#059669;font-weight:700;">☁️ 매일 오전 9시 자동 최신화</span>`;
+  } else if (SourcingRadarState.autoMonitorEnabled) {
+    timerText.innerHTML = `${updatedBadge}🟢 <strong>감시 중</strong> (다음 재조회: <span style="color:#4f46e5;font-weight:800;">${formatSecondsToMS(SourcingRadarState.countdownSeconds)}</span>)`;
+  } else {
+    timerText.innerHTML = `${updatedBadge}⚪ <span style="color:#94a3b8;">감시 일시중지됨</span>`;
+  }
+}
+
+function getCategoryBadgeStyle(cat) {
+  const styles = {
+    '가공식품': 'background:#fef3c7;color:#b45309;border:1px solid #fde68a;',
+    '신선식품': 'background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;',
+    '생필품/육아': 'background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;',
+    '생활/주방': 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;',
+    '뷰티': 'background:#fce7f3;color:#be185d;border:1px solid #fbcfe8;',
+    '패션/잡화': 'background:#f3e8ff;color:#7e22ce;border:1px solid #e9d5ff;',
+    '디지털/가전': 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;',
+    '스포츠/건강': 'background:#ccfbf1;color:#0f766e;border:1px solid #99f6e4;',
+    '도서/음반': 'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;',
+    '가구/홈': 'background:#fef9c3;color:#854d0e;border:1px solid #fef08a;',
+    '취미/문구/펫': 'background:#ecfccb;color:#4d7c0f;border:1px solid #d9f99d;',
+    'e쿠폰': 'background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;'
+  };
+  return styles[cat] || 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;';
+}
+
+function isProductFavorite(p, favs) {
+  if (!p || !Array.isArray(favs)) return false;
+  const key = getRadarProductOverrideKey(p);
+  return (key && favs.includes(key)) || favs.includes(p.rank);
 }
 
 function formatSecondsToMS(sec) {
@@ -3943,7 +4069,7 @@ function renderSourcingRadar() {
   // 1. 필터링
   const selectedSubCat = SourcingRadarState.selectedSubCategoryName || '전체';
   let filtered = SourcingRadarState.products.filter(p => {
-    if (SourcingRadarState.onlyFavorites && !favs.includes(p.rank)) return false;
+    if (SourcingRadarState.onlyFavorites && !isProductFavorite(p, favs)) return false;
     if (category !== 'ALL' && !doesProductMatchGmarketCategory(p, category, selectedSubCat)) return false;
     if (minMargin > 0 && p.marginRate < minMargin) return false;
     if (platform !== 'ALL') {
@@ -4020,7 +4146,7 @@ function renderSourcingRadar() {
         <!-- 2. 지마켓 베스트 상품명 -->
         <td style="min-width:260px;max-width:360px;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-            <span class="badge" style="background:#f1f5f9;color:#475569;font-size:11px;">${p.category}</span>
+            <span class="badge" style="${getCategoryBadgeStyle(p.category)}font-size:11px;font-weight:700;">${p.category}</span>
             <span class="badge" style="background:#e0e7ff;color:#3730a3;font-size:11px;">${p.badge}</span>
           </div>
           <div style="font-weight:700;color:#1e293b;font-size:13.5px;line-height:1.4;" title="${p.name}">
@@ -4072,12 +4198,16 @@ function renderSourcingRadar() {
             ${formatKRW(p.danawaPrice)}
           </div>
           <div style="font-size:10.5px;color:#475569;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;">
-            ${p.isDeliveryIncluded ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:1px 5px;border-radius:4px;font-weight:700;">🚚 배송비포함</span>` : ''}
-            ${p.isCardDiscountApplied && p.cardDiscountLabel
-              ? `<span style="background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:1px 5px;border-radius:4px;font-weight:700;">💳 ${p.cardDiscountLabel}</span>`
-              : (p.isDeliveryIncluded ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-weight:700;">💳 카드할인 적용</span>` : '')
-            }
-            ${p.bestMallName ? `<span style="color:#64748b;font-weight:600;">(${p.bestMallName}${p.shippingText ? ' · ' + p.shippingText : ''})</span>` : ''}
+            ${(p.isDanawaDirect || p.isDanawaConfirmed) ? `
+              ${p.isDeliveryIncluded ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:1px 5px;border-radius:4px;font-weight:700;">🚚 배송비포함</span>` : ''}
+              ${p.isCardDiscountApplied && p.cardDiscountLabel
+                ? `<span style="background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:1px 5px;border-radius:4px;font-weight:700;">💳 ${p.cardDiscountLabel}</span>`
+                : (p.isDeliveryIncluded ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-weight:700;">💳 카드할인 적용</span>` : '')
+              }
+              ${p.bestMallName ? `<span style="color:#64748b;font-weight:600;">(${p.bestMallName}${p.shippingText ? ' · ' + p.shippingText : ''})</span>` : ''}
+            ` : `
+              <span style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;padding:1px 6px;border-radius:4px;font-weight:600;">🔍 가격비교 검색으로 최저가 확인</span>
+            `}
           </div>
           <div style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;">
             <!-- 버튼 1: 지마켓 검색어로 다나와 실시간 가격비교 화면 열기 (배송비 포함 ON 자동적용) -->
@@ -4105,14 +4235,21 @@ function renderSourcingRadar() {
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">
               (다나와 기준)
             </div>
+          ` : (p.isDanawaDirect && p.marginAmount < 0 ? `
+            <div style="font-size:13px;font-weight:700;color:#475569;">
+              ${formatKRW(p.marginAmount)}
+            </div>
+            <span class="badge" style="background:#eff6ff;color:#1d4ed8;font-size:10px;border:1px solid #bfdbfe;">
+              지마켓이 저렴
+            </span>
           ` : `
             <div style="font-size:13px;font-weight:700;color:#64748b;">
-              지마켓 최저
+              ${p.isDanawaDirect ? '지마켓 동일가' : '검색 확인'}
             </div>
             <span class="badge" style="background:#f1f5f9;color:#475569;font-size:10px;border:1px solid #cbd5e1;">
-              단독/동일가
+              ${p.isDanawaDirect ? '동일 최저가' : '미매칭/단독'}
             </span>
-          `}
+          `)}
         </td>
 
         <!-- 6. 31개처 검색 토글 -->
@@ -4124,8 +4261,8 @@ function renderSourcingRadar() {
 
         <!-- 7. 관심상품 등록 액션 -->
         <td style="text-align:center;min-width:95px;">
-          <button class="btn btn-sm" onclick="toggleFavoriteProduct(${p.rank})" style="font-size:11.5px;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:700;${favs.includes(p.rank) ? 'background:#fef3c7;color:#d97706;border:1.5px solid #f59e0b;' : 'background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;'}" title="클릭하여 관심상품으로 등록/해제">
-            ${favs.includes(p.rank) ? '⭐ 등록됨' : '☆ 관심'}
+          <button class="btn btn-sm" onclick="toggleFavoriteProduct(${p.rank})" style="font-size:11.5px;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:700;${isProductFavorite(p, favs) ? 'background:#fef3c7;color:#d97706;border:1.5px solid #f59e0b;' : 'background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;'}" title="클릭하여 관심상품으로 등록/해제">
+            ${isProductFavorite(p, favs) ? '⭐ 등록됨' : '☆ 관심'}
           </button>
         </td>
       </tr>
@@ -4457,18 +4594,21 @@ function getRadarFavorites() {
 function toggleFavoriteProduct(rank) {
   let favs = getRadarFavorites();
   const prod = SourcingRadarState.products.find(p => p.rank === rank);
+  const pKey = prod ? getRadarProductOverrideKey(prod) : '';
   const name = prod ? prod.name.substring(0, 20) : rank + '위 상품';
-  
-  if (favs.includes(rank)) {
-    favs = favs.filter(r => r !== rank);
+
+  const alreadyFav = (pKey && favs.includes(pKey)) || favs.includes(rank);
+  if (alreadyFav) {
+    favs = favs.filter(r => r !== pKey && r !== rank);
     showRadarToast(`☆ [${name}] 관심상품 등록이 해제되었습니다.`);
   } else {
-    favs.push(rank);
+    favs.push(pKey || rank);
     showRadarToast(`⭐ [${name}] 관심상품으로 등록되었습니다!`);
   }
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('RADAR_FAVORITES', JSON.stringify(favs));
   }
+  if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
   renderSourcingRadar();
   updateFavoriteBadge();
 }
@@ -4842,23 +4982,17 @@ async function autoLoadCategoryBest100(groupCode, subCode, categoryLabel, forceR
     }
   }
 
-  // 1-3. ☁️ Supabase 클라우드에서 해당 카테고리가 있는지 직접 조회!
+  // 1-3. 정적 캐시 JSON(gmarket_categories_cache.json) 재확인
   try {
-    const SUPABASE_URL = 'https://fmphjhykjlujpnjoyniq.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_XZcvcfoDRUWUtSPCEBK2MQ_ebnPPFvS';
-    const spRes = await fetch(`${SUPABASE_URL}/rest/v1/categories_cache?category_id=eq.${encodeURIComponent(cacheKey)}&select=*`, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-      }
-    });
-    if (spRes.ok) {
-      const rows = await spRes.json();
-      if (Array.isArray(rows) && rows.length > 0 && Array.isArray(rows[0].products) && rows[0].products.length > 0) {
-        const built = rows[0].products.map(it => {
+    const cacheRes = await fetch(`./gmarket_categories_cache.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (cacheRes.ok) {
+      const allCacheObj = await cacheRes.json();
+      const entry = allCacheObj[cacheKey];
+      if (entry && Array.isArray(entry.items) && entry.items.length > 0) {
+        const built = entry.items.map(it => {
           const p = buildSourcingPriceComparison(it);
           p.isLiveCrawled = true;
-          p.liveCollectedAt = it.collectedAt || rows[0].updated_at;
+          p.liveCollectedAt = it.collectedAt || entry.updatedAt;
           return p;
         });
         SourcingRadarState.categoryCache[cacheKey] = built;
@@ -4868,11 +5002,11 @@ async function autoLoadCategoryBest100(groupCode, subCode, categoryLabel, forceR
           SourcingRadarState.loadedCategoryKey = cacheKey;
           renderSourcingRadar();
         }
-        showRadarToast(`☁️ Supabase 클라우드에서 [${categoryLabel}] 100위를 불러왔습니다!`);
+        showRadarToast(`⚡ [${categoryLabel}] 최신 100위를 불러왔습니다!`);
         return;
       }
     }
-  } catch (spErr) {}
+  } catch (e) {}
 
   // 2. 테이블에 자동 로딩 안내 표시 (별도 모달이나 추가 버튼 클릭 없이 즉시 자동 수집!)
   const container = document.getElementById('sourcingRadarTableBody');
