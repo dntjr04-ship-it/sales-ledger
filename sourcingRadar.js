@@ -3255,10 +3255,11 @@ function buildSourcingPriceComparison(baseProduct) {
   // 다나와 최저가 산출
   let danawaPrice;
   let isDanawaConfirmed = false;
+  const keywordChangedByUser = Boolean(userCustomKw && userCustomKw !== baseProduct.cleanKeyword && !(pKey && userDetailUrls[pKey]));
   if (pKey && userDanawaPrices[pKey]) {
     danawaPrice = userDanawaPrices[pKey];
     isDanawaConfirmed = true;
-  } else if (catalogQtyConflict) {
+  } else if (catalogQtyConflict || keywordChangedByUser) {
     danawaPrice = gPrice;
   } else if (baseProduct.danawaPrice && baseProduct.danawaPrice > 0) {
     danawaPrice = baseProduct.danawaPrice;
@@ -4366,13 +4367,19 @@ function promptEditRadarKeyword(rank) {
   }
   if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync();
 
-  // 2. 검색어 및 다나와 2대 링크 즉시 재구성 (수정된 검색어로 100% 즉시 반영!)
+  // 2. 검색어 및 다나와 2대 링크 즉시 재구성 + 옛날 카탈로그 가격/마진 잔존 방지!
   prod.cleanKeyword = clean;
   prod.danawaSearchUrl = `https://search.danawa.com/dsearch.php?query=${encodeURIComponent(clean)}&addDelivery=Y`;
   prod.danawaDetailUrl = prod.danawaSearchUrl;
   prod.danawaUrl = prod.danawaSearchUrl;
   prod.lowestUrl = prod.danawaSearchUrl;
   prod.isDanawaDirect = false;
+  prod.danawaPrice = prod.gmarketPrice;
+  prod.lowestPrice = prod.gmarketPrice;
+  prod.cardDiscountLabel = '';
+  prod.isCardDiscountApplied = false;
+  prod.bestMallName = '';
+  if (typeof recalcProductMargin === 'function') recalcProductMargin(prod);
 
   if (prod.lowestSourcing) {
     prod.lowestSourcing.detailUrl = prod.danawaDetailUrl;
