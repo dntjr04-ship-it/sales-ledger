@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T14:20:51.997Z",
+  "updatedAt": "2026-12-10T22:58:11.419Z",
   "categoryLabel": "전체 베스트 100위",
   "groupCode": "100000000",
   "subGroupCode": "ALL",
@@ -38,7 +38,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4877593788/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 2,
@@ -144,7 +145,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2213087269/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 5,
@@ -214,7 +216,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4125348815/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 7,
@@ -285,7 +288,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4685001162/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 9,
@@ -356,7 +360,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3108637509/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 11,
@@ -391,7 +396,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4929370092/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 12,
@@ -497,7 +503,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4928381512/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 15,
@@ -532,7 +539,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2720975391/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 16,
@@ -567,7 +575,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4618481041/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 17,
@@ -989,7 +998,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3826444256/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 29,
@@ -1024,7 +1034,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4921873398/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 30,
@@ -1059,7 +1070,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4905246289/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 31,
@@ -1273,7 +1285,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2122159837/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 37,
@@ -1413,7 +1426,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4920767390/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 41,
@@ -1483,7 +1497,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3383368133/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 43,
@@ -1659,7 +1674,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4921515005/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 48,
@@ -1940,7 +1956,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4926698885/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 56,
@@ -2045,7 +2062,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3094794519/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 59,
@@ -2080,7 +2098,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4835885413/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 60,
@@ -2115,7 +2134,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4863219361/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 61,
@@ -2220,7 +2240,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4617923113/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 64,
@@ -2360,7 +2381,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2921236819/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 68,
@@ -2395,7 +2417,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3979026665/still",
       "deliveryFee": 3000,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 69,
@@ -2430,7 +2453,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3094789285/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 70,
@@ -2678,7 +2702,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4754426874/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 77,
@@ -2713,7 +2738,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2378214197/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 78,
@@ -2748,7 +2774,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/3068601119/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 79,
@@ -2783,7 +2810,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4922752176/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 80,
@@ -2889,7 +2917,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4916391909/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 83,
@@ -2924,7 +2953,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4593824896/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 84,
@@ -3345,7 +3375,8 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/2921227420/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-10T11:11:17.648Z"
+      "collectedAt": "2026-12-10T22:58:11.419Z",
+      "restSlowChecked": "2026-12-10"
     },
     {
       "rank": 96,
