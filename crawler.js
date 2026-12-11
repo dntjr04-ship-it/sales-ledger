@@ -303,18 +303,33 @@ async function fetchDanawaDetailViaBrowser(pcode, browser) {
       }
     }
 
-    // 2. 카드할인 토글 ON 보장 (React 하이드레이션 및 테이블 리렌더링 대기!)
-    const cardToggle = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
-    if (cardToggle) {
-      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), cardToggle);
-      if (checked !== 'true') {
-        await cardToggle.click();
-        await page.waitForFunction(() => {
-          const el = document.querySelector('button[data-testid="ProductPriceInfo-card-toggle"]');
-          return el && el.getAttribute('aria-checked') === 'true';
-        }, { timeout: 3000 }).catch(() => {});
-        await new Promise(r => setTimeout(r, 900));
+    // 2. 카드할인 토글 ON 보장 + 실제 가격표(row-0) 갱신 대기!
+    const beforeCardRowText = await page.evaluate(() => {
+      const r = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+      return r ? (r.innerText || '').replace(/\s+/g, ' ').trim() : '';
+    });
+    let clickedCard = false;
+    for (let tryC = 0; tryC < 3; tryC++) {
+      const stateC = await page.evaluate(() => {
+        const el = document.querySelector('button[data-testid="ProductPriceInfo-card-toggle"]');
+        return el ? el.getAttribute('aria-checked') : 'none';
+      });
+      if (stateC === 'true' || stateC === 'none') break;
+      const cBtn = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
+      if (cBtn) {
+        await cBtn.click().catch(() => {});
+        clickedCard = true;
       }
+      await new Promise(r => setTimeout(r, 450));
+    }
+    if (clickedCard) {
+      await page.waitForFunction((prevTxt) => {
+        const r = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+        if (!r) return false;
+        const cur = (r.innerText || '').replace(/\s+/g, ' ').trim();
+        return cur.length > 0 && cur !== prevTxt;
+      }, { timeout: 2200 }, beforeCardRowText).catch(() => {});
+      await new Promise(r => setTimeout(r, 200));
     }
 
     // 3. 최저가 1위 행(li[data-testid="ProductPriceInfo-shop-row-0"]) 파싱

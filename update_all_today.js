@@ -455,24 +455,53 @@ async function fetchFastDetailAndH1(pcode, browser) {
       else req.continue().catch(() => {});
     });
     const detailUrl = `https://prod.danawa.com/info/?pcode=${pcode}&deliveryYN=Y`;
-    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 11000 }).catch(() => {});
-    await page.waitForSelector('[data-testid="ProductPriceInfo-shop-table"]', { timeout: 5500 }).catch(() => {});
+    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 14000 }).catch(() => {});
+    await page.waitForSelector('li[data-testid="ProductPriceInfo-shop-row-0"]', { timeout: 6500 }).catch(() => {});
+    // React 하이드레이션 안정화 대기
+    await new Promise(r => setTimeout(r, 350));
 
-    const deliveryToggle = await page.$('button[data-testid="ProductPriceInfo-delivery-toggle"]');
-    if (deliveryToggle) {
-      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), deliveryToggle);
-      if (checked !== 'true') {
-        await deliveryToggle.click();
-        await new Promise(r => setTimeout(r, 450));
-      }
+    // 1. 배송비 포함 ON 확실히 보장 (aria-checked === 'true' 될 때까지 최대 3회 클릭)
+    for (let tryD = 0; tryD < 3; tryD++) {
+      const stateD = await page.evaluate(() => {
+        const el = document.querySelector('button[data-testid="ProductPriceInfo-delivery-toggle"]');
+        return el ? el.getAttribute('aria-checked') : 'none';
+      });
+      if (stateD === 'true' || stateD === 'none') break;
+      const dBtn = await page.$('button[data-testid="ProductPriceInfo-delivery-toggle"]');
+      if (dBtn) await dBtn.click().catch(() => {});
+      await new Promise(r => setTimeout(r, 450));
     }
-    const cardToggle = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
-    if (cardToggle) {
-      const checked = await page.evaluate(el => el.getAttribute('aria-checked'), cardToggle);
-      if (checked !== 'true') {
-        await cardToggle.click();
-        await new Promise(r => setTimeout(r, 650));
+
+    // 2. 카드할인 ON 확실히 보장 + 실제 가격표(row-0) 갱신 완료까지 스마트 대기!
+    const beforeCardRowText = await page.evaluate(() => {
+      const r = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+      return r ? (r.innerText || '').replace(/\s+/g, ' ').trim() : '';
+    });
+
+    let cardClicked = false;
+    for (let tryC = 0; tryC < 3; tryC++) {
+      const stateC = await page.evaluate(() => {
+        const el = document.querySelector('button[data-testid="ProductPriceInfo-card-toggle"]');
+        return el ? el.getAttribute('aria-checked') : 'none';
+      });
+      if (stateC === 'true' || stateC === 'none') break;
+      const cBtn = await page.$('button[data-testid="ProductPriceInfo-card-toggle"]');
+      if (cBtn) {
+        await cBtn.click().catch(() => {});
+        cardClicked = true;
       }
+      await new Promise(r => setTimeout(r, 450));
+    }
+
+    if (cardClicked) {
+      // 카드할인 API 응답이 DOM(row-0)에 반영될 때까지 최대 2.2초 스마트 대기 (변경 즉시 통과!)
+      await page.waitForFunction((prevTxt) => {
+        const r = document.querySelector('li[data-testid="ProductPriceInfo-shop-row-0"]');
+        if (!r) return false;
+        const cur = (r.innerText || '').replace(/\s+/g, ' ').trim();
+        return cur.length > 0 && cur !== prevTxt;
+      }, { timeout: 2200 }, beforeCardRowText).catch(() => {});
+      await new Promise(r => setTimeout(r, 200));
     }
 
     const res = await page.evaluate(() => {
@@ -485,9 +514,17 @@ async function fetchFastDetailAndH1(pcode, browser) {
       const text = (row.innerText || '').replace(/\s+/g, ' ').trim();
       const priceMatch = text.match(/([0-9,]{4,})\s*원/);
       const img = row.querySelector('img[alt]');
-      const mallName = img ? (img.getAttribute('alt') || '').trim() : '';
+      let mallName = img ? (img.getAttribute('alt') || '').trim() : '';
+      if (!mallName) {
+        const mHit = text.match(/(롯데ON|G마켓|옥션|11번가|SSG\.COM|SSG닷컴|쿠팡|네이버|GS샵|현대Hmall|CJ온스타일|NS홈쇼핑|롯데홈쇼핑|홈앤쇼핑|공영쇼핑|이마트몰|홈플러스|신세계몰|하이마트|카카오|오늘의집|알리익스프레스|코스트코)/);
+        if (mHit) mallName = mHit[1];
+      }
       const spans = [...row.querySelectorAll('span')].map(s => (s.textContent || '').trim()).filter(Boolean);
-      const cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인|스마일|와우|신세계|롯데|삼성|현대|국민|신한|우리|하나|농협|비씨|BC|NH|KB/i.test(t) && !t.includes('원') && !t.includes('배송') && t !== '최저가' && t !== mallName) || '';
+      let cardLabel = spans.find(t => /카드|페이|포인트|멤버십|할인|스마일|와우|신세계|롯데|삼성|현대|국민|신한|우리|하나|농협|비씨|BC|NH|KB/i.test(t) && !t.includes('원') && !t.includes('배송') && t !== '최저가' && t !== mallName) || '';
+      if (!cardLabel) {
+        const cHit = text.match(/((?:KB국민|NH농협|신한|삼성|현대|롯데|우리|하나|BC|비씨|IBK기업|씨티|카카오뱅크|토스|스마일|네이버페이|카카오페이)[가-힣A-Za-z]*카드|[가-힣A-Za-z]+카드)/);
+        if (cHit) cardLabel = cHit[1];
+      }
       const shipLabel = spans.find(t => t.includes('무료배송') || t.includes('배송비')) || (text.includes('무료배송') ? '무료배송' : '배송비포함');
       return {
         h1,

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T02:49:22.929Z",
+  "updatedAt": "2026-12-11T05:00:07.624Z",
   "categoryLabel": "전체 베스트 100위",
   "groupCode": "100000000",
   "subGroupCode": "ALL",
@@ -675,13 +675,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4363933185/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 20,
@@ -744,14 +744,14 @@
       "isDanawaDirect": true,
       "qtyVerified": true,
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true,
-      "bestMallName": "",
-      "cardDiscountLabel": "롯데ON",
+      "isCardDiscountApplied": false,
+      "bestMallName": "롯데ON",
+      "cardDiscountLabel": "",
       "shippingText": "배송비포함",
       "imageUrl": "https://gdimg.gmarket.co.kr/2315162136/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 22,
@@ -1136,13 +1136,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/3658351431/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 33,
@@ -1315,13 +1315,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "G마켓",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4432543461/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 38,
@@ -1385,13 +1385,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/1710548767/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 40,
@@ -1462,7 +1462,7 @@
       "imageUrl": "https://gdimg.gmarket.co.kr/4801047443/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 42,
@@ -1547,28 +1547,28 @@
       "badge": "인기",
       "gmarketPrice": 12900,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=4338391829",
-      "danawaPrice": 14970,
-      "lowestPrice": 14970,
+      "danawaPrice": 14600,
+      "lowestPrice": 14600,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%BC%80%EB%9D%BC%EC%8B%9C%EC%8A%A4%20%EA%B7%B9%EC%86%90%EC%83%81%20%EB%B0%98%EA%B3%B1%EC%8A%AC%20%EC%83%B4%ED%91%B8%201L%202%EA%B0%9C&addDelivery=Y",
       "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=89518802&deliveryYN=Y",
       "danawaUrl": "https://prod.danawa.com/info/?pcode=89518802&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=89518802&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
       "sourcingTitle": "케라시스 케라마이드 극손상 울트라 리페어 샴푸 1000ml (2개)",
-      "margin": -2070,
-      "marginRate": -16,
+      "margin": -1700,
+      "marginRate": -13.2,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "11번가",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4338391829/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 45,
@@ -1633,13 +1633,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2242561796/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 47,
@@ -1724,28 +1724,28 @@
       "badge": "인기",
       "gmarketPrice": 13730,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=1510637585",
-      "danawaPrice": 13460,
-      "lowestPrice": 13460,
+      "danawaPrice": 13350,
+      "lowestPrice": 13350,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%8A%A4%ED%8C%8C%ED%81%B4%EC%83%9D%EC%88%98%202L%2030%EB%B3%91&addDelivery=Y",
       "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=16764425&deliveryYN=Y",
       "danawaUrl": "https://prod.danawa.com/info/?pcode=16764425&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=16764425&deliveryYN=Y",
       "lowestPlatform": "다나와",
       "sourcingTitle": "스파클 생수 무라벨 2L (30개)",
-      "margin": 270,
-      "marginRate": 2,
+      "margin": 380,
+      "marginRate": 2.8,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "11번가",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/1510637585/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 50,
@@ -1986,13 +1986,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2584905546/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 57,
@@ -2199,13 +2199,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4270286268/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 63,
@@ -2270,13 +2270,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2905999307/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 65,
@@ -2340,13 +2340,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4908063224/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 67,
@@ -3003,28 +3003,28 @@
       "badge": "인기",
       "gmarketPrice": 15900,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=2315170237",
-      "danawaPrice": 17120,
-      "lowestPrice": 17120,
+      "danawaPrice": 17480,
+      "lowestPrice": 17480,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%A0%9C%EC%A3%BC%EC%82%BC%EB%8B%A4%EC%88%98%20%EC%83%9D%EC%88%98%20500ml%2040%EB%B3%91&addDelivery=Y",
       "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=14756399&deliveryYN=Y",
       "danawaUrl": "https://prod.danawa.com/info/?pcode=14756399&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=14756399&deliveryYN=Y",
       "lowestPlatform": "지마켓단독",
       "sourcingTitle": "광동제약 제주 삼다수 그린 500ml (40개)",
-      "margin": -1220,
-      "marginRate": -7.7,
+      "margin": -1580,
+      "marginRate": -9.9,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
-      "cardDiscountLabel": "NH농협카드",
+      "bestMallName": "G마켓",
+      "cardDiscountLabel": "삼성카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2315170237/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 86,
@@ -3053,13 +3053,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "11번가",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/1589098023/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 87,
@@ -3158,13 +3158,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2317863111/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 90,
@@ -3178,28 +3178,28 @@
       "badge": "인기",
       "gmarketPrice": 20900,
       "gmarketUrl": "https://item.gmarket.co.kr/Item?goodscode=1920684660",
-      "danawaPrice": 20360,
-      "lowestPrice": 20360,
+      "danawaPrice": 21510,
+      "lowestPrice": 21510,
       "danawaSearchUrl": "https://search.danawa.com/dsearch.php?query=%EC%84%9C%EC%9A%B8%EC%9A%B0%EC%9C%A0%20%EB%A9%B8%EA%B7%A0%EC%9A%B0%EC%9C%A0%201000ml%2010%EC%9E%85&addDelivery=Y",
       "danawaDetailUrl": "https://prod.danawa.com/info/?pcode=1008149&deliveryYN=Y",
       "danawaUrl": "https://prod.danawa.com/info/?pcode=1008149&deliveryYN=Y",
       "lowestUrl": "https://prod.danawa.com/info/?pcode=1008149&deliveryYN=Y",
-      "lowestPlatform": "다나와",
+      "lowestPlatform": "지마켓단독",
       "sourcingTitle": "서울우유 멸균우유 1L (10개)",
-      "margin": 540,
-      "marginRate": 2.6,
+      "margin": -610,
+      "marginRate": -2.9,
       "isDirectMatch": true,
       "isDanawaDirect": true,
       "qtyVerified": true,
       "isDeliveryIncluded": true,
-      "isCardDiscountApplied": true,
-      "bestMallName": "",
-      "cardDiscountLabel": "NH농협카드",
+      "isCardDiscountApplied": false,
+      "bestMallName": "G마켓",
+      "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/1920684660/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 91,
@@ -3228,13 +3228,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": false,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/4492514952/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 92,
@@ -3334,13 +3334,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "옥션",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/1153400274/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 95,
@@ -3405,13 +3405,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
-      "cardDiscountLabel": "롯데ON",
+      "bestMallName": "롯데ON",
+      "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/3850677401/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 97,
@@ -3475,13 +3475,13 @@
       "qtyVerified": true,
       "isDeliveryIncluded": true,
       "isCardDiscountApplied": true,
-      "bestMallName": "",
+      "bestMallName": "G마켓",
       "cardDiscountLabel": "NH농협카드",
       "shippingText": "무료배송",
       "imageUrl": "https://gdimg.gmarket.co.kr/2142602147/still",
       "deliveryFee": 0,
       "gmarketUpdatedAt": "2026-12-10T05:27:54.325Z",
-      "collectedAt": "2026-12-11T01:30:05.198Z"
+      "collectedAt": "2026-12-11T05:00:07.624Z"
     },
     {
       "rank": 99,

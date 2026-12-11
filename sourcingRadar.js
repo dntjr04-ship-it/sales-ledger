@@ -4253,7 +4253,7 @@ function renderSourcingRadar() {
               ${p.isDeliveryIncluded ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:1px 5px;border-radius:4px;font-weight:700;">🚚 배송비포함</span>` : ''}
               ${p.isCardDiscountApplied && p.cardDiscountLabel
                 ? `<span style="background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:1px 5px;border-radius:4px;font-weight:700;">💳 ${p.cardDiscountLabel}</span>`
-                : (p.isDeliveryIncluded ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-weight:700;">💳 카드할인 적용</span>` : '')
+                : ''
               }
               ${p.bestMallName ? `<span style="color:#64748b;font-weight:600;">(${p.bestMallName}${p.shippingText ? ' · ' + p.shippingText : ''})</span>` : ''}
             ` : `
