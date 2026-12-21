@@ -896,12 +896,12 @@ function loadSampleOrders(forceReload = false) {
       return res.text();
     })
     .then(csvText => {
-      parseCSVOrders(csvText, { replaceAll: true });
+      parseCSVOrders(csvText, { replaceAll: true, skipEmptyPurchaseCost: false });
       saveStateToStorage();
       renderAll();
     })
     .catch(() => {
-      parseCSVOrders(INLINE_SAMPLE_CSV, { replaceAll: true });
+      parseCSVOrders(INLINE_SAMPLE_CSV, { replaceAll: true, skipEmptyPurchaseCost: false });
       saveStateToStorage();
       renderAll();
     });
@@ -1166,8 +1166,11 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
   colIdx.marginAmt = foundAmtIdx;
 
   const orders = [];
+  const skipEmptyPurchaseCost = !(options && options.skipEmptyPurchaseCost === false);
+  let skippedEmptyPurchaseCount = 0;
   const defaultBiz = (AppState.currentBizFilter !== 'ALL') ? AppState.currentBizFilter : (AppState.businesses[0]?.name || '아커만');
   const existingBizNames = new Set((AppState.businesses || []).map(b => b.name));
+  const newlyDetectedBusinesses = [];
 
   for (let i = headerRowIdx + 1; i < rows.length; i++) {
     const r = rows[i];
@@ -1189,6 +1192,16 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const productName = get('productName');
     // 상품명이나 주문번호가 없으면 빈 행 건너뛰기
     if (!productName && !get('orderNo')) continue;
+
+    // ⭐ 리사님 요청: 엑셀 업로드 시 매입가격(결제가/매입가/원가 등)이 공란이면 업로드 대상에서 제외!
+    if (skipEmptyPurchaseCost && colIdx.purchaseCost !== -1) {
+      const rawPurchaseStr = get('purchaseCost');
+      const cleanedPurchaseStr = rawPurchaseStr.replace(/[^0-9.-]+/g, '');
+      if (rawPurchaseStr === '' || rawPurchaseStr === '-' || cleanedPurchaseStr === '' || isNaN(parseFloat(cleanedPurchaseStr))) {
+        skippedEmptyPurchaseCount++;
+        continue;
+      }
+    }
 
     const orderNo = get('orderNo') || `ORD-${Date.now()}-${i}`;
     let market = get('market') || '스마트스토어';
@@ -1218,9 +1231,9 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
       biz = matchedRuleBiz;
     }
 
-    // 만약 파일에 새로운 사업자명이 들어있다면 사업자 목록에 자동 추가
+    // 만약 파일에 새로운 사업자명이 들어있다면 반영 시 추가할 목록에 보관 (취소 시 오염 방지!)
     if (biz && biz !== 'ALL' && !existingBizNames.has(biz)) {
-      AppState.businesses.push({
+      newlyDetectedBusinesses.push({
         id: 'biz_' + Date.now() + Math.random().toString(36).substr(2, 4),
         name: biz,
         owner: '리사',
@@ -1364,32 +1377,142 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     });
   }
 
-  // ⭐ 리사님 핵심 요청: 기존 데이터를 덮어쓰지 않고, 기존 내용과 다른 새 주문만 추가 등록!
+  if (orders.length === 0) {
+    const emptyMsg = skippedEmptyPurchaseCount > 0
+      ? `파일 [${fileName}]의 모든 행(${skippedEmptyPurchaseCount}건)이 매입가격이 공란이어서 업로드 대상에서 제외되었습니다.`
+      : `파일 [${fileName}]에 등록할 유효한 주문 행이 없습니다.`;
+    alert(emptyMsg);
+    return;
+  }
+
   const replaceAll = Boolean(options && options.replaceAll);
   const existingOrders = (!replaceAll && Array.isArray(AppState.rawOrders)) ? AppState.rawOrders : [];
 
+  // 기존 주문과 중복되는 건수 사전 계산
+  let preDuplicateCount = 0;
+  let preNewCount = orders.length;
+  if (existingOrders.length > 0) {
+    const existingKeys = new Set(existingOrders.map(eo => getOrderDuplicateKey(eo)));
+    const seenInFile = new Set();
+    preDuplicateCount = 0;
+    preNewCount = 0;
+    orders.forEach(newOrd => {
+      const k = getOrderDuplicateKey(newOrd);
+      if (existingKeys.has(k)) {
+        preDuplicateCount++;
+      } else if (!seenInFile.has(k)) {
+        seenInFile.add(k);
+        preNewCount++;
+      }
+    });
+  }
+
+  // ⭐ 리사님 요청: 동일한 주문이 1건 이상 있으면 기존 데이터를 유지할지 변경(덮어쓰기)할지 직접 선택!
+  if (!replaceAll && existingOrders.length > 0 && preDuplicateCount > 0) {
+    AppState.pendingExcelUpload = {
+      orders,
+      fileName,
+      skippedEmptyPurchaseCount,
+      newlyDetectedBusinesses,
+      preDuplicateCount,
+      preNewCount
+    };
+    const summaryBox = document.getElementById('excelDupSummaryBox');
+    const modal = document.getElementById('excelDuplicateModalOverlay');
+    if (summaryBox && modal) {
+      const emptyLine = skippedEmptyPurchaseCount > 0
+        ? `<div>🚫 매입가격 공란으로 제외: <strong style="color:#64748b;">${skippedEmptyPurchaseCount}건</strong></div>`
+        : '';
+      summaryBox.innerHTML = `
+        <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📄 파일명: ${escapeHtml(fileName)}</div>
+        <div>➕ 새로 추가될 주문: <strong style="color:#059669;">${preNewCount}건</strong></div>
+        <div>🔁 이미 등록된 동일 주문: <strong style="color:#d97706;">${preDuplicateCount}건</strong></div>
+        ${emptyLine}
+      `;
+      modal.classList.add('open');
+      return;
+    }
+  }
+
+  // 중복이 없거나 replaceAll이면 즉시 반영
+  applyExcelUploadOrders({
+    orders,
+    fileName,
+    skippedEmptyPurchaseCount,
+    newlyDetectedBusinesses,
+    duplicateMode: 'keep',
+    replaceAll
+  });
+}
+
+function confirmPendingExcelUpload(mode) {
+  const pending = AppState.pendingExcelUpload;
+  const modal = document.getElementById('excelDuplicateModalOverlay');
+  if (modal) modal.classList.remove('open');
+  if (!pending) return;
+  AppState.pendingExcelUpload = null;
+  applyExcelUploadOrders({
+    ...pending,
+    duplicateMode: mode === 'overwrite' ? 'overwrite' : 'keep',
+    replaceAll: false
+  });
+}
+
+function cancelPendingExcelUpload() {
+  AppState.pendingExcelUpload = null;
+  const modal = document.getElementById('excelDuplicateModalOverlay');
+  if (modal) modal.classList.remove('open');
+  showQuickToast('ℹ️ 엑셀 파일 업로드가 취소되었습니다.');
+}
+
+function applyExcelUploadOrders({ orders, fileName, skippedEmptyPurchaseCount = 0, newlyDetectedBusinesses = [], duplicateMode = 'keep', replaceAll = false }) {
+  // ↩️ 방금 올린 파일 취소(되돌리기)를 위한 업로드 직전 스냅샷 백업!
+  if (!replaceAll) {
+    AppState.lastUploadUndo = {
+      fileName,
+      uploadedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      prevRawOrders: JSON.parse(JSON.stringify(AppState.rawOrders || [])),
+      prevBusinesses: JSON.parse(JSON.stringify(AppState.businesses || [])),
+      addedCount: 0,
+      overwrittenCount: 0,
+      skippedEmptyPurchaseCount
+    };
+  }
+
+  // 새로 감지된 사업자 반영
+  const existingBizSet = new Set((AppState.businesses || []).map(b => b.name));
+  (newlyDetectedBusinesses || []).forEach(b => {
+    if (b && b.name && !existingBizSet.has(b.name)) {
+      AppState.businesses.push(b);
+      existingBizSet.add(b.name);
+    }
+  });
+
+  const existingOrders = (!replaceAll && Array.isArray(AppState.rawOrders)) ? [...AppState.rawOrders] : [];
   let addedOrders = [];
-  let duplicateCount = 0;
-  let dateUpdatedCount = 0;
+  let duplicateKeptCount = 0;
+  let duplicateOverwrittenCount = 0;
 
   if (existingOrders.length > 0) {
-    const existingKeyMap = new Map();
-    existingOrders.forEach(eo => {
+    const existingIdxMap = new Map();
+    existingOrders.forEach((eo, idx) => {
       const k = getOrderDuplicateKey(eo);
-      if (!existingKeyMap.has(k)) existingKeyMap.set(k, eo);
+      if (!existingIdxMap.has(k)) existingIdxMap.set(k, idx);
     });
+    const seenNewKeys = new Set();
+
     orders.forEach(newOrd => {
       const key = getOrderDuplicateKey(newOrd);
-      if (existingKeyMap.has(key)) {
-        const existingOrd = existingKeyMap.get(key);
-        // 기존 주문과 중복이지만 새 엑셀의 '결제일' 기준 날짜가 달라졌다면 주문일자만 깔끔하게 동기화! (기존 수정 항목은 모두 보존)
-        if (existingOrd && newOrd.orderDate && formatOrderDateOnly(existingOrd.orderDate) !== formatOrderDateOnly(newOrd.orderDate)) {
-          existingOrd.orderDate = newOrd.orderDate;
-          dateUpdatedCount++;
+      if (existingIdxMap.has(key)) {
+        if (duplicateMode === 'overwrite') {
+          const targetIdx = existingIdxMap.get(key);
+          existingOrders[targetIdx] = newOrd;
+          duplicateOverwrittenCount++;
+        } else {
+          duplicateKeptCount++;
         }
-        duplicateCount++;
-      } else {
-        existingKeyMap.set(key, newOrd);
+      } else if (!seenNewKeys.has(key)) {
+        seenNewKeys.add(key);
         addedOrders.push(newOrd);
       }
     });
@@ -1399,6 +1522,11 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     AppState.rawOrders = orders;
   }
 
+  if (AppState.lastUploadUndo) {
+    AppState.lastUploadUndo.addedCount = addedOrders.length;
+    AppState.lastUploadUndo.overwrittenCount = duplicateOverwrittenCount;
+  }
+
   AppState.ordersCurrentPage = 1;
   syncCardSettingsFromOrders();
   saveStateToStorage();
@@ -1406,21 +1534,73 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
   populateBusinessSelects();
   populateSelectFilters();
   renderAll();
+  updateLastUploadUndoUI();
 
   // 사용자 안내 알림
   const totalCountable = AppState.rawOrders.filter(o => o.orderStage === '완료' && o.purchaseStage === '완료').length;
+  const emptyLine = skippedEmptyPurchaseCount > 0 ? `\n• 🚫 매입가격 공란 제외: ${skippedEmptyPurchaseCount}건` : '';
   if (existingOrders.length > 0) {
-    const dateUpdateLine = dateUpdatedCount > 0 ? `\n• 📅 기존 주문의 주문일자(결제일 기준) 갱신: ${dateUpdatedCount}건` : '';
+    const dupLine = duplicateMode === 'overwrite'
+      ? `\n• 🔄 기존 중복 주문 변경(덮어쓰기): ${duplicateOverwrittenCount}건`
+      : `\n• 🛡️ 기존 중복 주문 유지(건너뜀): ${duplicateKeptCount}건`;
     alert(
-      `🎉 파일 [${fileName}] 추가 업로드가 완료되었습니다!\n\n` +
-      `• ➕ 새로 추가된 주문: ${addedOrders.length}건\n` +
-      `• ⏭️ 이미 등록된 중복 주문(유지): ${duplicateCount}건${dateUpdateLine}\n` +
-      `• 📊 전체 누적 주문: 총 ${AppState.rawOrders.length}건 (실적 집계 대상 ${totalCountable}건)`
+      `🎉 파일 [${fileName}] 업로드가 완료되었습니다!\n\n` +
+      `• ➕ 새로 추가된 주문: ${addedOrders.length}건` +
+      `${dupLine}${emptyLine}\n` +
+      `• 📊 전체 누적 주문: 총 ${AppState.rawOrders.length}건 (실적 집계 대상 ${totalCountable}건)\n\n` +
+      `💡 잘못 올리셨다면 상단의 [↩️ 방금 올린 파일 취소] 버튼으로 바로 되돌릴 수 있어요!`
     );
   } else {
-    alert(`🎉 파일 [${fileName}] 업로드가 완료되었습니다!\n총 ${addedOrders.length}건 중 실적 집계 대상: ${totalCountable}건이 등록되었습니다.`);
+    alert(`🎉 파일 [${fileName}] 업로드가 완료되었습니다!\n• ➕ 등록된 주문: ${addedOrders.length}건 (실적 집계 대상 ${totalCountable}건)${emptyLine}`);
   }
   switchNav('ordersView');
+}
+
+function updateLastUploadUndoUI() {
+  const undo = AppState.lastUploadUndo;
+  const banner = document.getElementById('lastUploadUndoBanner');
+  const bannerText = document.getElementById('lastUploadUndoText');
+  const card = document.getElementById('uploadViewUndoCard');
+  const cardDesc = document.getElementById('uploadViewUndoDesc');
+
+  if (undo) {
+    const summary = `[${undo.fileName}] (${undo.uploadedAt} 업로드 · 신규 ${undo.addedCount}건${undo.overwrittenCount > 0 ? `, 변경 ${undo.overwrittenCount}건` : ''}${undo.skippedEmptyPurchaseCount > 0 ? `, 매입가 공란 제외 ${undo.skippedEmptyPurchaseCount}건` : ''})`;
+    if (banner) banner.style.display = 'flex';
+    if (bannerText) bannerText.textContent = `방금 올린 파일: ${summary}`;
+    if (card) card.style.display = 'flex';
+    if (cardDesc) cardDesc.textContent = `${summary} — 클릭하면 업로드 직전 상태로 깨끗하게 되돌립니다.`;
+  } else {
+    if (banner) banner.style.display = 'none';
+    if (card) card.style.display = 'none';
+  }
+}
+
+function undoLastExcelUpload() {
+  const undo = AppState.lastUploadUndo;
+  if (!undo) {
+    alert('취소할 최근 업로드 파일 내역이 없습니다, 리사님!');
+    return;
+  }
+  const ok = confirm(
+    `방금 올린 파일 [${undo.fileName}]을 취소하고 업로드 직전 상태로 되돌릴까요, 리사님?\n\n` +
+    `• 새로 추가된 ${undo.addedCount}건은 삭제되고` +
+    `${undo.overwrittenCount > 0 ? `\n• 변경된 ${undo.overwrittenCount}건은 원래 내용으로 복원됩니다.` : ' 이전 장부로 복원됩니다.'}`
+  );
+  if (!ok) return;
+
+  AppState.rawOrders = undo.prevRawOrders || [];
+  AppState.businesses = undo.prevBusinesses || AppState.businesses;
+  AppState.lastUploadUndo = null;
+  AppState.ordersCurrentPage = 1;
+
+  syncCardSettingsFromOrders();
+  saveStateToStorage();
+  renderBusinessSwitcher();
+  populateBusinessSelects();
+  populateSelectFilters();
+  renderAll();
+  updateLastUploadUndoUI();
+  showQuickToast(`↩️ [${undo.fileName}] 업로드가 깔끔하게 취소되어 이전 상태로 복원되었습니다!`);
 }
 
 /**
@@ -2066,7 +2246,7 @@ function renderOrdersTable() {
       <tr class="${isCounted ? '' : 'row-dimmed'}">
         <!-- 0. 선택 체크박스 -->
         <td style="text-align:center;">
-          <input type="checkbox" class="order-select-chk" value="${escapeHtml(o.orderNo)}" onchange="updateSelectedOrdersBadge()" style="width:15px;height:15px;cursor:pointer;">
+          <input type="checkbox" class="order-select-chk" value="${escapeHtml(o.orderNo)}" data-raw-idx="${rawIdx}" onchange="updateSelectedOrdersBadge()" style="width:15px;height:15px;cursor:pointer;">
         </td>
 
         <!-- 1. 사업자 (원클릭 인라인 변경 드롭다운 ⭐) -->
@@ -3458,11 +3638,58 @@ function updateSelectedOrdersBadge() {
     countText.style.color = count > 0 ? '#2563eb' : '#64748b';
     countText.style.fontWeight = count > 0 ? '700' : '600';
   }
+  const delBtn = document.getElementById('btnBatchDeleteOrders');
+  if (delBtn) {
+    delBtn.textContent = count > 0 ? `🗑️ 선택 삭제 (${count}건)` : '🗑️ 선택 삭제';
+    delBtn.style.background = count > 0 ? '#dc2626' : '#fee2e2';
+    delBtn.style.color = count > 0 ? '#ffffff' : '#b91c1c';
+    delBtn.style.borderColor = count > 0 ? '#dc2626' : '#fca5a5';
+  }
   const selectAll = document.getElementById('orderSelectAll');
   const totalChks = document.querySelectorAll('.order-select-chk');
   if (selectAll && totalChks.length > 0) {
     selectAll.checked = (count === totalChks.length);
+  } else if (selectAll) {
+    selectAll.checked = false;
   }
+}
+
+/**
+ * 체크박스로 선택한 복수의 주문 일괄 삭제
+ */
+function batchDeleteSelectedOrders() {
+  const chks = document.querySelectorAll('.order-select-chk:checked');
+  if (chks.length === 0) {
+    alert('삭제할 주문을 체크박스로 먼저 선택해주세요, 리사님! 😊');
+    return;
+  }
+
+  const rawIdxSet = new Set();
+  const orderNoSet = new Set();
+  chks.forEach(c => {
+    const idxAttr = c.getAttribute('data-raw-idx');
+    const parsed = idxAttr !== null ? parseInt(idxAttr, 10) : NaN;
+    if (!isNaN(parsed) && parsed >= 0) rawIdxSet.add(parsed);
+    else if (c.value) orderNoSet.add(String(c.value));
+  });
+
+  const targetCount = chks.length;
+  if (!confirm(`선택하신 주문 ${targetCount}건을 장부에서 일괄 삭제할까요, 리사님?\n(삭제 후 복구가 어려우니 한 번 더 확인해 주세요)`)) {
+    return;
+  }
+
+  const beforeLen = (AppState.rawOrders || []).length;
+  AppState.rawOrders = (AppState.rawOrders || []).filter((o, idx) => {
+    if (rawIdxSet.has(idx)) return false;
+    if (orderNoSet.size > 0 && orderNoSet.has(String(o.orderNo))) return false;
+    return true;
+  });
+  const deletedCount = beforeLen - AppState.rawOrders.length;
+
+  saveStateToStorage();
+  renderAll();
+  updateSelectedOrdersBadge();
+  showQuickToast(`🗑️ 선택한 주문 ${deletedCount}건이 깔끔하게 일괄 삭제되었습니다!`);
 }
 
 /**
@@ -6816,6 +7043,11 @@ window.updateOrderStage = updateOrderStage;
 window.updatePurchaseStage = updatePurchaseStage;
 window.updateSourcingType = updateSourcingType;
 window.deleteOrder = deleteOrder;
+window.batchDeleteSelectedOrders = batchDeleteSelectedOrders;
+window.confirmPendingExcelUpload = confirmPendingExcelUpload;
+window.cancelPendingExcelUpload = cancelPendingExcelUpload;
+window.undoLastExcelUpload = undoLastExcelUpload;
+window.updateLastUploadUndoUI = updateLastUploadUndoUI;
 window.openOrderModal = openOrderModal;
 window.closeOrderModal = closeOrderModal;
 window.toggleModalMode = toggleModalMode;
