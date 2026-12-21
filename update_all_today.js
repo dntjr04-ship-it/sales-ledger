@@ -649,37 +649,53 @@ async function runDanawaRefresh(scope = 'all') {
 
   const orderedKeys = [...new Set([...CATEGORY_PRIORITY, ...Object.keys(cacheObj)])].filter(k => cacheObj[k]);
   let targetKeys = orderedKeys;
-  if (scope === 'core') targetKeys = orderedKeys.slice(0, 14);
-  else if (scope === 'rest') targetKeys = orderedKeys.filter(k => !DONE_CORE6.has(k));
+  if (scope === 'core') {
+    // 1차 주자(9:00): 이미 1:1 연결된 전체 상품 + 전체베스트 100위 + 핵심 3대 대분류(가공/신선/생필품)
+    targetKeys = ['100000000_ALL', '100000005_ALL', '100000006_ALL', '100000007_ALL'];
+  } else if (scope === 'relay') {
+    // 2·3차 주자(9:40 / 10:20 이어달리기): 핵심 14개 카테고리(전체+가공5+신선4+생필품4) 중 오늘 아직 안 본 상품만 이어서 처리!
+    targetKeys = orderedKeys.slice(0, 14);
+  } else if (scope === 'rest') {
+    targetKeys = orderedKeys.filter(k => !DONE_CORE6.has(k));
+  }
 
   const taskMap = new Map();
-  const enqueue = (it) => {
-    if (!it || !it.goodsCode || taskMap.has(String(it.goodsCode))) return;
+  const enqueue = (it, priority = 2) => {
+    if (!it || !it.goodsCode) return;
+    const gc = String(it.goodsCode);
     const isToday = String(it.collectedAt || '').startsWith(todayStr);
-    // rest 모드에서는 오늘 이미 1:1 직매칭 완료된 항목만 스킵 (아까 차단으로 detach된 항목 포함 재매칭!)
-    if (scope === 'rest') {
-      if (it.isDanawaDirect && it.isDeliveryIncluded && isToday) return;
-      if (it.restSlowChecked === todayStr) return;
-    } else {
-      if (it.isDeliveryIncluded && isToday) return;
-    }
+    // 오늘 이미 확인 완료(매칭 성공 또는 검색 미매칭 확인)된 상품은 무조건 스킵 -> 이어달리기 시 남은 상품만 정확히 처리!
+    if (isToday) return;
+    if (scope === 'rest' && it.restSlowChecked === todayStr) return;
     const pm = String(it.danawaDetailUrl || '').match(/pcode=(\d+)/);
-    taskMap.set(String(it.goodsCode), {
-      goodsCode: String(it.goodsCode),
+    const pcode = pm ? pm[1] : '';
+    const effPriority = pcode ? 0 : priority;
+    const prev = taskMap.get(gc);
+    if (prev && prev.priority <= effPriority) return;
+    taskMap.set(gc, {
+      goodsCode: gc,
       name: it.name,
       kw: it.cleanKeyword || it.name,
       gPrice: it.gmarketPrice || 0,
-      pcode: pm ? pm[1] : ''
+      pcode,
+      priority: effPriority
     });
   };
 
+  // [1순위] 전체 카테고리에서 이미 1:1 매칭(pcode)된 상품 먼저 모두 큐에 등록 (빠르고 정확!)
   if (scope !== 'rest') {
-    (liveData.items || []).forEach(enqueue);
+    (liveData.items || []).forEach(it => { if (it && it.isDanawaDirect) enqueue(it, 0); });
+    orderedKeys.forEach(k => (cacheObj[k].items || []).forEach(it => { if (it && it.isDanawaDirect) enqueue(it, 0); }));
+    // [2순위] 전체 베스트 100위 신규 상품
+    (liveData.items || []).forEach(it => enqueue(it, 1));
   }
-  targetKeys.forEach(k => (cacheObj[k].items || []).forEach(enqueue));
+  // [3순위] 대상 카테고리의 신규 상품
+  targetKeys.forEach(k => (cacheObj[k].items || []).forEach(it => enqueue(it, 2)));
 
-  const tasks = [...taskMap.values()];
-  console.log(`[2단계 다나와 오늘(${todayStr}) 저속 안전모드 | scope=${scope}] 대상 고유상품: ${tasks.length}건`);
+  const tasks = [...taskMap.values()].sort((a, b) => a.priority - b.priority);
+  const maxRunMinutes = parseInt(process.env.DANAWA_MAX_MINUTES || '28', 10);
+  const deadlineMs = Date.now() + maxRunMinutes * 60 * 1000;
+  console.log(`[2단계 다나와 오늘(${todayStr}) 저속 안전모드 | scope=${scope} | max=${maxRunMinutes}분] 대상 고유상품: ${tasks.length}건 (1:1우선:${tasks.filter(t=>t.pcode).length}건)`);
   if (tasks.length === 0) return;
 
   let session = await launchEdge(true);
@@ -783,8 +799,12 @@ async function runDanawaRefresh(scope = 'all') {
     let detached = 0;
     let consecutiveBlocks = 0;
 
-    // 단일 순차 워커 + strict timeout: 브라우저 충돌·데드락 0%, 다나와 차단 최소화!
+    // 단일 순차 워커 + strict timeout + 자체 시간제한(타임아웃 강제취소 원천 방지!)
     while (idx < tasks.length) {
+      if (Date.now() >= deadlineMs) {
+        console.log(`⏰ 자체 안전 시간제한(${maxRunMinutes}분) 도달 (${done}/${tasks.length}건 완료). 지금까지 수집된 결과를 안전하게 저장하고 정상 종료합니다!`);
+        break;
+      }
       const t = tasks[idx++];
       let targetPcode = t.pcode;
       let detail = null;
@@ -856,7 +876,7 @@ async function runDanawaRefresh(scope = 'all') {
       if (done % 40 === 0 || done === tasks.length) {
         console.log(`Progress: ${done}/${tasks.length} | matched:${updated} searchOnly:${detached}`);
       }
-      if (done % 100 === 0 && done < tasks.length) {
+      if (done % 40 === 0 && done < tasks.length) {
         saveAll();
         console.log(`💾 Checkpoint saved at ${done}/${tasks.length}`);
       }

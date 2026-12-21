@@ -1,18 +1,26 @@
-name: 지마켓 31개 카테고리 & 다나와 최저가 매일 오전 9시 자동 최신화
+name: 지마켓 34개 카테고리 & 다나와 최저가 매일 자동 최신화 (3단계 이어달리기)
 
 on:
   schedule:
-    # 매일 한국 시간 오전 9:00 (UTC 00:00) 자동 실행
+    # 1차 (한국 오전 9:00 = UTC 00:00): 지마켓 34개 카테고리 100% 수집 + 다나와 1차(28분)
     - cron: '0 0 * * *'
+    # 2차 (한국 오전 9:40 = UTC 00:40): 남은 세부 카테고리 다나와 이어달리기(28분)
+    - cron: '40 0 * * *'
+    # 3차 (한국 오전 10:20 = UTC 01:20): 혹시 남은 상품 최종 마무리 (다 끝났으면 30초 만에 자동 종료!)
+    - cron: '20 1 * * *'
   workflow_dispatch: # GitHub Actions 탭에서 언제든 [Run workflow] 버튼으로 즉시 수동 실행 가능
 
 permissions:
   contents: write
 
+concurrency:
+  group: daily-sourcing-update
+  cancel-in-progress: false
+
 jobs:
   daily-sourcing-update:
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 50
 
     steps:
       - name: 코드 체크아웃
@@ -26,13 +34,13 @@ jobs:
       - name: 의존성 패키지 설치
         run: npm install
 
-      - name: 1단계 - 지마켓 31개 카테고리 오늘 최신 순위·판매가 수집
+      - name: 1단계 - 지마켓 34개 카테고리 오늘 최신 순위·판매가 수집 (9:00 1차 또는 수동 실행 시)
+        if: github.event.schedule == '0 0 * * *' || github.event_name == 'workflow_dispatch'
+        timeout-minutes: 10
         run: node update_all_today.js gmarket
 
-      - name: 2단계 - 핵심 카테고리 다나와 실시간 최저가 저속 안전 매칭
-        run: node update_all_today.js danawa core
-
-      - name: 3단계 - 최신 데이터 GitHub 자동 반영 (푸시 즉시 Vercel 자동 배포)
+      - name: 1차 저장 - 지마켓 최신 데이터 즉시 GitHub 반영 (실패 방지 안전장치)
+        if: github.event.schedule == '0 0 * * *' || github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -41,9 +49,36 @@ jobs:
           $diff = git diff --cached --name-only
           if ($diff) {
             $today = (Get-Date).AddHours(9).ToString("yyyy-MM-dd")
-            git commit -m "chore: daily sourcing radar auto-update ($today 09:00 KST)"
+            git commit -m "chore: daily gmarket 34-category update ($today 09:00 KST)"
             git push
           } else {
-            Write-Host "변경된 데이터가 없습니다."
+            Write-Host "1차 변경 데이터가 없습니다."
           }
 
+      - name: 2단계 - 다나와 실시간 카드할인 최저가 갱신 (이어달리기, 최대 28분)
+        timeout-minutes: 34
+        continue-on-error: true
+        env:
+          DANAWA_MAX_MINUTES: "28"
+        run: |
+          if ("${{ github.event.schedule }}" -eq "0 0 * * *" -or "${{ github.event_name }}" -eq "workflow_dispatch") {
+            node update_all_today.js danawa core
+          } else {
+            node update_all_today.js danawa relay
+          }
+
+      - name: 2차 저장 - 다나와 최신 최저가 GitHub 자동 반영 (푸시 즉시 Vercel 자동 배포)
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gmarket_best100_live.json gmarket_categories_cache.json
+          $diff = git diff --cached --name-only
+          if ($diff) {
+            $today = (Get-Date).AddHours(9).ToString("yyyy-MM-dd")
+            $nowTime = (Get-Date).AddHours(9).ToString("HH:mm")
+            git commit -m "chore: daily danawa live card-discount prices ($today $nowTime KST)"
+            git push
+          } else {
+            Write-Host "2차 변경 데이터가 없습니다. (모든 상품 완료!)"
+          }
