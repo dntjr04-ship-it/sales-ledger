@@ -67,10 +67,6 @@
           <i data-feather="shopping-bag"></i>
           <span>매입·매출 주문장</span>
         </button>
-        <button class="nav-item" data-target="cardsView" onclick="switchNav('cardsView')">
-          <i data-feather="credit-card"></i>
-          <span>카드사 결제 관리</span>
-        </button>
         <button class="nav-item" data-target="settlementView" onclick="switchNav('settlementView')">
           <i data-feather="dollar-sign"></i>
           <span>정산 미수금 & 통장</span>
@@ -192,16 +188,21 @@
           </div>
         </div>
 
-        <!-- 2분할 그리드: 은행/카드사별 결제예정현황 (좌: 강우석 / 우: 김미전) -->
+        <!-- 2분할 그리드: 은행/카드사별 결제예정현황 (좌: 강우석 / 우: 김미전) + 카드관리 통합 -->
         <div class="panel" style="margin-bottom: 16px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1px solid #bfdbfe;">
           <div class="panel-body" style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span style="font-size:15px;font-weight:800;color:#1e3a8a;">🏦 카드·은행별 결제예정현황</span>
               <span class="badge" id="dashboardBillingMonthBadge" style="background:#dbeafe;color:#1d4ed8;font-weight:700;font-size:12px;">당월 / 다음월 기준</span>
-              <span style="font-size:12px;color:#64748b;">(카드사 설정의 결제일·청구기간 기준 자동 분류)</span>
+              <span style="font-size:12px;color:#64748b;">(카드를 클릭하면 아래 상세 결제내역이 필터링됩니다)</span>
             </div>
-            <div id="dashboardCardGrandTotalBar" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;">
-              <!-- 전체 당월/다음월/합계 요약 동적 렌더링 -->
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div id="dashboardCardGrandTotalBar" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;">
+                <!-- 전체 당월/다음월/합계 요약 동적 렌더링 -->
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCardSettingsModal()" style="font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;white-space:nowrap;">
+                <i data-feather="settings" style="width:14px;height:14px;"></i> ⚙️ 카드사 결제일·청구기간 관리
+              </button>
             </div>
           </div>
         </div>
@@ -253,6 +254,50 @@
             <div id="dashboardCardListOther">
               <!-- 동적 렌더링 -->
             </div>
+          </div>
+        </div>
+
+        <!-- 💳 카드사별 결제 내역 상세 패널 (기존 카드사 결제관리 페이지 통합!) -->
+        <div class="panel" id="dashboardCardTxPanel" style="margin-top:16px;margin-bottom:20px;">
+          <div class="panel-header flex-between flex-wrap gap-2">
+            <div class="panel-title" style="flex-wrap:wrap;">
+              <i data-feather="credit-card"></i>
+              <h3 id="cardTxTableTitle">카드사별 결제 내역 상세</h3>
+              <span class="badge" id="cardSelectedBadge" style="background:#e0e7ff;color:#3730a3;display:none;margin-left:8px;font-weight:700;"></span>
+              <button id="btnResetCardFilter" class="btn btn-sm btn-secondary" onclick="resetCardSelection()" style="display:none;padding:2px 8px;font-size:11px;margin-left:4px;">
+                ✕ 전체 카드 보기
+              </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <!-- 결제 탭: 전체 / 당월결제 / 다음월결제 -->
+              <div class="btn-group-toggle" id="cardTxToggleGroup" style="flex-shrink:0;">
+                <button class="toggle-btn active" id="btnCardTxAll" onclick="setCardTxTab('ALL')">전체 결제</button>
+                <button class="toggle-btn" id="btnCardTxCurrent" onclick="setCardTxTab('CURRENT')">💳 당월 결제예정</button>
+                <button class="toggle-btn" id="btnCardTxNext" onclick="setCardTxTab('NEXT')">📆 다음월 결제예정</button>
+              </div>
+              <button type="button" id="btnToggleDashboardCardTx" class="btn btn-sm btn-secondary" onclick="toggleDashboardCardTxPanel()" style="padding:4px 10px;font-size:11.5px;font-weight:700;">
+                ▾ 상세 접기
+              </button>
+            </div>
+          </div>
+          <div class="panel-body table-responsive" id="dashboardCardTxBody">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="min-width:130px;">결제카드명 (카드명의)</th>
+                  <th style="text-align:center;min-width:90px;">청구구분</th>
+                  <th style="min-width:100px;">결제플랫폼(소싱처)</th>
+                  <th style="min-width:180px;">상품명</th>
+                  <th style="min-width:110px;">결제일시</th>
+                  <th style="text-align:right;min-width:100px;">실 결제금액 (원가)</th>
+                  <th style="min-width:120px;">소싱처 주문번호</th>
+                  <th style="min-width:90px;">공급사명</th>
+                </tr>
+              </thead>
+              <tbody id="cardTransactionsTableBody">
+                <!-- 동적 렌더링 -->
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -546,65 +591,6 @@
                 </tfoot>
               </table>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. 카드사 결제 관리 뷰 -->
-      <section class="content-view" id="cardsView">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;background:#fff;padding:12px 18px;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.03);flex-wrap:wrap;gap:10px;">
-          <div>
-            <span style="font-size:13.5px;font-weight:700;color:#1e293b;">
-              💳 카드사별 명의자·결제일·청구기간 기반 결제 관리
-            </span>
-            <div style="font-size:12px;color:#64748b;margin-top:2px;">
-              * 카드를 클릭하시면 해당 카드의 결제 건만 하단에 쏙 모아보실 수 있으며, 당월/다음월 탭으로 분리하여 확인하실 수 있습니다.
-            </div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="openCardSettingsModal()" style="font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-            <i data-feather="settings"></i> ⚙️ 카드사 결제일·청구기간 관리
-          </button>
-        </div>
-
-        <div id="cardsDetailGrid">
-          <!-- 사용자별(강우석/김미전) 파스텔톤 카드 목록 동적 렌더링 -->
-        </div>
-
-        <div class="panel mt-4">
-          <div class="panel-header flex-between flex-wrap gap-2">
-            <div class="panel-title">
-              <i data-feather="credit-card"></i>
-              <h3 id="cardTxTableTitle">카드사별 결제 내역 상세</h3>
-              <span class="badge" id="cardSelectedBadge" style="background:#e0e7ff;color:#3730a3;display:none;margin-left:8px;font-weight:700;"></span>
-              <button id="btnResetCardFilter" class="btn btn-sm btn-secondary" onclick="resetCardSelection()" style="display:none;padding:2px 8px;font-size:11px;margin-left:4px;">
-                ✕ 전체 카드 보기
-              </button>
-            </div>
-            <!-- 결제 탭: 전체 / 당월결제 / 다음월결제 -->
-            <div class="btn-group-toggle" id="cardTxToggleGroup" style="flex-shrink:0;">
-              <button class="toggle-btn active" id="btnCardTxAll" onclick="setCardTxTab('ALL')">전체 결제</button>
-              <button class="toggle-btn" id="btnCardTxCurrent" onclick="setCardTxTab('CURRENT')">💳 당월 결제예정</button>
-              <button class="toggle-btn" id="btnCardTxNext" onclick="setCardTxTab('NEXT')">📆 다음월 결제예정</button>
-            </div>
-          </div>
-          <div class="panel-body table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th style="min-width:130px;">결제카드명 (카드명의)</th>
-                  <th style="text-align:center;min-width:90px;">청구구분</th>
-                  <th style="min-width:100px;">결제플랫폼(소싱처)</th>
-                  <th style="min-width:180px;">상품명</th>
-                  <th style="min-width:110px;">결제일시</th>
-                  <th style="text-align:right;min-width:100px;">실 결제금액 (원가)</th>
-                  <th style="min-width:120px;">소싱처 주문번호</th>
-                  <th style="min-width:90px;">공급사명</th>
-                </tr>
-              </thead>
-              <tbody id="cardTransactionsTableBody">
-                <!-- 동적 렌더링 -->
-              </tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -2458,8 +2444,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261221_01"></script>
-  <script src="app.js?v=20261221_01"></script>
-  <script src="firebaseSync.js?v=20261221_01"></script>
+  <script src="sourcingRadar.js?v=20261221_02"></script>
+  <script src="app.js?v=20261221_02"></script>
+  <script src="firebaseSync.js?v=20261221_02"></script>
 </body>
 </html>

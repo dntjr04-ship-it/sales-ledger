@@ -238,6 +238,7 @@ function initNavigation() {
 }
 
 function switchNav(targetId) {
+  if (targetId === 'cardsView') targetId = 'dashboardView';
   const navItems = document.querySelectorAll('.nav-item');
   const views = document.querySelectorAll('.content-view');
   const pageTitle = document.getElementById('pageTitle');
@@ -261,7 +262,6 @@ function switchNav(targetId) {
   const titles = {
     dashboardView: '📊 실시간 경영 대시보드',
     ordersView: '📦 매입·매출 주문장',
-    cardsView: '💳 카드사별 결제 관리 (카드명의 구분)',
     settlementView: '🏦 판매처 정산 미수금 & 통장',
     inventoryView: '📦 사입 상품 재고 현황 & 재고 평가액',
     plView: '💸 비용 & 손익계산서',
@@ -1746,13 +1746,41 @@ function renderDashboard() {
 }
 
 /**
- * 대시보드 카드 행 클릭 시 카드사 결제 관리 탭의 해당 카드 내역으로 바로 이동
+ * 대시보드 카드사별 결제 내역 상세 패널 접기/펼치기
+ */
+function toggleDashboardCardTxPanel(forceExpand) {
+  const body = document.getElementById('dashboardCardTxBody');
+  const btn = document.getElementById('btnToggleDashboardCardTx');
+  if (!body) return;
+  const isCurrentlyHidden = body.style.display === 'none';
+  const shouldExpand = typeof forceExpand === 'boolean' ? forceExpand : isCurrentlyHidden;
+  body.style.display = shouldExpand ? '' : 'none';
+  if (btn) {
+    btn.textContent = shouldExpand ? '▾ 상세 접기' : '▸ 상세 펼치기';
+  }
+}
+window.toggleDashboardCardTxPanel = toggleDashboardCardTxPanel;
+
+/**
+ * 대시보드 카드 행 클릭 시 하단 카드사별 결제 내역 상세 패널에 해당 카드만 필터링하고 스크롤 이동
  */
 function jumpToCardDetail(cardKey) {
   AppState.selectedCardKey = cardKey;
   AppState.selectedCardTxTab = 'ALL';
-  switchNav('cardsView');
+  const btnAll = document.getElementById('btnCardTxAll');
+  const btnCur = document.getElementById('btnCardTxCurrent');
+  const btnNext = document.getElementById('btnCardTxNext');
+  if (btnAll && btnCur && btnNext) {
+    btnAll.classList.add('active');
+    btnCur.classList.remove('active');
+    btnNext.classList.remove('active');
+  }
+  toggleDashboardCardTxPanel(true);
   renderCardsView();
+  const panel = document.getElementById('dashboardCardTxPanel');
+  if (panel) {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 window.jumpToCardDetail = jumpToCardDetail;
 
@@ -3342,6 +3370,7 @@ function selectCard(cardKey) {
     AppState.selectedCardKey = null;
   } else {
     AppState.selectedCardKey = cardKey;
+    toggleDashboardCardTxPanel(true);
   }
   renderCardsView();
 }
@@ -3364,6 +3393,7 @@ function setCardTxTab(tab) {
     btnCur.classList.toggle('active', tab === 'CURRENT');
     btnNext.classList.toggle('active', tab === 'NEXT');
   }
+  toggleDashboardCardTxPanel(true);
   renderCardsView();
 }
 
@@ -4108,6 +4138,7 @@ function deleteCardSetting(id) {
   resetCardForm();
   renderCardSettingsList();
   renderCardsView();
+  renderDashboard();
 }
 
 function renderCardSettingsList() {
