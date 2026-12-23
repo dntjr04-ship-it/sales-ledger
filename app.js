@@ -5473,7 +5473,7 @@ function renderInventoryView() {
   if (elTotalValue) elTotalValue.textContent = formatKRW(totalStockValue);
 
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입(입고) 단독 등록] 버튼으로 등록해 보세요!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;">등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입(입고) 단독 등록] 버튼으로 등록해 보세요!</td></tr>';
     return;
   }
 
@@ -5514,10 +5514,196 @@ function renderInventoryView() {
             ${isSufficient ? '재고 보유' : '재고 소진'}
           </span>
         </td>
+        <td style="text-align:center;">
+          <button type="button" class="btn btn-sm btn-secondary"
+            data-product="${safeName}"
+            data-supplier="${escapeHtml(item.supplier || '')}"
+            data-inbound="${item.inboundQty}"
+            data-outbound="${item.outboundQty}"
+            data-unitcost="${item.unitCost}"
+            onclick="openInventoryEditModal(this)"
+            style="padding:4px 10px;font-size:12px;font-weight:700;">
+            ✏️ 수정
+          </button>
+        </td>
       </tr>
     `;
   }).join('');
 }
+
+let currentInvEditOutboundQty = 0;
+
+function openInventoryEditModal(btnEl) {
+  if (!btnEl) return;
+  const pName = btnEl.getAttribute('data-product') || '';
+  const supplier = btnEl.getAttribute('data-supplier') || '';
+  const inboundQty = parseInt(btnEl.getAttribute('data-inbound'), 10) || 0;
+  const outboundQty = parseInt(btnEl.getAttribute('data-outbound'), 10) || 0;
+  const unitCost = parseInt(btnEl.getAttribute('data-unitcost'), 10) || 0;
+
+  currentInvEditOutboundQty = outboundQty;
+
+  const overlay = document.getElementById('inventoryEditModalOverlay');
+  const elOrig = document.getElementById('invEditOriginalName');
+  const elName = document.getElementById('invEditProductName');
+  const elSup = document.getElementById('invEditSupplier');
+  const elIn = document.getElementById('invEditInboundQty');
+  const elCost = document.getElementById('invEditUnitCost');
+  const elOutDisp = document.getElementById('invEditOutboundQtyDisplay');
+
+  if (elOrig) elOrig.value = pName;
+  if (elName) elName.value = pName;
+  if (elSup) elSup.value = (supplier === '-' ? '' : supplier);
+  if (elIn) elIn.value = inboundQty;
+  if (elCost) elCost.value = unitCost > 0 ? unitCost : '';
+  if (elOutDisp) elOutDisp.textContent = `${outboundQty.toLocaleString()}개`;
+
+  updateInventoryEditPreview();
+  if (overlay) overlay.style.display = 'flex';
+}
+window.openInventoryEditModal = openInventoryEditModal;
+
+function closeInventoryEditModal() {
+  const overlay = document.getElementById('inventoryEditModalOverlay');
+  if (overlay) overlay.style.display = 'none';
+}
+window.closeInventoryEditModal = closeInventoryEditModal;
+
+function updateInventoryEditPreview() {
+  const inboundQty = Math.max(0, parseInt(document.getElementById('invEditInboundQty')?.value, 10) || 0);
+  const unitCost = Math.max(0, Math.floor(Number(document.getElementById('invEditUnitCost')?.value) || 0));
+  const curStock = Math.max(0, inboundQty - currentInvEditOutboundQty);
+  const stockValue = curStock * unitCost;
+
+  const elStock = document.getElementById('invEditPreviewStock');
+  const elVal = document.getElementById('invEditPreviewValue');
+  if (elStock) elStock.textContent = `${curStock.toLocaleString()}개`;
+  if (elVal) elVal.textContent = formatKRW(stockValue);
+}
+window.updateInventoryEditPreview = updateInventoryEditPreview;
+
+function saveInventoryItemModal() {
+  const origName = (document.getElementById('invEditOriginalName')?.value || '').trim();
+  const newName = (document.getElementById('invEditProductName')?.value || '').trim();
+  const newSupplier = (document.getElementById('invEditSupplier')?.value || '').trim();
+  const newInboundQty = Math.max(0, parseInt(document.getElementById('invEditInboundQty')?.value, 10) || 0);
+  const newUnitCost = Math.max(0, Math.floor(Number(document.getElementById('invEditUnitCost')?.value) || 0));
+
+  if (!newName) {
+    alert('사입 상품명을 입력해 주세요, 리사님!');
+    return;
+  }
+
+  // 1. 사입 재고 전용 단가 저장 (매출장부 단가와는 완전 분리!)
+  if (!AppState.inventoryUnitCosts || typeof AppState.inventoryUnitCosts !== 'object') {
+    AppState.inventoryUnitCosts = {};
+  }
+  if (origName && origName !== newName) {
+    delete AppState.inventoryUnitCosts[origName];
+  }
+  AppState.inventoryUnitCosts[newName] = newUnitCost;
+
+  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 상품명·사입처·입고수량 반영
+  //    (매출장부의 판매 주문 레코드는 건드리지 않음!)
+  const inboundOrders = (AppState.rawOrders || []).filter(o =>
+    o.sourcingType === '사입' &&
+    o.status !== '취소' &&
+    (!o.market || o.salePrice === 0) &&
+    (o.productName || '').trim() === origName
+  );
+
+  if (inboundOrders.length > 0) {
+    inboundOrders.forEach(o => {
+      o.productName = newName;
+      if (newSupplier) {
+        o.supplierName = newSupplier;
+        o.sourcingPlatform = newSupplier;
+      } else {
+        o.supplierName = '';
+      }
+    });
+
+    // 총 입고 수량을 입력한 값(newInboundQty)에 정확히 맞춤
+    if (inboundOrders.length === 1) {
+      inboundOrders[0].qty = newInboundQty;
+    } else {
+      const otherSum = inboundOrders.slice(0, -1).reduce((acc, o) => acc + (Number(o.qty) || 0), 0);
+      if (newInboundQty >= otherSum) {
+        inboundOrders[inboundOrders.length - 1].qty = newInboundQty - otherSum;
+      } else {
+        inboundOrders[0].qty = newInboundQty;
+        for (let i = 1; i < inboundOrders.length; i++) {
+          inboundOrders[i].qty = 0;
+        }
+      }
+    }
+  } else if (newInboundQty > 0) {
+    // 입고 내역이 없던 품목에 입고 수량을 새로 넣은 경우 (결제금액 0원으로 순수 재고 입고 기록 생성)
+    const todayStr = new Date().toISOString().slice(0, 10);
+    AppState.rawOrders.unshift({
+      id: 'INV_' + Date.now(),
+      orderNo: 'INV-' + Date.now().toString().slice(-6),
+      biz: (AppState.currentBizFilter && AppState.currentBizFilter !== 'ALL') ? AppState.currentBizFilter : '아커만',
+      market: '',
+      orderDate: todayStr,
+      paymentDate: todayStr,
+      productName: newName,
+      option: '',
+      qty: newInboundQty,
+      salePrice: 0,
+      shipping: 0,
+      totalSales: 0,
+      standardPrice: 0,
+      actualSettlement: 0,
+      sourcingType: '사입',
+      sourcingPlatform: newSupplier || '자체재고',
+      supplierName: newSupplier || '',
+      paymentCard: '자체재고',
+      cardHolder: '-',
+      purchaseCost: 0,
+      purchasePrice: 0,
+      sourcingStandardPrice: 0,
+      inventoryUnitCost: 0,
+      deliveryFeeOut: 0,
+      status: '정상',
+      orderStage: '대기'
+    });
+  }
+
+  saveStateToStorage();
+  closeInventoryEditModal();
+  renderInventoryView();
+  renderOrdersTable();
+  renderDashboard();
+  if (typeof calculatePL === 'function') calculatePL();
+}
+window.saveInventoryItemModal = saveInventoryItemModal;
+
+function deleteInventoryItemFromModal() {
+  const origName = (document.getElementById('invEditOriginalName')?.value || '').trim();
+  if (!origName) return;
+  if (!confirm(`"${origName}"의 사입 입고 내역과 재고 단가를 삭제할까요?\n(매출장부의 판매 주문 내역은 삭제되지 않습니다.)`)) {
+    return;
+  }
+
+  AppState.rawOrders = (AppState.rawOrders || []).filter(o => !(
+    o.sourcingType === '사입' &&
+    (!o.market || o.salePrice === 0) &&
+    (o.productName || '').trim() === origName
+  ));
+
+  if (AppState.inventoryUnitCosts && Object.prototype.hasOwnProperty.call(AppState.inventoryUnitCosts, origName)) {
+    delete AppState.inventoryUnitCosts[origName];
+  }
+
+  saveStateToStorage();
+  closeInventoryEditModal();
+  renderInventoryView();
+  renderOrdersTable();
+  renderDashboard();
+  if (typeof calculatePL === 'function') calculatePL();
+}
+window.deleteInventoryItemFromModal = deleteInventoryItemFromModal;
 
 /**
  * 📊 숫자 3자리 콤마 포맷 (엑셀식, 원 단위 제외)

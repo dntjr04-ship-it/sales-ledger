@@ -857,6 +857,7 @@
                   <th style="text-align:center;">현재 보유 재고</th>
                   <th style="text-align:right;">남은 재고 금액 (원)</th>
                   <th style="text-align:center;">상태</th>
+                  <th style="text-align:center;min-width:84px;">관리</th>
                 </tr>
               </thead>
               <tbody id="inventoryTableBody">
@@ -2457,11 +2458,73 @@
     </div>
   </div>
 
+  <!-- 📦 사입 재고 정보 수정 모달 -->
+  <div class="modal-overlay" id="inventoryEditModalOverlay" style="display:none;z-index:1150;">
+    <div class="modal-content" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 style="margin:0;font-size:17px;">✏️ 사입 재고 정보 수정</h3>
+        <button type="button" class="btn-close-modal" onclick="closeInventoryEditModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding:20px;">
+        <input type="hidden" id="invEditOriginalName">
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#166534;line-height:1.5;">
+          💡 여기서 수정하는 <strong>재고 단가</strong>와 <strong>입고 정보</strong>는 사입 재고 관리 전용이며,<br>
+          <strong>매출장부의 판매 주문 단가나 마진에는 영향을 주지 않습니다.</strong>
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label style="font-weight:700;color:#1e293b;">사입 상품명 *</label>
+          <input type="text" id="invEditProductName" class="form-control" placeholder="상품명을 입력하세요">
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label style="font-weight:700;color:#1e293b;">사입처 (공급사)</label>
+          <input type="text" id="invEditSupplier" class="form-control" placeholder="예: 도매처, 쿠팡, 1688 등">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="form-group">
+            <label style="font-weight:700;color:#1e293b;">총 사입(입고) 수량 (개) *</label>
+            <input type="number" id="invEditInboundQty" min="0" step="1" class="form-control" oninput="updateInventoryEditPreview()">
+          </div>
+          <div class="form-group">
+            <label style="font-weight:700;color:#dc2626;">재고 단가 (원, 독립 관리)</label>
+            <input type="number" id="invEditUnitCost" min="0" step="1" class="form-control" placeholder="0" oninput="updateInventoryEditPreview()">
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:12.5px;color:#475569;">
+            매출장부 판매(출고) 수량: <strong id="invEditOutboundQtyDisplay" style="color:#1e293b;">0개</strong>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12.5px;color:#059669;font-weight:700;">
+              현재 보유 재고: <span id="invEditPreviewStock">0개</span>
+            </div>
+            <div style="font-size:14px;color:#4f46e5;font-weight:800;margin-top:2px;">
+              남은 재고 금액: <span id="invEditPreviewValue">0원</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="deleteInventoryItemFromModal()" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:8px 12px;font-weight:700;border-radius:8px;cursor:pointer;">
+            🗑️ 입고 내역 삭제
+          </button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeInventoryEditModal()">취소</button>
+            <button type="button" class="btn btn-primary" onclick="saveInventoryItemModal()">💾 수정 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261223_01"></script>
-  <script src="app.js?v=20261223_01"></script>
-  <script src="firebaseSync.js?v=20261223_01"></script>
+  <script src="sourcingRadar.js?v=20261223_02"></script>
+  <script src="app.js?v=20261223_02"></script>
+  <script src="firebaseSync.js?v=20261223_02"></script>
 </body>
 </html>
