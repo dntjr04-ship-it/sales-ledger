@@ -5480,15 +5480,29 @@ function renderInventoryView() {
 
   // 사입 재고 수량만 매출장부(사입 입고/판매 건)에서 자동 집계 (단가는 매출장부와 미연동!)
   const orders = AppState.rawOrders || [];
+  const registeredInboundMap = getRegisteredInboundProductMap();
   const buyMap = {};
 
   orders.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
-      const rawName = (o.stockProductName || o.productName || '').trim();
+      const isInbound = isInventoryInboundOrder(o);
+      let rawName = '';
+      if (isInbound) {
+        rawName = (o.productName || '').trim();
+      } else {
+        // ⭐ 출고(판매) 건: stockProductName이나 productName 중 실제 등록된 사입 입고 품목과 일치하는 쪽을 우선 매칭!
+        const spName = (o.stockProductName || '').trim();
+        const pName = (o.productName || '').trim();
+        if (spName && registeredInboundMap.has(normalizeInventoryKey(spName))) {
+          rawName = registeredInboundMap.get(normalizeInventoryKey(spName));
+        } else if (pName && registeredInboundMap.has(normalizeInventoryKey(pName))) {
+          rawName = registeredInboundMap.get(normalizeInventoryKey(pName));
+        } else {
+          rawName = spName || pName;
+        }
+      }
       const normKey = normalizeInventoryKey(rawName);
       if (!normKey) return;
-
-      const isInbound = isInventoryInboundOrder(o);
 
       if (!buyMap[normKey]) {
         buyMap[normKey] = {
@@ -5671,8 +5685,8 @@ function saveInventoryItemModal() {
   }
   AppState.inventoryUnitCosts[newName] = newUnitCost;
 
-  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 상품명·사입처·입고수량 반영
-  //    (매출장부의 판매 주문 레코드는 건드리지 않음!)
+  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드 + 연결된 사입 판매(출고) 건의 재고 연결명(stockProductName) 함께 반영!
+  //    (매출장부의 단가·마진·금액은 절대 건드리지 않음!)
   const origKey = normalizeInventoryKey(origName);
   const inboundOrders = (AppState.rawOrders || []).filter(o =>
     o.sourcingType === '사입' &&
@@ -5681,6 +5695,18 @@ function saveInventoryItemModal() {
     isInventoryInboundOrder(o) &&
     normalizeInventoryKey(o.productName) === origKey
   );
+
+  // ⭐ 사입 상품명이 변경된 경우, 기존 사입 판매(출고) 건의 연결명도 새 이름으로 자동 따라가서 '재고 소진' 유령 행이 생기지 않게 방지!
+  if (origName && newName && origKey !== normalizeInventoryKey(newName)) {
+    (AppState.rawOrders || []).forEach(o => {
+      if (o.sourcingType === '사입' && !isInventoryInboundOrder(o)) {
+        const curLinkKey = normalizeInventoryKey(o.stockProductName || o.productName);
+        if (curLinkKey === origKey) {
+          o.stockProductName = newName;
+        }
+      }
+    });
+  }
 
   if (inboundOrders.length > 0) {
     inboundOrders.forEach(o => {
