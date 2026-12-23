@@ -6663,10 +6663,16 @@ function updatePurchaseStage(index, stage) {
 }
 
 function updateSourcingType(index, type) {
-  if (AppState.rawOrders[index]) {
-    AppState.rawOrders[index].sourcingType = type;
-    saveStateToStorage();
-    renderAll();
+  const o = AppState.rawOrders[index];
+  if (!o) return;
+  const prevType = o.sourcingType || '위탁';
+  o.sourcingType = type;
+  saveStateToStorage();
+  renderAll();
+
+  // ⭐ 리사님 요청: 매출장부에서 위탁 ➔ 사입으로 변경하면 사입 출고(재고 연동) 탭 형태로 바로 입력할 수 있게 모달 오픈!
+  if (prevType !== '사입' && type === '사입') {
+    openOrderModal(index);
   }
 }
 
@@ -6975,6 +6981,39 @@ function toggleModalMode(mode) {
 
 function handleModalSourcingTypeChange(val) {
   const isConsignment = (val === '위탁');
+
+  // ⭐ 리사님 요청: 위탁 ➔ 사입으로 변경하면 '사입 매출(출고) 등록' 탭 형태로 자동 전환!
+  if (!isConsignment && currentModalMode === 'CONSIGNMENT_SALE') {
+    const prevCardPay = parseFloat(document.getElementById('formCardPayAmount')?.value) || 0;
+    const prevStdPrice = parseFloat(document.getElementById('formSourcingStandardPrice')?.value) || 0;
+    const existingProduct = (document.getElementById('formProductName')?.value || '').trim();
+
+    toggleModalMode('PURCHASE_SALE');
+
+    // 기존 입력되어 있던 매입 단가가 있으면 그대로 이어받기 (재고 단가와는 미연동)
+    const stockCostEl = document.getElementById('formStockUnitCost');
+    if (stockCostEl && !(parseFloat(stockCostEl.value) > 0)) {
+      const carryCost = prevStdPrice > 0 ? prevStdPrice : prevCardPay;
+      if (carryCost > 0) stockCostEl.value = carryCost;
+    }
+
+    // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택
+    const stockSelect = document.getElementById('formStockSelect');
+    if (stockSelect && existingProduct) {
+      const matchedOpt = Array.from(stockSelect.options).find(opt => opt.value === existingProduct);
+      if (matchedOpt) stockSelect.value = existingProduct;
+    }
+
+    calcPurchaseSaleTotalCost();
+    return;
+  }
+
+  // 반대로 사입 ➔ 위탁으로 변경하면 '위탁 주문 등록' 탭으로 자동 전환
+  if (isConsignment && currentModalMode !== 'CONSIGNMENT_SALE') {
+    toggleModalMode('CONSIGNMENT_SALE');
+    return;
+  }
+
   if (currentModalMode !== 'PURCHASE_SALE') {
     updateSourcingFormulaUI(isConsignment);
     calcSourcingStandardPrice();
@@ -7032,9 +7071,18 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
 
     if (mode === 'PURCHASE_SALE') {
       const stockCostEl = document.getElementById('formStockUnitCost');
-      if (stockCostEl) stockCostEl.value = o.inventoryUnitCost || o.sourcingStandardPrice || 0;
+      if (stockCostEl) {
+        stockCostEl.value = o.inventoryUnitCost || o.sourcingStandardPrice || o.purchasePrice || o.purchaseCost || 0;
+      }
       const feeEl = document.getElementById('formDeliveryFeeOut');
       if (feeEl) feeEl.value = (o.deliveryFeeOut !== undefined) ? o.deliveryFeeOut : 2500;
+      // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택
+      const stockSelect = document.getElementById('formStockSelect');
+      const pNameTrim = (o.productName || '').trim();
+      if (stockSelect && pNameTrim) {
+        const matchedOpt = Array.from(stockSelect.options).find(opt => opt.value === pNameTrim);
+        if (matchedOpt) stockSelect.value = pNameTrim;
+      }
       calcPurchaseSaleTotalCost();
     } else {
       document.getElementById('formSourcingPlatform').value = o.sourcingPlatform || '';
