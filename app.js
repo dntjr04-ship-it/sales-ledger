@@ -5685,8 +5685,8 @@ function saveInventoryItemModal() {
   }
   AppState.inventoryUnitCosts[newName] = newUnitCost;
 
-  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드 + 연결된 사입 판매(출고) 건의 재고 연결명(stockProductName) 함께 반영!
-  //    (매출장부의 단가·마진·금액은 절대 건드리지 않음!)
+  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 상품명·사입처·입고수량 반영
+  //    (⭐ 리사님 규칙: 이름이 비슷해도 다른 상품/다른 단가일 수 있으므로 기존 매출장부 판매 주문의 상품명/연결명은 절대 건드리지 않음!)
   const origKey = normalizeInventoryKey(origName);
   const inboundOrders = (AppState.rawOrders || []).filter(o =>
     o.sourcingType === '사입' &&
@@ -5695,18 +5695,6 @@ function saveInventoryItemModal() {
     isInventoryInboundOrder(o) &&
     normalizeInventoryKey(o.productName) === origKey
   );
-
-  // ⭐ 사입 상품명이 변경된 경우, 기존 사입 판매(출고) 건의 연결명도 새 이름으로 자동 따라가서 '재고 소진' 유령 행이 생기지 않게 방지!
-  if (origName && newName && origKey !== normalizeInventoryKey(newName)) {
-    (AppState.rawOrders || []).forEach(o => {
-      if (o.sourcingType === '사입' && !isInventoryInboundOrder(o)) {
-        const curLinkKey = normalizeInventoryKey(o.stockProductName || o.productName);
-        if (curLinkKey === origKey) {
-          o.stockProductName = newName;
-        }
-      }
-    });
-  }
 
   if (inboundOrders.length > 0) {
     inboundOrders.forEach(o => {
