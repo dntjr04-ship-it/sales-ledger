@@ -279,6 +279,10 @@ function switchNav(targetId) {
     marketChartInstance.resize();
   }
 
+  if (targetId === 'inventoryView') {
+    renderInventoryView();
+  }
+
   if (targetId === 'plView') {
     initExpenseView();
     calculatePL();
@@ -5393,11 +5397,36 @@ function handleBankFileSelected(event) {
 /**
  * 5. ⭐ 사입 품목 전용 재고 관리 (수량만 매출장부 연동, 단가는 완전 독립!)
  */
+function normalizeInventoryKey(name) {
+  return String(name || '')
+    .normalize('NFC')
+    .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, '')
+    .toLowerCase();
+}
+
+function isInventoryInboundOrder(o) {
+  if (!o) return false;
+  const m = (o.market || '').trim();
+  const hasMarket = !!(m && m !== '-');
+  const hasSale = (Number(o.salePrice) > 0 || Number(o.totalSales) > 0);
+  return !hasMarket || !hasSale;
+}
+
 function getInventoryUnitCost(productName) {
   if (!productName) return 0;
   const map = AppState.inventoryUnitCosts || {};
-  const val = Number(map[productName]);
-  return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  if (Object.prototype.hasOwnProperty.call(map, productName)) {
+    const val = Number(map[productName]);
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  }
+  const targetKey = normalizeInventoryKey(productName);
+  for (const k of Object.keys(map)) {
+    if (normalizeInventoryKey(k) === targetKey) {
+      const val = Number(map[k]);
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+    }
+  }
+  return 0;
 }
 
 function handleInventoryUnitCostInput(inputEl) {
@@ -5428,32 +5457,45 @@ function renderInventoryView() {
   const buyMap = {};
 
   orders.forEach(o => {
-    if (o.sourcingType === '사입' && o.status !== '취소') {
-      const pName = (o.productName || '').trim();
-      if (!pName) return;
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
+      const rawName = (o.stockProductName || o.productName || '').trim();
+      const normKey = normalizeInventoryKey(rawName);
+      if (!normKey) return;
 
-      if (!buyMap[pName]) {
-        buyMap[pName] = {
-          name: pName,
-          supplier: o.supplierName || o.sourcingPlatform || '-',
-          unitCost: getInventoryUnitCost(pName),
+      const isInbound = isInventoryInboundOrder(o);
+
+      if (!buyMap[normKey]) {
+        buyMap[normKey] = {
+          name: rawName,
+          hasInboundName: isInbound,
+          supplier: (isInbound ? (o.supplierName || o.sourcingPlatform || '-') : '-'),
+          unitCost: getInventoryUnitCost(rawName),
           inboundQty: 0,
           outboundQty: 0
         };
-      } else if ((!buyMap[pName].supplier || buyMap[pName].supplier === '-' || buyMap[pName].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
-        const nextSup = o.supplierName || o.sourcingPlatform;
-        if (nextSup !== '자체재고' && nextSup !== '자체창고출고') {
-          buyMap[pName].supplier = nextSup;
+      } else {
+        // 입고 건의 깔끔한 상품명/공급사명을 우선 표시
+        if (isInbound && !buyMap[normKey].hasInboundName) {
+          buyMap[normKey].name = rawName;
+          buyMap[normKey].hasInboundName = true;
+          if (!(buyMap[normKey].unitCost > 0)) {
+            buyMap[normKey].unitCost = getInventoryUnitCost(rawName);
+          }
+        }
+        if ((!buyMap[normKey].supplier || buyMap[normKey].supplier === '-' || buyMap[normKey].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
+          const nextSup = o.supplierName || o.sourcingPlatform;
+          if (nextSup !== '자체재고' && nextSup !== '자체창고출고') {
+            buyMap[normKey].supplier = nextSup;
+          }
         }
       }
 
       const qty = Number(o.qty) || 0;
-      // 사입 입고 건 (매출 없이 사입한 경우)
-      if (!o.market || o.salePrice === 0) {
-        buyMap[pName].inboundQty += qty;
+      if (isInbound) {
+        buyMap[normKey].inboundQty += qty;
       } else {
-        // 매출장부의 사입 상품 판매(출고) 건 -> 수량만 연동!
-        buyMap[pName].outboundQty += qty;
+        // 매출장부의 사입 상품 판매(출고) 건 -> 수량만 자동 차감 연동!
+        buyMap[normKey].outboundQty += qty;
       }
     }
   });
@@ -5605,11 +5647,13 @@ function saveInventoryItemModal() {
 
   // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 상품명·사입처·입고수량 반영
   //    (매출장부의 판매 주문 레코드는 건드리지 않음!)
+  const origKey = normalizeInventoryKey(origName);
   const inboundOrders = (AppState.rawOrders || []).filter(o =>
     o.sourcingType === '사입' &&
     o.status !== '취소' &&
-    (!o.market || o.salePrice === 0) &&
-    (o.productName || '').trim() === origName
+    o.orderStage !== '취소' &&
+    isInventoryInboundOrder(o) &&
+    normalizeInventoryKey(o.productName) === origKey
   );
 
   if (inboundOrders.length > 0) {
@@ -5686,10 +5730,11 @@ function deleteInventoryItemFromModal() {
     return;
   }
 
+  const origKey = normalizeInventoryKey(origName);
   AppState.rawOrders = (AppState.rawOrders || []).filter(o => !(
     o.sourcingType === '사입' &&
-    (!o.market || o.salePrice === 0) &&
-    (o.productName || '').trim() === origName
+    isInventoryInboundOrder(o) &&
+    normalizeInventoryKey(o.productName) === origKey
   ));
 
   if (AppState.inventoryUnitCosts && Object.prototype.hasOwnProperty.call(AppState.inventoryUnitCosts, origName)) {
@@ -6025,17 +6070,18 @@ function calculatePL() {
   let totalStockValue = 0;
   const buyStockMap = {};
   allOrders.forEach(o => {
-    if (o.sourcingType === '사입' && o.status !== '취소') {
-      const pName = (o.productName || '').trim();
-      if (!pName) return;
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
+      const rawName = (o.stockProductName || o.productName || '').trim();
+      const normKey = normalizeInventoryKey(rawName);
+      if (!normKey) return;
 
-      if (!buyStockMap[pName]) {
-        buyStockMap[pName] = { in: 0, out: 0, cost: getInventoryUnitCost(pName) };
+      if (!buyStockMap[normKey]) {
+        buyStockMap[normKey] = { in: 0, out: 0, cost: getInventoryUnitCost(rawName) };
       }
 
       const qty = Number(o.qty) || 0;
-      if (!o.market || o.salePrice === 0) buyStockMap[pName].in += qty;
-      else buyStockMap[pName].out += qty;
+      if (isInventoryInboundOrder(o)) buyStockMap[normKey].in += qty;
+      else buyStockMap[normKey].out += qty;
     }
   });
   Object.values(buyStockMap).forEach(s => {
@@ -6692,21 +6738,27 @@ let currentModalMode = 'CONSIGNMENT_SALE';
 function getStockProductsList() {
   const stockMap = {};
   (AppState.rawOrders || []).forEach(o => {
-    if (o.sourcingType === '사입' && o.status !== '취소' && o.productName) {
-      const pName = o.productName.trim();
-      if (!pName) return;
-      if (!stockMap[pName]) {
-        stockMap[pName] = {
-          name: pName,
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
+      const rawName = (o.stockProductName || o.productName || '').trim();
+      const normKey = normalizeInventoryKey(rawName);
+      if (!normKey) return;
+      const isInbound = isInventoryInboundOrder(o);
+      if (!stockMap[normKey]) {
+        stockMap[normKey] = {
+          name: rawName,
+          hasInboundName: isInbound,
           in: 0,
           out: 0
         };
+      } else if (isInbound && !stockMap[normKey].hasInboundName) {
+        stockMap[normKey].name = rawName;
+        stockMap[normKey].hasInboundName = true;
       }
       const qty = Number(o.qty) || 0;
-      if (!o.market || o.salePrice === 0) {
-        stockMap[pName].in += qty;
+      if (isInbound) {
+        stockMap[normKey].in += qty;
       } else {
-        stockMap[pName].out += qty;
+        stockMap[normKey].out += qty;
       }
     }
   });
@@ -6997,11 +7049,12 @@ function handleModalSourcingTypeChange(val) {
       if (carryCost > 0) stockCostEl.value = carryCost;
     }
 
-    // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택
+    // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택 (띄어쓰기·유니코드 차이 무시)
     const stockSelect = document.getElementById('formStockSelect');
     if (stockSelect && existingProduct) {
-      const matchedOpt = Array.from(stockSelect.options).find(opt => opt.value === existingProduct);
-      if (matchedOpt) stockSelect.value = existingProduct;
+      const targetKey = normalizeInventoryKey(existingProduct);
+      const matchedOpt = Array.from(stockSelect.options).find(opt => normalizeInventoryKey(opt.value) === targetKey);
+      if (matchedOpt) stockSelect.value = matchedOpt.value;
     }
 
     calcPurchaseSaleTotalCost();
@@ -7076,12 +7129,13 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
       }
       const feeEl = document.getElementById('formDeliveryFeeOut');
       if (feeEl) feeEl.value = (o.deliveryFeeOut !== undefined) ? o.deliveryFeeOut : 2500;
-      // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택
+      // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택 (띄어쓰기·유니코드 차이 무시)
       const stockSelect = document.getElementById('formStockSelect');
-      const pNameTrim = (o.productName || '').trim();
+      const pNameTrim = (o.stockProductName || o.productName || '').trim();
       if (stockSelect && pNameTrim) {
-        const matchedOpt = Array.from(stockSelect.options).find(opt => opt.value === pNameTrim);
-        if (matchedOpt) stockSelect.value = pNameTrim;
+        const targetKey = normalizeInventoryKey(pNameTrim);
+        const matchedOpt = Array.from(stockSelect.options).find(opt => normalizeInventoryKey(opt.value) === targetKey);
+        if (matchedOpt) stockSelect.value = matchedOpt.value;
       }
       calcPurchaseSaleTotalCost();
     } else {
@@ -7280,6 +7334,7 @@ function handleSaveOrder(e) {
     orderNo: document.getElementById('formOrderNo').value,
     market: market,
     productName: document.getElementById('formProductName').value,
+    stockProductName: isPurchaseSale ? (document.getElementById('formStockSelect')?.value || document.getElementById('formProductName').value || '') : '',
     option: document.getElementById('formOption').value || '',
     qty: qty,
     recipient: recipient,
