@@ -291,6 +291,9 @@
       if (Array.isArray(meta.bankTransactions)) window.AppState.bankTransactions = meta.bankTransactions;
       if (Array.isArray(meta.customExpenses)) window.AppState.customExpenses = meta.customExpenses;
       if (Array.isArray(meta.customAssets)) window.AppState.customAssets = meta.customAssets;
+      if (meta.inventoryUnitCosts && typeof meta.inventoryUnitCosts === 'object' && !Array.isArray(meta.inventoryUnitCosts)) {
+        window.AppState.inventoryUnitCosts = meta.inventoryUnitCosts;
+      }
       if (Array.isArray(meta.businesses) && meta.businesses.length > 0) {
         window.AppState.businesses = meta.businesses;
       }
@@ -433,6 +436,7 @@
         bankTransactions: (window.AppState && window.AppState.bankTransactions) || [],
         customExpenses: (window.AppState && window.AppState.customExpenses) || [],
         customAssets: (window.AppState && window.AppState.customAssets) || [],
+        inventoryUnitCosts: (window.AppState && window.AppState.inventoryUnitCosts) || {},
         businesses: (window.AppState && window.AppState.businesses) || [],
         bizMappingRules: (window.AppState && window.AppState.bizMappingRules) || [],
         ordersPageSize: (window.AppState && window.AppState.ordersPageSize) || 10,
@@ -963,6 +967,7 @@
       bankTransactions: window.AppState.bankTransactions || [],
       customExpenses: window.AppState.customExpenses || [],
       customAssets: window.AppState.customAssets || [],
+      inventoryUnitCosts: window.AppState.inventoryUnitCosts || {},
       businesses: window.AppState.businesses || [],
       bizMappingRules: window.AppState.bizMappingRules || [],
       ordersPageSize: window.AppState.ordersPageSize || 10,

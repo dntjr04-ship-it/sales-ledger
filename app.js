@@ -47,6 +47,9 @@ const AppState = {
   customExpenses: [],
   customAssets: [],
 
+  // 3-C. 사입 재고 전용 단가 (매출장부 단가와 완전 분리, 상품명 -> 단가)
+  inventoryUnitCosts: {},
+
   // 4. 주문장 뷰 모드 ('list', 'daily', 'monthly')
   ordersViewMode: 'list',
 
@@ -644,6 +647,7 @@ const STORAGE_KEY_CARDS = 'LISA_CARD_SETTINGS_V1';
 const STORAGE_KEY_BANK_TX = 'LISA_BANK_TRANSACTIONS_V1';
 const STORAGE_KEY_EXPENSES = 'LISA_CUSTOM_EXPENSES_V1';
 const STORAGE_KEY_ASSETS = 'LISA_CUSTOM_ASSETS_V1';
+const STORAGE_KEY_INV_COSTS = 'LISA_INVENTORY_UNIT_COSTS_V1';
 const STORAGE_KEY_BUSINESSES = 'LISA_BUSINESSES_V1';
 const STORAGE_KEY_BIZ_RULES = 'LISA_BIZ_RULES_V1';
 
@@ -660,6 +664,7 @@ function saveStateToStorage(options = {}) {
     localStorage.setItem(STORAGE_KEY_BANK_TX, JSON.stringify(AppState.bankTransactions));
     localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(AppState.customExpenses));
     localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(AppState.customAssets));
+    localStorage.setItem(STORAGE_KEY_INV_COSTS, JSON.stringify(AppState.inventoryUnitCosts || {}));
     localStorage.setItem(STORAGE_KEY_BUSINESSES, JSON.stringify(AppState.businesses));
     localStorage.setItem(STORAGE_KEY_BIZ_RULES, JSON.stringify(AppState.bizMappingRules || []));
     localStorage.setItem('sales_ledger_page_size', String(AppState.ordersPageSize || 10));
@@ -680,6 +685,7 @@ function loadStateFromStorage() {
     const savedBankTx = localStorage.getItem(STORAGE_KEY_BANK_TX);
     const savedExpenses = localStorage.getItem(STORAGE_KEY_EXPENSES);
     const savedAssets = localStorage.getItem(STORAGE_KEY_ASSETS);
+    const savedInvCosts = localStorage.getItem(STORAGE_KEY_INV_COSTS);
     const savedBusinesses = localStorage.getItem(STORAGE_KEY_BUSINESSES);
     const savedBizRules = localStorage.getItem(STORAGE_KEY_BIZ_RULES);
     const savedPageSize = localStorage.getItem('sales_ledger_page_size');
@@ -766,6 +772,16 @@ function loadStateFromStorage() {
     }
     if (savedAssets) {
       AppState.customAssets = JSON.parse(savedAssets);
+    }
+    if (savedInvCosts) {
+      try {
+        const parsedInv = JSON.parse(savedInvCosts);
+        if (parsedInv && typeof parsedInv === 'object' && !Array.isArray(parsedInv)) {
+          AppState.inventoryUnitCosts = parsedInv;
+        }
+      } catch (e) {
+        console.warn('사입 재고 단가 복원 오류:', e);
+      }
     }
 
     // 🏢 기존 주문 및 금융 데이터 사업자명 자동 마이그레이션 (사업자A -> 아커만, 사업자B -> 제니틱스)
@@ -920,6 +936,7 @@ function clearAllLedgerData(skipConfirm = false) {
   AppState.marketSettlements = {};
   AppState.customExpenses = [];
   AppState.customAssets = [];
+  AppState.inventoryUnitCosts = {};
   saveStateToStorage();
   renderAll();
   alert('모든 가상/임시 데이터가 깨끗하게 비워졌습니다!\n이제 실제 데이터를 자유롭게 입력해 보세요, 리사님! ✨');
@@ -5374,52 +5391,89 @@ function handleBankFileSelected(event) {
 }
 
 /**
- * 5. ⭐ 사입 품목 전용 재고 관리 (위탁 품목은 제외!)
+ * 5. ⭐ 사입 품목 전용 재고 관리 (수량만 매출장부 연동, 단가는 완전 독립!)
  */
+function getInventoryUnitCost(productName) {
+  if (!productName) return 0;
+  const map = AppState.inventoryUnitCosts || {};
+  const val = Number(map[productName]);
+  return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+}
+
+function handleInventoryUnitCostInput(inputEl) {
+  if (!inputEl) return;
+  const pName = inputEl.getAttribute('data-product');
+  if (!pName) return;
+  const parsed = Math.max(0, Math.floor(Number(inputEl.value) || 0));
+  if (!AppState.inventoryUnitCosts || typeof AppState.inventoryUnitCosts !== 'object') {
+    AppState.inventoryUnitCosts = {};
+  }
+  AppState.inventoryUnitCosts[pName] = parsed;
+  saveStateToStorage();
+  // 매출장부(orders)는 절대 건드리지 않고, 재고 화면과 손익계산서 재고 평가액만 갱신!
+  renderInventoryView();
+  if (typeof calculatePL === 'function') calculatePL();
+}
+window.handleInventoryUnitCostInput = handleInventoryUnitCostInput;
+
 function renderInventoryView() {
   const tbody = document.getElementById('inventoryTableBody');
+  const elItemCount = document.getElementById('invSummaryItemCount');
+  const elTotalStock = document.getElementById('invSummaryTotalStock');
+  const elTotalValue = document.getElementById('invSummaryTotalValue');
   if (!tbody) return;
 
-  // 사입 재고는 장부에 등록된 사입 주문 및 입고 데이터를 기반으로 집계
-  const orders = AppState.rawOrders;
+  // 사입 재고 수량만 매출장부(사입 입고/판매 건)에서 자동 집계 (단가는 매출장부와 미연동!)
+  const orders = AppState.rawOrders || [];
   const buyMap = {};
 
   orders.forEach(o => {
-    if (o.sourcingType === '사입') {
-      const pName = o.productName;
-      // ⭐ 리사님 규칙: 재고관리 화면에 사입한 재고의 단가는 소싱기준가와 동일해야 함!
-      const unitCost = (o.sourcingStandardPrice > 0) 
-        ? o.sourcingStandardPrice 
-        : (o.inventoryUnitCost || o.purchasePrice || o.purchaseCost || 0);
+    if (o.sourcingType === '사입' && o.status !== '취소') {
+      const pName = (o.productName || '').trim();
+      if (!pName) return;
 
       if (!buyMap[pName]) {
         buyMap[pName] = {
           name: pName,
-          supplier: o.supplierName || o.sourcingPlatform,
-          unitCost: unitCost,
+          supplier: o.supplierName || o.sourcingPlatform || '-',
+          unitCost: getInventoryUnitCost(pName),
           inboundQty: 0,
           outboundQty: 0
         };
+      } else if ((!buyMap[pName].supplier || buyMap[pName].supplier === '-' || buyMap[pName].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
+        const nextSup = o.supplierName || o.sourcingPlatform;
+        if (nextSup !== '자체재고' && nextSup !== '자체창고출고') {
+          buyMap[pName].supplier = nextSup;
+        }
       }
 
+      const qty = Number(o.qty) || 0;
       // 사입 입고 건 (매출 없이 사입한 경우)
       if (!o.market || o.salePrice === 0) {
-        buyMap[pName].inboundQty += o.qty;
+        buyMap[pName].inboundQty += qty;
       } else {
-        // 사입 상품의 실제 판매(출고) 건
-        buyMap[pName].outboundQty += o.qty;
-      }
-
-      if (unitCost > 0) {
-        buyMap[pName].unitCost = unitCost;
+        // 매출장부의 사입 상품 판매(출고) 건 -> 수량만 연동!
+        buyMap[pName].outboundQty += qty;
       }
     }
   });
 
   const list = Object.values(buyMap);
 
+  let totalStockCount = 0;
+  let totalStockValue = 0;
+  list.forEach(item => {
+    const cur = Math.max(0, item.inboundQty - item.outboundQty);
+    totalStockCount += cur;
+    totalStockValue += cur * item.unitCost;
+  });
+
+  if (elItemCount) elItemCount.textContent = `${list.length.toLocaleString()}개 품목`;
+  if (elTotalStock) elTotalStock.textContent = `${totalStockCount.toLocaleString()}개`;
+  if (elTotalValue) elTotalValue.textContent = formatKRW(totalStockValue);
+
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입 단독 등록] 버튼으로 등록해 보세요!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입(입고) 단독 등록] 버튼으로 등록해 보세요!</td></tr>';
     return;
   }
 
@@ -5427,20 +5481,31 @@ function renderInventoryView() {
     const currentStock = Math.max(0, item.inboundQty - item.outboundQty);
     const stockValue = currentStock * item.unitCost;
     const isSufficient = currentStock > 0;
+    const safeName = escapeHtml(item.name);
 
     return `
       <tr>
         <td style="font-weight:700;color:#1e293b;">
           <span class="badge badge-sourcing-type badge-type-buy" style="margin-right:4px;">사입</span>
-          ${item.name}
+          ${safeName}
         </td>
-        <td>${item.supplier || '-'}</td>
-        <td style="text-align:right;"><strong class="text-danger">${formatKRW(item.unitCost)}</strong></td>
-        <td style="text-align:center;"><strong>${item.inboundQty}개</strong></td>
-        <td style="text-align:center;"><strong>${item.outboundQty}개</strong></td>
+        <td>${escapeHtml(item.supplier || '-')}</td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex;align-items:center;gap:4px;">
+            <input type="number" min="0" step="1"
+              value="${item.unitCost > 0 ? item.unitCost : ''}"
+              placeholder="단가 입력"
+              data-product="${safeName}"
+              onchange="handleInventoryUnitCostInput(this)"
+              style="width:110px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-weight:700;color:#dc2626;font-size:13px;">
+            <span style="font-size:12px;color:#64748b;">원</span>
+          </div>
+        </td>
+        <td style="text-align:center;"><strong>${item.inboundQty.toLocaleString()}개</strong></td>
+        <td style="text-align:center;"><strong>${item.outboundQty.toLocaleString()}개</strong></td>
         <td style="text-align:center;">
           <strong style="font-size:15px;color:${isSufficient?'#059669':'#dc2626'};">
-            ${currentStock}개
+            ${currentStock.toLocaleString()}개
           </strong>
         </td>
         <td style="text-align:right;"><strong style="font-size:14px;color:#4f46e5;">${formatKRW(stockValue)}</strong></td>
@@ -5770,24 +5835,21 @@ function calculatePL() {
   const bankDeposits = getMarketDepositsFromBank();
   const remainingReceivable = Math.max(0, totalDue - bankDeposits.totalSettlementDeposited);
 
-  // 사입 품목 재고 평가액 계산
+  // 사입 품목 재고 평가액 계산 (수량만 매출장부 연동, 단가는 사입 재고 전용 단가 사용!)
   let totalStockValue = 0;
   const buyStockMap = {};
   allOrders.forEach(o => {
-    if (o.sourcingType === '사입') {
-      const unitCost = (o.sourcingStandardPrice > 0) 
-        ? o.sourcingStandardPrice 
-        : (o.inventoryUnitCost || o.purchasePrice || o.purchaseCost || 0);
+    if (o.sourcingType === '사입' && o.status !== '취소') {
+      const pName = (o.productName || '').trim();
+      if (!pName) return;
 
-      if (!buyStockMap[o.productName]) {
-        buyStockMap[o.productName] = { in: 0, out: 0, cost: unitCost };
-      }
-      if (unitCost > 0) {
-        buyStockMap[o.productName].cost = unitCost;
+      if (!buyStockMap[pName]) {
+        buyStockMap[pName] = { in: 0, out: 0, cost: getInventoryUnitCost(pName) };
       }
 
-      if (!o.market || o.salePrice === 0) buyStockMap[o.productName].in += o.qty;
-      else buyStockMap[o.productName].out += o.qty;
+      const qty = Number(o.qty) || 0;
+      if (!o.market || o.salePrice === 0) buyStockMap[pName].in += qty;
+      else buyStockMap[pName].out += qty;
     }
   });
   Object.values(buyStockMap).forEach(s => {
@@ -6437,23 +6499,22 @@ let currentModalMode = 'CONSIGNMENT_SALE';
 
 function getStockProductsList() {
   const stockMap = {};
-  AppState.rawOrders.forEach(o => {
-    if (o.sourcingType === '사입' && o.productName) {
-      if (!stockMap[o.productName]) {
-        stockMap[o.productName] = {
-          name: o.productName,
-          unitCost: (o.inventoryUnitCost || o.sourcingStandardPrice || 0),
+  (AppState.rawOrders || []).forEach(o => {
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.productName) {
+      const pName = o.productName.trim();
+      if (!pName) return;
+      if (!stockMap[pName]) {
+        stockMap[pName] = {
+          name: pName,
           in: 0,
           out: 0
         };
       }
+      const qty = Number(o.qty) || 0;
       if (!o.market || o.salePrice === 0) {
-        stockMap[o.productName].in += o.qty;
+        stockMap[pName].in += qty;
       } else {
-        stockMap[o.productName].out += o.qty;
-      }
-      if (o.sourcingStandardPrice > 0) {
-        stockMap[o.productName].unitCost = o.sourcingStandardPrice;
+        stockMap[pName].out += qty;
       }
     }
   });
@@ -6468,7 +6529,8 @@ function populateStockDropdown() {
   select.innerHTML = '<option value="">-- 보유 사입 재고에서 선택하거나 직접 입력하세요 --</option>' +
     list.map(p => {
       const cur = Math.max(0, p.in - p.out);
-      return `<option value="${p.name}" data-cost="${p.unitCost}">[재고 ${cur}개] ${p.name} (단가: ${formatKRW(p.unitCost)})</option>`;
+      const safeName = escapeHtml(p.name);
+      return `<option value="${safeName}">[재고 ${cur}개] ${safeName}</option>`;
     }).join('');
 }
 
@@ -6476,14 +6538,10 @@ function handleStockProductSelect(selectEl) {
   const selectedOpt = selectEl.options[selectEl.selectedIndex];
   if (!selectedOpt || !selectedOpt.value) return;
   
+  // ⭐ 사입 재고와는 수량(상품명)만 연동! 매출장부 단가(formStockUnitCost)는 절대 덮어쓰지 않음
   const pName = selectedOpt.value;
-  const cost = parseFloat(selectedOpt.getAttribute('data-cost')) || 0;
-  
   const pNameInput = document.getElementById('formProductName');
   if (pNameInput) pNameInput.value = pName;
-  
-  const costInput = document.getElementById('formStockUnitCost');
-  if (costInput) costInput.value = cost;
   
   calcPurchaseSaleTotalCost();
 }

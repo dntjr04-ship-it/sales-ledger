@@ -813,9 +813,25 @@
         <div class="alert-info-box" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
           <i data-feather="check-circle"></i>
           <div>
-            <strong>⭐ 리사님의 사입 재고 관리 규칙 적용 완료!</strong><br>
-            • <strong>위탁 품목</strong> : 재고 관리를 하지 않습니다.<br>
-            • <strong>사입 품목</strong> : 매출 없이 매입만 단독 등록 가능하며, 입고 수량에서 판매 수량을 차감하여 <strong>실제 보유 재고와 재고 평가 가치</strong>를 정확하게 관리합니다.
+            <strong>⭐ 사입 재고 수량 & 남은 재고 금액 확인 전용 화면</strong><br>
+            • <strong>수량만 매출장부와 자동 연동</strong> : 사입 입고 수량에서 매출장부의 사입 판매 수량을 자동 차감하여 <strong>현재 보유 재고</strong>를 보여드려요.<br>
+            • <strong>단가는 매출장부와 완전 분리</strong> : 아래 표에서 직접 입력하신 <strong>재고 단가</strong>로만 <strong>남은 재고 금액</strong>을 계산하며, 매출장부의 단가와는 서로 영향을 주지 않습니다.
+          </div>
+        </div>
+
+        <!-- 📊 사입 재고 수량 & 남은 재고 금액 요약 바 -->
+        <div id="inventorySummaryBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px;">
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+            <div style="font-size:12px;color:#64748b;font-weight:700;">📦 관리 중인 사입 품목</div>
+            <div id="invSummaryItemCount" style="font-size:20px;font-weight:800;color:#1e293b;margin-top:4px;">0개 품목</div>
+          </div>
+          <div style="background:#fff;border:1px solid #d1fae5;border-radius:12px;padding:14px 18px;box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+            <div style="font-size:12px;color:#047857;font-weight:700;">🧮 총 현재 보유 재고 수량</div>
+            <div id="invSummaryTotalStock" style="font-size:20px;font-weight:800;color:#059669;margin-top:4px;">0개</div>
+          </div>
+          <div style="background:#fff;border:1px solid #c7d2fe;border-radius:12px;padding:14px 18px;box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+            <div style="font-size:12px;color:#3730a3;font-weight:700;">💰 총 남은 재고 금액 합계</div>
+            <div id="invSummaryTotalValue" style="font-size:20px;font-weight:800;color:#4f46e5;margin-top:4px;">0원</div>
           </div>
         </div>
 
@@ -823,7 +839,7 @@
           <div class="panel-header flex-between">
             <div class="panel-title">
               <i data-feather="package"></i>
-              <h3>📦 사입 상품 재고 현황 & 재고 평가액 (사입 품목 전용)</h3>
+              <h3>📦 사입 상품 재고 현황 & 남은 재고 금액 (수량만 매출장부 연동)</h3>
             </div>
             <button class="btn btn-primary btn-sm" onclick="openOrderModal(-1, 'PURCHASE_ONLY')">
               <i data-feather="plus"></i> + 사입 매입(입고) 단독 등록
@@ -835,11 +851,11 @@
                 <tr>
                   <th>사입 상품명</th>
                   <th>사입처 (공급사)</th>
-                  <th style="text-align:right;">사입 단가 (소싱기준가, 원)</th>
+                  <th style="text-align:right;min-width:150px;">재고 단가 (원, 직접입력)</th>
                   <th style="text-align:center;">총 사입(입고) 수량</th>
                   <th style="text-align:center;">판매(출고) 수량</th>
                   <th style="text-align:center;">현재 보유 재고</th>
-                  <th style="text-align:right;">재고 평가 가치 (원)</th>
+                  <th style="text-align:right;">남은 재고 금액 (원)</th>
                   <th style="text-align:center;">상태</th>
                 </tr>
               </thead>
@@ -1342,18 +1358,18 @@
           <div id="sectionStockOutInfo" style="display:none;margin-top:16px;background:#eef2ff;border:1px solid #c7d2fe;padding:16px;border-radius:12px;">
             <div class="form-section-title" style="margin-bottom:12px;">
               <span class="badge" style="background:#4f46e5;color:#fff;">[사입 재고 출고 & 택배비 반영]</span>
-              <span style="color:#3730a3;font-weight:600;">창고 재고 단가와 출고 택배비를 합산하여 매출 건당 매입원가를 계산합니다</span>
+              <span style="color:#3730a3;font-weight:600;">창고 상품 선택 시 재고 수량만 연동되며, 매출장부 단가는 별도로 직접 입력합니다</span>
             </div>
             <div class="form-grid-3">
               <div class="form-group span-2">
-                <label style="color:#3730a3;font-weight:700;">📦 창고 사입 상품 선택 (보유 재고 자동연동)</label>
+                <label style="color:#3730a3;font-weight:700;">📦 창고 사입 상품 선택 (수량만 자동연동)</label>
                 <select id="formStockSelect" class="form-control" onchange="handleStockProductSelect(this)">
                   <option value="">-- 보유 사입 재고에서 선택하거나 직접 입력하세요 --</option>
                 </select>
               </div>
               <div class="form-group">
-                <label style="color:#3730a3;font-weight:700;">사입 재고 단가 (원) *</label>
-                <input type="number" step="any" id="formStockUnitCost" class="form-control" placeholder="13500" oninput="calcPurchaseSaleTotalCost()">
+                <label style="color:#3730a3;font-weight:700;">매입 단가 (매출장부용, 원) *</label>
+                <input type="number" step="any" id="formStockUnitCost" class="form-control" placeholder="직접 입력 (재고 단가와 미연동)" oninput="calcPurchaseSaleTotalCost()">
               </div>
               <div class="form-group span-2">
                 <label style="color:#b91c1c;font-weight:700;">🚚 출고 택배비 (건당 포장/배송원가, 원) ⭐ *</label>
@@ -2444,8 +2460,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261221_02"></script>
-  <script src="app.js?v=20261221_02"></script>
-  <script src="firebaseSync.js?v=20261221_02"></script>
+  <script src="sourcingRadar.js?v=20261223_01"></script>
+  <script src="app.js?v=20261223_01"></script>
+  <script src="firebaseSync.js?v=20261223_01"></script>
 </body>
 </html>
