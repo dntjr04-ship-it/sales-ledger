@@ -1187,6 +1187,7 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
   colIdx.marginAmt = foundAmtIdx;
 
   const orders = [];
+  const registeredStockMap = getRegisteredInboundProductMap();
   const skipEmptyPurchaseCost = !(options && options.skipEmptyPurchaseCost === false);
   let skippedEmptyPurchaseCount = 0;
   const defaultBiz = (AppState.currentBizFilter !== 'ALL') ? AppState.currentBizFilter : (AppState.businesses[0]?.name || '아커만');
@@ -1298,11 +1299,21 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
     const supplierBiz = get('supplierBiz');
     const recipient = get('recipient') || '-';
 
-    // 매입유형: 파일에 명시되어 있으면 따르고, 없으면 기본 '위탁'
+    // 매입유형: 파일에 명시되어 있거나, 사입 재고에 등록된 상품명이면 자동으로 '사입'으로 분류!
     const rawType = get('sourcingType');
     let sourcingType = '위탁';
+    let stockProductName = '';
+    const matchedStockName = registeredStockMap.get(normalizeInventoryKey(productName));
     if (rawType.includes('사입') || (!market && salePrice === 0)) {
       sourcingType = '사입';
+      if (matchedStockName) stockProductName = matchedStockName;
+      if ((!market || salePrice === 0) && productName) {
+        registeredStockMap.set(normalizeInventoryKey(productName), productName);
+      }
+    } else if (matchedStockName) {
+      // ⭐ 리사님 요청: 엑셀로 올릴 때도 사입 재고에 등록된 상품명이면 자동으로 사입으로 잡히고 수량 연동!
+      sourcingType = '사입';
+      stockProductName = matchedStockName;
     }
 
     // 주문구분 & 발주상태 (매출이 제대로 집계되도록 지능형 상태 판별 ⭐)
@@ -1367,6 +1378,7 @@ function processOrderRows(rows, fileName = '주문파일', options = {}) {
       orderDate,
       orderSeq,
       productName,
+      stockProductName,
       option,
       qty,
       salePrice,
@@ -5412,6 +5424,20 @@ function isInventoryInboundOrder(o) {
   return !hasMarket || !hasSale;
 }
 
+function getRegisteredInboundProductMap() {
+  const map = new Map();
+  (AppState.rawOrders || []).forEach(o => {
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소' && isInventoryInboundOrder(o)) {
+      const pName = (o.productName || '').trim();
+      const key = normalizeInventoryKey(pName);
+      if (key && !map.has(key)) {
+        map.set(key, pName);
+      }
+    }
+  });
+  return map;
+}
+
 function getInventoryUnitCost(productName) {
   if (!productName) return 0;
   const map = AppState.inventoryUnitCosts || {};
@@ -7030,6 +7056,38 @@ function toggleModalMode(mode) {
     updateSourcingFormulaUI(true);
   }
 }
+
+function handleModalProductNameInput(val) {
+  const trimmed = (val || '').trim();
+  const key = normalizeInventoryKey(trimmed);
+  const stockSelect = document.getElementById('formStockSelect');
+
+  if (!key) {
+    if (stockSelect) stockSelect.value = '';
+    return;
+  }
+
+  const registeredMap = getRegisteredInboundProductMap();
+  const matchedName = registeredMap.get(key);
+
+  if (matchedName) {
+    // ⭐ 등록된 사입 상품명과 일치하면 아래 창고 드롭다운도 자동 선택!
+    if (currentModalMode === 'CONSIGNMENT_SALE') {
+      const typeEl = document.getElementById('formSourcingType');
+      if (typeEl) typeEl.value = '사입';
+      handleModalSourcingTypeChange('사입');
+      return;
+    }
+    if (stockSelect) {
+      const matchedOpt = Array.from(stockSelect.options).find(opt => normalizeInventoryKey(opt.value) === key);
+      if (matchedOpt) stockSelect.value = matchedOpt.value;
+    }
+  } else if (currentModalMode === 'PURCHASE_SALE' && stockSelect) {
+    // 상품명을 다른 이름으로 바꿨을 때 예전 드롭다운 값이 남아있지 않게 초기화
+    stockSelect.value = '';
+  }
+}
+window.handleModalProductNameInput = handleModalProductNameInput;
 
 function handleModalSourcingTypeChange(val) {
   const isConsignment = (val === '위탁');
