@@ -6831,11 +6831,11 @@ function handleStockProductSelect(selectEl) {
 }
 
 function calcPurchaseSaleTotalCost() {
-  const qty = parseInt(document.getElementById('formQty').value) || 1;
   const unitCost = parseFloat(document.getElementById('formStockUnitCost').value) || 0;
   const deliveryFee = parseFloat(document.getElementById('formDeliveryFeeOut').value) || 0;
   
-  const itemCost = unitCost * qty;
+  // ⭐ 리사님 규칙: 사입 매입금액은 수량을 곱하지 않고 입력한 금액 그대로 반영!
+  const itemCost = unitCost;
   const totalCost = itemCost + deliveryFee;
   
   const preview = document.getElementById('previewPurchaseSaleCost');
@@ -7114,11 +7114,11 @@ function handleModalSourcingTypeChange(val) {
 
     toggleModalMode('PURCHASE_SALE');
 
-    // 기존 입력되어 있던 매입 단가가 있으면 그대로 이어받기 (재고 단가와는 미연동)
+    // ⭐ 현재 주문에 원래 입력되어 있던 매입 단가를 무조건 그대로 이어받기 (직전 주문 잔류값 절대 미사용!)
     const stockCostEl = document.getElementById('formStockUnitCost');
-    if (stockCostEl && !(parseFloat(stockCostEl.value) > 0)) {
+    if (stockCostEl) {
       const carryCost = prevStdPrice > 0 ? prevStdPrice : prevCardPay;
-      if (carryCost > 0) stockCostEl.value = carryCost;
+      stockCostEl.value = carryCost > 0 ? carryCost : '';
     }
 
     // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택 (띄어쓰기·유니코드 차이 무시)
@@ -7156,6 +7156,14 @@ function openOrderModal(index = -1, defaultMode = 'CONSIGNMENT_SALE') {
   const overlay = document.getElementById('orderModalOverlay');
   const form = document.getElementById('orderForm');
   if (!overlay || !form) return;
+
+  // ⭐ 직전 수정 모달에 남아있던 입력값(매입단가·택배비·창고선택)이 다음 주문에 섞이지 않게 먼저 깨끗이 초기화!
+  const resetStockCost = document.getElementById('formStockUnitCost');
+  const resetDeliveryFee = document.getElementById('formDeliveryFeeOut');
+  const resetStockSelect = document.getElementById('formStockSelect');
+  if (resetStockCost) resetStockCost.value = '';
+  if (resetDeliveryFee) resetDeliveryFee.value = 0;
+  if (resetStockSelect) resetStockSelect.value = '';
 
   document.getElementById('formOrderIndex').value = index;
   populateBusinessSelects();
