@@ -2460,12 +2460,12 @@
 
   <!-- 📦 사입 재고 정보 수정 모달 -->
   <div class="modal-overlay" id="inventoryEditModalOverlay" style="display:none;z-index:1150;">
-    <div class="modal-content" style="max-width:520px;">
-      <div class="modal-header">
-        <h3 style="margin:0;font-size:17px;">✏️ 사입 재고 정보 수정</h3>
-        <button type="button" class="btn-close-modal" onclick="closeInventoryEditModal()">×</button>
+    <div class="modal-card" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25);">
+      <div class="modal-header" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;color:#1e293b;">✏️ 사입 재고 정보 수정</h3>
+        <button type="button" class="modal-close-btn" onclick="closeInventoryEditModal()">&times;</button>
       </div>
-      <div class="modal-body" style="padding:20px;">
+      <div class="modal-body" style="padding:20px 24px;background:#ffffff;">
         <input type="hidden" id="invEditOriginalName">
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#166534;line-height:1.5;">
           💡 여기서 수정하는 <strong>재고 단가</strong>와 <strong>입고 정보</strong>는 사입 재고 관리 전용이며,<br>
@@ -2523,8 +2523,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261223_02"></script>
-  <script src="app.js?v=20261223_02"></script>
-  <script src="firebaseSync.js?v=20261223_02"></script>
+  <script src="sourcingRadar.js?v=20261223_03"></script>
+  <script src="app.js?v=20261223_03"></script>
+  <script src="firebaseSync.js?v=20261223_03"></script>
 </body>
 </html>
