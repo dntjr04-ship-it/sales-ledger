@@ -6852,12 +6852,12 @@ function handleModalQtyChange() {
   if (currentModalMode === 'PURCHASE_SALE') {
     calcPurchaseSaleTotalCost();
   }
-  handleModalSalePriceChange();
+  // ⭐ 리사님 규칙: 수량을 수정해도 기존 정산가·정산예정가는 절대 덮어쓰지 않음!
 }
 
 function handleModalSalePriceChange() {
-  const isPurchaseSale = (currentModalMode === 'PURCHASE_SALE');
-  const qty = parseInt(document.getElementById('formQty').value) || 1;
+  const idx = parseInt(document.getElementById('formOrderIndex')?.value, 10);
+  const isEditingExisting = (!isNaN(idx) && idx >= 0);
   const salePrice = parseFloat(document.getElementById('formSalePrice').value) || 0;
   const shipping = parseFloat(document.getElementById('formShipping').value) || 0;
 
@@ -6868,11 +6868,12 @@ function handleModalSalePriceChange() {
   const stdPriceInput = document.getElementById('formStandardPrice');
   const actualSettleInput = document.getElementById('formActualSettlement');
 
-  // ⭐ 수동 입력화면에서 정산예정가와 실제정산가를 (총판매금액 + 배송비)로 자동 연동!
-  if (stdPriceInput) {
+  // ⭐ 기존 주문 수정 시에는 원래 저장되어 있던 정산예정가/실제정산가를 절대 매출가로 덮어쓰지 않음!
+  //    (신규 주문 등록 시 또는 정산가가 비어 있을 때만 자동 채움)
+  if (stdPriceInput && (!isEditingExisting || !(parseFloat(stdPriceInput.value) > 0))) {
     stdPriceInput.value = newStandardPrice > 0 ? newStandardPrice : '';
   }
-  if (actualSettleInput) {
+  if (actualSettleInput && (!isEditingExisting || !(parseFloat(actualSettleInput.value) > 0))) {
     actualSettleInput.value = newStandardPrice > 0 ? newStandardPrice : '';
     delete actualSettleInput.dataset.manualEdited;
   }
@@ -7000,6 +7001,30 @@ function toggleModalMode(mode) {
     if (helpSalePrice) helpSalePrice.style.display = 'block';
 
     populateStockDropdown();
+
+    // ⭐ 탭 버튼 클릭이나 매입유형 변경으로 사입 매출 탭으로 전환될 때도 현재 주문의 매입가를 절대 놓치지 않고 자동 인계!
+    if (formStockUnitCost && !(parseFloat(formStockUnitCost.value) > 0)) {
+      const fromStd = parseFloat(formSourcingStandardPrice?.value) || 0;
+      const fromCard = parseFloat(formCardPayAmount?.value) || 0;
+      const origOrder = (!isNaN(idx) && idx >= 0) ? AppState.rawOrders[idx] : null;
+      const fromOrder = origOrder
+        ? (origOrder.purchasePrice || origOrder.purchaseCost || origOrder.sourcingStandardPrice || origOrder.inventoryUnitCost || 0)
+        : 0;
+      const carryCost = fromStd > 0 ? fromStd : (fromCard > 0 ? fromCard : fromOrder);
+      if (carryCost > 0) {
+        formStockUnitCost.value = carryCost;
+      }
+    }
+
+    // 창고 사입 상품 목록에 동일 상품명이 있으면 자동 선택
+    const stockSelectEl = document.getElementById('formStockSelect');
+    const curProdName = (document.getElementById('formProductName')?.value || '').trim();
+    if (stockSelectEl && curProdName && !stockSelectEl.value) {
+      const targetKey = normalizeInventoryKey(curProdName);
+      const matchedOpt = Array.from(stockSelectEl.options).find(opt => normalizeInventoryKey(opt.value) === targetKey);
+      if (matchedOpt) stockSelectEl.value = matchedOpt.value;
+    }
+
     calcPurchaseSaleTotalCost();
   } else if (mode === 'PURCHASE_ONLY') {
     // 📦 사입 매입(입고) 단독 등록 모드: 매출 없음, 창고 재고 입고
