@@ -2458,42 +2458,107 @@
     </div>
   </div>
 
-  <!-- 📦 사입 재고 정보 수정 모달 -->
+  <!-- 📦 사입 재고 정보 수정 모달 (등록 화면과 동일한 입고·결제 상세 항목 포함) -->
   <div class="modal-overlay" id="inventoryEditModalOverlay" style="display:none;z-index:1150;">
-    <div class="modal-card" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25);">
-      <div class="modal-header" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
-        <h3 style="margin:0;font-size:17px;font-weight:800;color:#1e293b;">✏️ 사입 재고 정보 수정</h3>
+    <div class="modal-card" style="max-width:740px;width:95%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25);">
+      <div class="modal-header" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;color:#1e293b;">✏️ 사입 재고 &amp; 매입 상세 정보 수정</h3>
         <button type="button" class="modal-close-btn" onclick="closeInventoryEditModal()">&times;</button>
       </div>
-      <div class="modal-body" style="padding:20px 24px;background:#ffffff;">
+      <div class="modal-body" style="padding:20px 24px;background:#ffffff;max-height:82vh;overflow-y:auto;">
         <input type="hidden" id="invEditOriginalName">
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#166534;line-height:1.5;">
-          💡 여기서 수정하는 <strong>재고 단가</strong>와 <strong>입고 정보</strong>는 사입 재고 관리 전용이며,<br>
-          <strong>매출장부의 판매 주문 단가나 마진에는 영향을 주지 않습니다.</strong>
+          💡 <strong>사입 입고·결제 상세 정보</strong>와 <strong>재고 단가</strong>를 한 번에 수정할 수 있어요.<br>
+          여기서 수정한 재고 단가는 <strong>남은 재고 금액 계산 전용</strong>이며, 매출장부 판매 주문의 단가·마진에는 영향을 주지 않습니다.
         </div>
 
-        <div class="form-group" style="margin-bottom:12px;">
-          <label style="font-weight:700;color:#1e293b;">사입 상품명 *</label>
-          <input type="text" id="invEditProductName" class="form-control" placeholder="상품명을 입력하세요">
+        <!-- 1. 사입 입고 기본 정보 -->
+        <div class="form-section-title" style="margin-bottom:10px;">
+          <span class="badge" style="background:#e0e7ff;color:#3730a3;">[사입 입고 정보]</span>
+          <span>사업자, 입고일자, 상품명, 수량 및 재고 단가</span>
         </div>
+        <div class="form-grid-3" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label>사업자 구분</label>
+            <select id="invEditBiz" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>입고일자</label>
+            <input type="text" id="invEditOrderDate" class="form-control" placeholder="2026-12-27">
+          </div>
+          <div class="form-group">
+            <label>고유번호</label>
+            <input type="text" id="invEditOrderNo" class="form-control" placeholder="BUY-xxx">
+          </div>
 
-        <div class="form-group" style="margin-bottom:12px;">
-          <label style="font-weight:700;color:#1e293b;">사입처 (공급사)</label>
-          <input type="text" id="invEditSupplier" class="form-control" placeholder="예: 도매처, 쿠팡, 1688 등">
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="form-group span-2">
+            <label style="font-weight:700;color:#1e293b;">사입 상품명 *</label>
+            <input type="text" id="invEditProductName" class="form-control" placeholder="상품명을 입력하세요">
+          </div>
           <div class="form-group">
             <label style="font-weight:700;color:#1e293b;">총 사입(입고) 수량 (개) *</label>
             <input type="number" id="invEditInboundQty" min="0" step="1" class="form-control" oninput="updateInventoryEditPreview()">
           </div>
-          <div class="form-group">
-            <label style="font-weight:700;color:#dc2626;">재고 단가 (원, 독립 관리)</label>
+
+          <div class="form-group span-2">
+            <label style="font-weight:700;color:#dc2626;">재고 단가 (원, 남은 재고 금액 계산용 · 매출장부 미연동)</label>
             <input type="number" id="invEditUnitCost" min="0" step="1" class="form-control" placeholder="0" oninput="updateInventoryEditPreview()">
+          </div>
+          <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="copySourcingPriceToInvUnitCost()" style="height:38px;font-size:12px;font-weight:700;">
+              ↑ 소싱가를 재고단가로 복사
+            </button>
           </div>
         </div>
 
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <!-- 2. 매입 및 결제 상세 정보 (등록 화면과 동일!) -->
+        <div class="form-section-title" style="margin-top:16px;margin-bottom:10px;">
+          <span class="badge" style="background:#fef3c7;color:#92400e;">[매입 및 결제 정보]</span>
+          <span>소싱처, 결제카드, 할인·포인트, 소싱가 관리</span>
+        </div>
+        <div class="form-grid-3" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label>결제플랫폼 (소싱처)</label>
+            <input type="text" id="invEditSourcingPlatform" class="form-control" placeholder="지마켓, SK스토아, 도매처 등">
+          </div>
+          <div class="form-group">
+            <label>판매처명 (공급사)</label>
+            <input type="text" id="invEditSupplier" class="form-control" placeholder="공급업체 상호">
+          </div>
+          <div class="form-group">
+            <label>결제카드명 (또는 현금/이체)</label>
+            <input type="text" id="invEditPaymentCard" class="form-control" placeholder="국민카드, 삼성카드, 현금 등">
+          </div>
+
+          <div class="form-group">
+            <label>카드명의 (현금 시 통장명의)</label>
+            <input type="text" id="invEditCardHolder" class="form-control" placeholder="예: 강우석, 김미전">
+          </div>
+          <div class="form-group" style="background:#f8fafc;padding:6px 10px;border-radius:8px;border:1px dashed #cbd5e1;">
+            <label style="color:#0f172a;font-weight:700;">💳 카드결제가 (실 결제금액)</label>
+            <input type="number" step="any" id="invEditCardPayAmount" class="form-control" placeholder="0" oninput="calcInvEditSourcingPrice()">
+          </div>
+          <div class="form-group">
+            <label>카드할인금액 (원)</label>
+            <input type="number" step="any" id="invEditCardDiscount" class="form-control" value="0" placeholder="0" oninput="calcInvEditSourcingPrice()">
+          </div>
+
+          <div class="form-group">
+            <label>포인트 사용액 (원)</label>
+            <input type="number" step="any" id="invEditPointUsed" class="form-control" value="0" placeholder="0" oninput="calcInvEditSourcingPrice()">
+          </div>
+          <div class="form-group">
+            <label>포인트 적립액 (원)</label>
+            <input type="number" step="any" id="invEditPointEarned" class="form-control" value="0" placeholder="0" oninput="calcInvEditSourcingPrice()">
+          </div>
+          <div class="form-group" style="background:#eff6ff;padding:6px 10px;border-radius:8px;border:1px solid #bfdbfe;">
+            <label style="color:#1e40af;font-weight:700;">🎯 사입 소싱가 (원)</label>
+            <input type="number" step="any" id="invEditSourcingStandardPrice" class="form-control" placeholder="자동 계산" style="font-weight:700;color:#1e40af;">
+          </div>
+        </div>
+
+        <!-- 3. 실시간 재고 수량 & 남은 재고 금액 미리보기 -->
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div style="font-size:12.5px;color:#475569;">
             매출장부 판매(출고) 수량: <strong id="invEditOutboundQtyDisplay" style="color:#1e293b;">0개</strong>
           </div>
@@ -2501,7 +2566,7 @@
             <div style="font-size:12.5px;color:#059669;font-weight:700;">
               현재 보유 재고: <span id="invEditPreviewStock">0개</span>
             </div>
-            <div style="font-size:14px;color:#4f46e5;font-weight:800;margin-top:2px;">
+            <div style="font-size:14.5px;color:#4f46e5;font-weight:800;margin-top:2px;">
               남은 재고 금액: <span id="invEditPreviewValue">0원</span>
             </div>
           </div>
@@ -2513,7 +2578,7 @@
           </button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-secondary" onclick="closeInventoryEditModal()">취소</button>
-            <button type="button" class="btn btn-primary" onclick="saveInventoryItemModal()">💾 수정 저장</button>
+            <button type="button" class="btn btn-primary" onclick="saveInventoryItemModal()" style="padding:8px 20px;font-weight:700;">💾 수정 저장</button>
           </div>
         </div>
       </div>
@@ -2523,8 +2588,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261227_01"></script>
-  <script src="app.js?v=20261227_01"></script>
-  <script src="firebaseSync.js?v=20261227_01"></script>
+  <script src="sourcingRadar.js?v=20261227_02"></script>
+  <script src="app.js?v=20261227_02"></script>
+  <script src="firebaseSync.js?v=20261227_02"></script>
 </body>
 </html>
