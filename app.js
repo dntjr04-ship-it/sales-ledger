@@ -5512,14 +5512,20 @@ function renderInventoryView() {
   const orders = AppState.rawOrders || [];
 
   // 사업자별 등록된 사입 입고 품목 맵 (biz::normKey -> canonicalName)
+  // + 상품별 입고 소유 사업자 맵 (normKey -> ownerBiz: 타 사업자 마켓에서 팔린 출고 수량을 사입한 사업자 재고에서 차감하기 위함!)
   const registeredByBiz = new Map();
+  const inboundOwnerByNormKey = new Map();
   const registeredGlobal = getRegisteredInboundProductMap();
   orders.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소' && isInventoryInboundOrder(o)) {
       const biz = (o.biz || '아커만').trim();
       const pName = (o.productName || '').trim();
-      const k = `${biz}::${normalizeInventoryKey(pName)}`;
-      if (pName && !registeredByBiz.has(k)) registeredByBiz.set(k, pName);
+      const nKey = normalizeInventoryKey(pName);
+      if (nKey) {
+        const k = `${biz}::${nKey}`;
+        if (!registeredByBiz.has(k)) registeredByBiz.set(k, pName);
+        if (!inboundOwnerByNormKey.has(nKey)) inboundOwnerByNormKey.set(nKey, biz);
+      }
     }
   });
 
@@ -5529,49 +5535,63 @@ function renderInventoryView() {
 
   orders.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
-      const biz = (o.biz || '아커만').trim();
-      detectedBizSet.add(biz);
+      const orderBiz = (o.biz || '아커만').trim();
+      detectedBizSet.add(orderBiz);
       const isInbound = isInventoryInboundOrder(o);
       let rawName = '';
+      let targetBiz = orderBiz;
+
       if (isInbound) {
         rawName = (o.productName || '').trim();
       } else {
         const spName = (o.stockProductName || '').trim();
         const pName = (o.productName || '').trim();
-        const spBizKey = spName ? `${biz}::${normalizeInventoryKey(spName)}` : '';
-        const pBizKey = pName ? `${biz}::${normalizeInventoryKey(pName)}` : '';
+        const spNorm = normalizeInventoryKey(spName);
+        const pNorm = normalizeInventoryKey(pName);
+        const spBizKey = spNorm ? `${orderBiz}::${spNorm}` : '';
+        const pBizKey = pNorm ? `${orderBiz}::${pNorm}` : '';
+
+        // ⭐ 1순위: 같은 사업자에 해당 상품 입고가 있으면 그 사업자 재고에서 차감
+        // ⭐ 2순위: 같은 사업자에 입고가 없고 다른 사업자(예: 제니틱스)가 사입한 재고라면 그 사입 사업자의 재고에서 차감!
+        //    (매출은 여전히 판매한 사업자(예: 아커만)의 매출로 유지됨!)
         if (spBizKey && registeredByBiz.has(spBizKey)) {
           rawName = registeredByBiz.get(spBizKey);
+          targetBiz = orderBiz;
         } else if (pBizKey && registeredByBiz.has(pBizKey)) {
           rawName = registeredByBiz.get(pBizKey);
-        } else if (spName && registeredGlobal.has(normalizeInventoryKey(spName))) {
-          rawName = registeredGlobal.get(normalizeInventoryKey(spName));
-        } else if (pName && registeredGlobal.has(normalizeInventoryKey(pName))) {
-          rawName = registeredGlobal.get(normalizeInventoryKey(pName));
+          targetBiz = orderBiz;
+        } else if (spNorm && inboundOwnerByNormKey.has(spNorm)) {
+          rawName = registeredGlobal.get(spNorm) || spName;
+          targetBiz = inboundOwnerByNormKey.get(spNorm);
+        } else if (pNorm && inboundOwnerByNormKey.has(pNorm)) {
+          rawName = registeredGlobal.get(pNorm) || pName;
+          targetBiz = inboundOwnerByNormKey.get(pNorm);
         } else {
           rawName = spName || pName;
+          targetBiz = orderBiz;
         }
       }
       const normKey = normalizeInventoryKey(rawName);
       if (!normKey) return;
 
-      const compositeKey = `${biz}::${normKey}`;
+      const compositeKey = `${targetBiz}::${normKey}`;
       if (!buyMap[compositeKey]) {
         buyMap[compositeKey] = {
-          biz: biz,
+          biz: targetBiz,
           name: rawName,
           hasInboundName: isInbound,
           supplier: (isInbound ? (o.supplierName || o.sourcingPlatform || '-') : '-'),
-          unitCost: getInventoryUnitCost(rawName, biz),
+          unitCost: getInventoryUnitCost(rawName, targetBiz),
           inboundQty: 0,
-          outboundQty: 0
+          outboundQty: 0,
+          outboundByBiz: {}
         };
       } else {
         if (isInbound && !buyMap[compositeKey].hasInboundName) {
           buyMap[compositeKey].name = rawName;
           buyMap[compositeKey].hasInboundName = true;
           if (!(buyMap[compositeKey].unitCost > 0)) {
-            buyMap[compositeKey].unitCost = getInventoryUnitCost(rawName, biz);
+            buyMap[compositeKey].unitCost = getInventoryUnitCost(rawName, targetBiz);
           }
         }
         if ((!buyMap[compositeKey].supplier || buyMap[compositeKey].supplier === '-' || buyMap[compositeKey].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
@@ -5587,6 +5607,7 @@ function renderInventoryView() {
         buyMap[compositeKey].inboundQty += qty;
       } else {
         buyMap[compositeKey].outboundQty += qty;
+        buyMap[compositeKey].outboundByBiz[orderBiz] = (buyMap[compositeKey].outboundByBiz[orderBiz] || 0) + qty;
       }
     }
   });
@@ -5700,7 +5721,12 @@ function renderInventoryView() {
           </div>
         </td>
         <td style="text-align:center;"><strong>${item.inboundQty.toLocaleString()}개</strong></td>
-        <td style="text-align:center;"><strong>${item.outboundQty.toLocaleString()}개</strong></td>
+        <td style="text-align:center;">
+          <strong>${item.outboundQty.toLocaleString()}개</strong>
+          ${Object.keys(item.outboundByBiz || {}).length > 1
+            ? `<div style="font-size:10.5px;color:#64748b;margin-top:2px;">${Object.entries(item.outboundByBiz).map(([b, q]) => `${escapeHtml(b)} ${q}`).join(' · ')}</div>`
+            : ''}
+        </td>
         <td style="text-align:center;">
           <strong style="font-size:15px;color:${isSufficient?'#059669':'#dc2626'};">
             ${currentStock.toLocaleString()}개
@@ -6340,23 +6366,43 @@ function calculatePL() {
   const bankDeposits = getMarketDepositsFromBank();
   const remainingReceivable = Math.max(0, totalDue - bankDeposits.totalSettlementDeposited);
 
-  // 사입 품목 재고 평가액 계산 (사업자별 구분 · 수량만 매출장부 연동, 단가는 사입 재고 전용 단가 사용!)
+  // 사입 품목 재고 평가액 계산 (사입 사업자 기준 집계 · 타 사업자에서 팔린 출고 수량도 사입 사업자 재고에서 차감!)
   let totalStockValue = 0;
+  const plRawAll = AppState.rawOrders || [];
+  const plInboundByBiz = new Set();
+  const plInboundOwner = new Map();
+  plRawAll.forEach(o => {
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소' && isInventoryInboundOrder(o)) {
+      const b = (o.biz || '아커만').trim();
+      const nk = normalizeInventoryKey(o.productName);
+      if (nk) {
+        plInboundByBiz.add(`${b}::${nk}`);
+        if (!plInboundOwner.has(nk)) plInboundOwner.set(nk, b);
+      }
+    }
+  });
   const buyStockMap = {};
-  allOrders.forEach(o => {
+  plRawAll.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
       const oBiz = (o.biz || '아커만').trim();
-      const rawName = (o.stockProductName || o.productName || '').trim();
+      const isIn = isInventoryInboundOrder(o);
+      const rawName = (isIn ? o.productName : (o.stockProductName || o.productName) || '').trim();
       const normKey = normalizeInventoryKey(rawName);
       if (!normKey) return;
 
-      const compositeKey = `${oBiz}::${normKey}`;
+      let targetBiz = oBiz;
+      if (!isIn && !plInboundByBiz.has(`${oBiz}::${normKey}`) && plInboundOwner.has(normKey)) {
+        targetBiz = plInboundOwner.get(normKey);
+      }
+      if (AppState.currentBizFilter !== 'ALL' && targetBiz !== AppState.currentBizFilter) return;
+
+      const compositeKey = `${targetBiz}::${normKey}`;
       if (!buyStockMap[compositeKey]) {
-        buyStockMap[compositeKey] = { in: 0, out: 0, cost: getInventoryUnitCost(rawName, oBiz) };
+        buyStockMap[compositeKey] = { in: 0, out: 0, cost: getInventoryUnitCost(rawName, targetBiz) };
       }
 
       const qty = Number(o.qty) || 0;
-      if (isInventoryInboundOrder(o)) buyStockMap[compositeKey].in += qty;
+      if (isIn) buyStockMap[compositeKey].in += qty;
       else buyStockMap[compositeKey].out += qty;
     }
   });
