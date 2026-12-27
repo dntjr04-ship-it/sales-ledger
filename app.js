@@ -5438,16 +5438,36 @@ function getRegisteredInboundProductMap() {
   return map;
 }
 
-function getInventoryUnitCost(productName) {
+function getInventoryUnitCost(productName, biz) {
   if (!productName) return 0;
   const map = AppState.inventoryUnitCosts || {};
+  const targetKey = normalizeInventoryKey(productName);
+
+  // 1. 사업자별 전용 단가 키(biz::productName) 우선 조회
+  if (biz) {
+    const bizExactKey = `${biz}::${productName}`;
+    if (Object.prototype.hasOwnProperty.call(map, bizExactKey)) {
+      const val = Number(map[bizExactKey]);
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+    }
+    for (const k of Object.keys(map)) {
+      if (k.startsWith(`${biz}::`)) {
+        const subName = k.slice(biz.length + 2);
+        if (normalizeInventoryKey(subName) === targetKey) {
+          const val = Number(map[k]);
+          return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+        }
+      }
+    }
+  }
+
+  // 2. 기존 공통 키(productName) 호환 조회 (기존 저장된 단가 100% 보존!)
   if (Object.prototype.hasOwnProperty.call(map, productName)) {
     const val = Number(map[productName]);
     return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
   }
-  const targetKey = normalizeInventoryKey(productName);
   for (const k of Object.keys(map)) {
-    if (normalizeInventoryKey(k) === targetKey) {
+    if (!k.includes('::') && normalizeInventoryKey(k) === targetKey) {
       const val = Number(map[k]);
       return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
     }
@@ -5458,12 +5478,14 @@ function getInventoryUnitCost(productName) {
 function handleInventoryUnitCostInput(inputEl) {
   if (!inputEl) return;
   const pName = inputEl.getAttribute('data-product');
+  const biz = inputEl.getAttribute('data-biz') || '';
   if (!pName) return;
   const parsed = Math.max(0, Math.floor(Number(inputEl.value) || 0));
   if (!AppState.inventoryUnitCosts || typeof AppState.inventoryUnitCosts !== 'object') {
     AppState.inventoryUnitCosts = {};
   }
-  AppState.inventoryUnitCosts[pName] = parsed;
+  const storeKey = biz ? `${biz}::${pName}` : pName;
+  AppState.inventoryUnitCosts[storeKey] = parsed;
   saveStateToStorage();
   // 매출장부(orders)는 절대 건드리지 않고, 재고 화면과 손익계산서 재고 평가액만 갱신!
   renderInventoryView();
@@ -5471,32 +5493,61 @@ function handleInventoryUnitCostInput(inputEl) {
 }
 window.handleInventoryUnitCostInput = handleInventoryUnitCostInput;
 
+function getInventoryBizBadgeStyle(biz) {
+  if (biz === '아커만') return 'background:#dbeafe;color:#1d4ed8;';
+  if (biz === '제니틱스') return 'background:#f3e8ff;color:#7e22ce;';
+  return 'background:#f1f5f9;color:#334155;';
+}
+
 function renderInventoryView() {
   const tbody = document.getElementById('inventoryTableBody');
   const elItemCount = document.getElementById('invSummaryItemCount');
   const elTotalStock = document.getElementById('invSummaryTotalStock');
   const elTotalValue = document.getElementById('invSummaryTotalValue');
+  const bizBreakdownBar = document.getElementById('inventoryBizBreakdownBar');
+  const bizFilterSelect = document.getElementById('inventoryBizFilterSelect');
   if (!tbody) return;
 
-  // 사입 재고 수량만 매출장부(사입 입고/판매 건)에서 자동 집계 (단가는 매출장부와 미연동!)
+  const currentBiz = AppState.currentBizFilter || 'ALL';
   const orders = AppState.rawOrders || [];
-  const registeredInboundMap = getRegisteredInboundProductMap();
+
+  // 사업자별 등록된 사입 입고 품목 맵 (biz::normKey -> canonicalName)
+  const registeredByBiz = new Map();
+  const registeredGlobal = getRegisteredInboundProductMap();
+  orders.forEach(o => {
+    if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소' && isInventoryInboundOrder(o)) {
+      const biz = (o.biz || '아커만').trim();
+      const pName = (o.productName || '').trim();
+      const k = `${biz}::${normalizeInventoryKey(pName)}`;
+      if (pName && !registeredByBiz.has(k)) registeredByBiz.set(k, pName);
+    }
+  });
+
+  // 1. 전체 사입 주문(입고/출고)을 사업자별 + 상품명별로 집계
   const buyMap = {};
+  const detectedBizSet = new Set((AppState.businesses || []).map(b => b.name).filter(Boolean));
 
   orders.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
+      const biz = (o.biz || '아커만').trim();
+      detectedBizSet.add(biz);
       const isInbound = isInventoryInboundOrder(o);
       let rawName = '';
       if (isInbound) {
         rawName = (o.productName || '').trim();
       } else {
-        // ⭐ 출고(판매) 건: stockProductName이나 productName 중 실제 등록된 사입 입고 품목과 일치하는 쪽을 우선 매칭!
         const spName = (o.stockProductName || '').trim();
         const pName = (o.productName || '').trim();
-        if (spName && registeredInboundMap.has(normalizeInventoryKey(spName))) {
-          rawName = registeredInboundMap.get(normalizeInventoryKey(spName));
-        } else if (pName && registeredInboundMap.has(normalizeInventoryKey(pName))) {
-          rawName = registeredInboundMap.get(normalizeInventoryKey(pName));
+        const spBizKey = spName ? `${biz}::${normalizeInventoryKey(spName)}` : '';
+        const pBizKey = pName ? `${biz}::${normalizeInventoryKey(pName)}` : '';
+        if (spBizKey && registeredByBiz.has(spBizKey)) {
+          rawName = registeredByBiz.get(spBizKey);
+        } else if (pBizKey && registeredByBiz.has(pBizKey)) {
+          rawName = registeredByBiz.get(pBizKey);
+        } else if (spName && registeredGlobal.has(normalizeInventoryKey(spName))) {
+          rawName = registeredGlobal.get(normalizeInventoryKey(spName));
+        } else if (pName && registeredGlobal.has(normalizeInventoryKey(pName))) {
+          rawName = registeredGlobal.get(normalizeInventoryKey(pName));
         } else {
           rawName = spName || pName;
         }
@@ -5504,43 +5555,102 @@ function renderInventoryView() {
       const normKey = normalizeInventoryKey(rawName);
       if (!normKey) return;
 
-      if (!buyMap[normKey]) {
-        buyMap[normKey] = {
+      const compositeKey = `${biz}::${normKey}`;
+      if (!buyMap[compositeKey]) {
+        buyMap[compositeKey] = {
+          biz: biz,
           name: rawName,
           hasInboundName: isInbound,
           supplier: (isInbound ? (o.supplierName || o.sourcingPlatform || '-') : '-'),
-          unitCost: getInventoryUnitCost(rawName),
+          unitCost: getInventoryUnitCost(rawName, biz),
           inboundQty: 0,
           outboundQty: 0
         };
       } else {
-        // 입고 건의 깔끔한 상품명/공급사명을 우선 표시
-        if (isInbound && !buyMap[normKey].hasInboundName) {
-          buyMap[normKey].name = rawName;
-          buyMap[normKey].hasInboundName = true;
-          if (!(buyMap[normKey].unitCost > 0)) {
-            buyMap[normKey].unitCost = getInventoryUnitCost(rawName);
+        if (isInbound && !buyMap[compositeKey].hasInboundName) {
+          buyMap[compositeKey].name = rawName;
+          buyMap[compositeKey].hasInboundName = true;
+          if (!(buyMap[compositeKey].unitCost > 0)) {
+            buyMap[compositeKey].unitCost = getInventoryUnitCost(rawName, biz);
           }
         }
-        if ((!buyMap[normKey].supplier || buyMap[normKey].supplier === '-' || buyMap[normKey].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
+        if ((!buyMap[compositeKey].supplier || buyMap[compositeKey].supplier === '-' || buyMap[compositeKey].supplier === '자체재고') && (o.supplierName || o.sourcingPlatform)) {
           const nextSup = o.supplierName || o.sourcingPlatform;
           if (nextSup !== '자체재고' && nextSup !== '자체창고출고') {
-            buyMap[normKey].supplier = nextSup;
+            buyMap[compositeKey].supplier = nextSup;
           }
         }
       }
 
       const qty = Number(o.qty) || 0;
       if (isInbound) {
-        buyMap[normKey].inboundQty += qty;
+        buyMap[compositeKey].inboundQty += qty;
       } else {
-        // 매출장부의 사입 상품 판매(출고) 건 -> 수량만 자동 차감 연동!
-        buyMap[normKey].outboundQty += qty;
+        buyMap[compositeKey].outboundQty += qty;
       }
     }
   });
 
-  const list = Object.values(buyMap);
+  const allItems = Object.values(buyMap).sort((a, b) => {
+    if (a.biz !== b.biz) return a.biz.localeCompare(b.biz, 'ko');
+    return a.name.localeCompare(b.name, 'ko');
+  });
+
+  // 2. 사업자별 집계 요약 바 & 드롭다운 동기화
+  const bizNames = Array.from(detectedBizSet);
+  if (bizFilterSelect) {
+    bizFilterSelect.innerHTML = `<option value="ALL">🏢 전체 사업자</option>` +
+      bizNames.map(b => `<option value="${escapeHtml(b)}">🏢 ${escapeHtml(b)}</option>`).join('');
+    bizFilterSelect.value = (currentBiz === 'ALL' || bizNames.includes(currentBiz)) ? currentBiz : 'ALL';
+  }
+
+  if (bizBreakdownBar) {
+    const bizSummary = {};
+    bizNames.forEach(b => { bizSummary[b] = { items: 0, stock: 0, value: 0 }; });
+    let grandItems = 0, grandStock = 0, grandValue = 0;
+
+    allItems.forEach(item => {
+      const cur = Math.max(0, item.inboundQty - item.outboundQty);
+      const val = cur * item.unitCost;
+      if (!bizSummary[item.biz]) bizSummary[item.biz] = { items: 0, stock: 0, value: 0 };
+      bizSummary[item.biz].items += 1;
+      bizSummary[item.biz].stock += cur;
+      bizSummary[item.biz].value += val;
+      grandItems += 1;
+      grandStock += cur;
+      grandValue += val;
+    });
+
+    const isAllActive = currentBiz === 'ALL';
+    const allCardHtml = `
+      <button type="button" onclick="setBusinessFilter('ALL')" style="flex:1;min-width:190px;text-align:left;cursor:pointer;padding:10px 14px;border-radius:10px;border:${isAllActive ? '2px solid #4f46e5' : '1px solid #e2e8f0'};background:${isAllActive ? '#eef2ff' : '#ffffff'};transition:all 0.15s;">
+        <div style="font-size:12px;font-weight:800;color:${isAllActive ? '#3730a3' : '#475569'};">🏢 전체 사업자 합계</div>
+        <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:4px;">${grandItems}품목 · 보유 <span style="color:#059669;">${grandStock.toLocaleString()}개</span></div>
+        <div style="font-size:13.5px;font-weight:800;color:#4f46e5;margin-top:2px;">${formatKRW(grandValue)}</div>
+      </button>
+    `;
+
+    const perBizHtml = bizNames.map(b => {
+      const s = bizSummary[b] || { items: 0, stock: 0, value: 0 };
+      const active = currentBiz === b;
+      const safeBiz = escapeHtml(b);
+      return `
+        <button type="button" onclick="setBusinessFilter('${safeBiz}')" style="flex:1;min-width:190px;text-align:left;cursor:pointer;padding:10px 14px;border-radius:10px;border:${active ? '2px solid #4f46e5' : '1px solid #e2e8f0'};background:${active ? '#eef2ff' : '#ffffff'};transition:all 0.15s;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge" style="${getInventoryBizBadgeStyle(b)}font-weight:800;font-size:11px;">${safeBiz}</span>
+            <span style="font-size:11.5px;color:#64748b;font-weight:600;">${s.items}품목</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:4px;">보유 <span style="color:#059669;">${s.stock.toLocaleString()}개</span></div>
+          <div style="font-size:13.5px;font-weight:800;color:#4f46e5;margin-top:2px;">${formatKRW(s.value)}</div>
+        </button>
+      `;
+    }).join('');
+
+    bizBreakdownBar.innerHTML = allCardHtml + perBizHtml;
+  }
+
+  // 3. 선택된 사업자 기준으로 테이블 및 상단 3개 요약 카드 필터링
+  const list = (currentBiz === 'ALL') ? allItems : allItems.filter(item => item.biz === currentBiz);
 
   let totalStockCount = 0;
   let totalStockValue = 0;
@@ -5555,7 +5665,8 @@ function renderInventoryView() {
   if (elTotalValue) elTotalValue.textContent = formatKRW(totalStockValue);
 
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;">등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입(입고) 단독 등록] 버튼으로 등록해 보세요!</td></tr>';
+    const bizLabel = currentBiz === 'ALL' ? '' : `[${escapeHtml(currentBiz)}] `;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:#94a3b8;">${bizLabel}등록된 사입 품목이 없습니다. 주문장에서 매입유형을 [사입]으로 지정하거나 [+ 사입 매입(입고) 단독 등록] 버튼으로 등록해 보세요!</td></tr>`;
     return;
   }
 
@@ -5564,9 +5675,13 @@ function renderInventoryView() {
     const stockValue = currentStock * item.unitCost;
     const isSufficient = currentStock > 0;
     const safeName = escapeHtml(item.name);
+    const safeBiz = escapeHtml(item.biz);
 
     return `
       <tr>
+        <td style="text-align:center;">
+          <span class="badge" style="${getInventoryBizBadgeStyle(item.biz)}font-weight:800;font-size:11.5px;">${safeBiz}</span>
+        </td>
         <td style="font-weight:700;color:#1e293b;">
           <span class="badge badge-sourcing-type badge-type-buy" style="margin-right:4px;">사입</span>
           ${safeName}
@@ -5577,6 +5692,7 @@ function renderInventoryView() {
             <input type="number" min="0" step="1"
               value="${item.unitCost > 0 ? item.unitCost : ''}"
               placeholder="단가 입력"
+              data-biz="${safeBiz}"
               data-product="${safeName}"
               onchange="handleInventoryUnitCostInput(this)"
               style="width:110px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-weight:700;color:#dc2626;font-size:13px;">
@@ -5598,6 +5714,7 @@ function renderInventoryView() {
         </td>
         <td style="text-align:center;">
           <button type="button" class="btn btn-sm btn-secondary"
+            data-biz="${safeBiz}"
             data-product="${safeName}"
             data-supplier="${escapeHtml(item.supplier || '')}"
             data-inbound="${item.inboundQty}"
@@ -5639,6 +5756,7 @@ window.copySourcingPriceToInvUnitCost = copySourcingPriceToInvUnitCost;
 
 function openInventoryEditModal(btnEl) {
   if (!btnEl) return;
+  const origBiz = (btnEl.getAttribute('data-biz') || '아커만').trim();
   const pName = btnEl.getAttribute('data-product') || '';
   const supplier = btnEl.getAttribute('data-supplier') || '';
   const inboundQty = parseInt(btnEl.getAttribute('data-inbound'), 10) || 0;
@@ -5656,13 +5774,14 @@ function openInventoryEditModal(btnEl) {
     bizSelect.innerHTML = bizList.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
   }
 
-  // 기존 사입 입고(PURCHASE_ONLY) 레코드에서 상세 결제 정보 불러오기
+  // 기존 사입 입고(PURCHASE_ONLY) 레코드에서 해당 사업자 + 상품명의 상세 결제 정보 불러오기
   const targetKey = normalizeInventoryKey(pName);
   const inboundOrders = (AppState.rawOrders || []).filter(o =>
     o.sourcingType === '사입' &&
     o.status !== '취소' &&
     o.orderStage !== '취소' &&
     isInventoryInboundOrder(o) &&
+    (o.biz || '아커만').trim() === origBiz &&
     normalizeInventoryKey(o.productName) === targetKey
   );
   const primaryIn = inboundOrders[0] || null;
@@ -5674,11 +5793,12 @@ function openInventoryEditModal(btnEl) {
   };
 
   setVal('invEditOriginalName', pName);
+  setVal('invEditOriginalBiz', origBiz);
   setVal('invEditProductName', pName);
   setVal('invEditInboundQty', inboundQty);
   setVal('invEditUnitCost', unitCost > 0 ? unitCost : '');
 
-  const defaultBiz = (primaryIn && primaryIn.biz) || ((AppState.currentBizFilter && AppState.currentBizFilter !== 'ALL') ? AppState.currentBizFilter : ((AppState.businesses && AppState.businesses[0]?.name) || '아커만'));
+  const defaultBiz = (primaryIn && primaryIn.biz) || origBiz || ((AppState.businesses && AppState.businesses[0]?.name) || '아커만');
   if (bizSelect) {
     if (!Array.from(bizSelect.options).some(opt => opt.value === defaultBiz)) {
       const opt = document.createElement('option');
@@ -5744,6 +5864,7 @@ window.updateInventoryEditPreview = updateInventoryEditPreview;
 
 function saveInventoryItemModal() {
   const origName = (document.getElementById('invEditOriginalName')?.value || '').trim();
+  const origBiz = (document.getElementById('invEditOriginalBiz')?.value || '아커만').trim();
   const newName = (document.getElementById('invEditProductName')?.value || '').trim();
   const newBiz = (document.getElementById('invEditBiz')?.value || '아커만').trim();
   const newOrderDate = (document.getElementById('invEditOrderDate')?.value || new Date().toISOString().slice(0, 10)).trim();
@@ -5768,16 +5889,18 @@ function saveInventoryItemModal() {
     return;
   }
 
-  // 1. 사입 재고 전용 단가 저장 (매출장부 판매 단가와는 완전 분리!)
+  // 1. 사입 재고 전용 단가 저장 (사업자별 키로 독립 관리 · 매출장부 판매 단가와 완전 분리!)
   if (!AppState.inventoryUnitCosts || typeof AppState.inventoryUnitCosts !== 'object') {
     AppState.inventoryUnitCosts = {};
   }
-  if (origName && origName !== newName) {
-    delete AppState.inventoryUnitCosts[origName];
+  const origCostKey = `${origBiz}::${origName}`;
+  const newCostKey = `${newBiz}::${newName}`;
+  if (origCostKey !== newCostKey && Object.prototype.hasOwnProperty.call(AppState.inventoryUnitCosts, origCostKey)) {
+    delete AppState.inventoryUnitCosts[origCostKey];
   }
-  AppState.inventoryUnitCosts[newName] = newUnitCost;
+  AppState.inventoryUnitCosts[newCostKey] = newUnitCost;
 
-  // 2. 해당 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 입고·결제 상세 정보 반영
+  // 2. 해당 사업자 + 상품의 사입 입고(PURCHASE_ONLY) 레코드만 찾아서 입고·결제 상세 정보 반영
   //    (⭐ 리사님 규칙: 기존 매출장부 판매 주문의 상품명/단가/마진은 절대 건드리지 않음!)
   const origKey = normalizeInventoryKey(origName);
   const inboundOrders = (AppState.rawOrders || []).filter(o =>
@@ -5785,11 +5908,13 @@ function saveInventoryItemModal() {
     o.status !== '취소' &&
     o.orderStage !== '취소' &&
     isInventoryInboundOrder(o) &&
+    (o.biz || '아커만').trim() === origBiz &&
     normalizeInventoryKey(o.productName) === origKey
   );
 
   if (inboundOrders.length > 0) {
     inboundOrders.forEach(o => {
+      o.biz = newBiz;
       o.productName = newName;
       o.supplierName = newSupplier;
       if (newPlatform) o.sourcingPlatform = newPlatform;
@@ -5874,8 +5999,9 @@ window.saveInventoryItemModal = saveInventoryItemModal;
 
 function deleteInventoryItemFromModal() {
   const origName = (document.getElementById('invEditOriginalName')?.value || '').trim();
+  const origBiz = (document.getElementById('invEditOriginalBiz')?.value || '아커만').trim();
   if (!origName) return;
-  if (!confirm(`"${origName}"의 사입 입고 내역과 재고 단가를 삭제할까요?\n(매출장부의 판매 주문 내역은 삭제되지 않습니다.)`)) {
+  if (!confirm(`[${origBiz}] "${origName}"의 사입 입고 내역과 재고 단가를 삭제할까요?\n(매출장부의 판매 주문 내역은 삭제되지 않습니다.)`)) {
     return;
   }
 
@@ -5883,19 +6009,18 @@ function deleteInventoryItemFromModal() {
   AppState.rawOrders = (AppState.rawOrders || []).filter(o => !(
     o.sourcingType === '사입' &&
     isInventoryInboundOrder(o) &&
+    (o.biz || '아커만').trim() === origBiz &&
     normalizeInventoryKey(o.productName) === origKey
   ));
 
-  if (AppState.inventoryUnitCosts && Object.prototype.hasOwnProperty.call(AppState.inventoryUnitCosts, origName)) {
-    delete AppState.inventoryUnitCosts[origName];
+  const bizCostKey = `${origBiz}::${origName}`;
+  if (AppState.inventoryUnitCosts && Object.prototype.hasOwnProperty.call(AppState.inventoryUnitCosts, bizCostKey)) {
+    delete AppState.inventoryUnitCosts[bizCostKey];
   }
 
   saveStateToStorage();
   closeInventoryEditModal();
-  renderInventoryView();
-  renderOrdersTable();
-  renderDashboard();
-  if (typeof calculatePL === 'function') calculatePL();
+  renderAll();
 }
 window.deleteInventoryItemFromModal = deleteInventoryItemFromModal;
 
@@ -6215,22 +6340,24 @@ function calculatePL() {
   const bankDeposits = getMarketDepositsFromBank();
   const remainingReceivable = Math.max(0, totalDue - bankDeposits.totalSettlementDeposited);
 
-  // 사입 품목 재고 평가액 계산 (수량만 매출장부 연동, 단가는 사입 재고 전용 단가 사용!)
+  // 사입 품목 재고 평가액 계산 (사업자별 구분 · 수량만 매출장부 연동, 단가는 사입 재고 전용 단가 사용!)
   let totalStockValue = 0;
   const buyStockMap = {};
   allOrders.forEach(o => {
     if (o.sourcingType === '사입' && o.status !== '취소' && o.orderStage !== '취소') {
+      const oBiz = (o.biz || '아커만').trim();
       const rawName = (o.stockProductName || o.productName || '').trim();
       const normKey = normalizeInventoryKey(rawName);
       if (!normKey) return;
 
-      if (!buyStockMap[normKey]) {
-        buyStockMap[normKey] = { in: 0, out: 0, cost: getInventoryUnitCost(rawName) };
+      const compositeKey = `${oBiz}::${normKey}`;
+      if (!buyStockMap[compositeKey]) {
+        buyStockMap[compositeKey] = { in: 0, out: 0, cost: getInventoryUnitCost(rawName, oBiz) };
       }
 
       const qty = Number(o.qty) || 0;
-      if (isInventoryInboundOrder(o)) buyStockMap[normKey].in += qty;
-      else buyStockMap[normKey].out += qty;
+      if (isInventoryInboundOrder(o)) buyStockMap[compositeKey].in += qty;
+      else buyStockMap[compositeKey].out += qty;
     }
   });
   Object.values(buyStockMap).forEach(s => {

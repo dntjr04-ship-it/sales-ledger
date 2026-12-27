@@ -835,20 +835,31 @@
           </div>
         </div>
 
+        <!-- 🏢 사업자별 사입 재고 집계 요약 바 (클릭 시 해당 사업자 바로 조회) -->
+        <div id="inventoryBizBreakdownBar" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <!-- 동적 렌더링 -->
+        </div>
+
         <div class="panel mt-4">
-          <div class="panel-header flex-between">
+          <div class="panel-header flex-between flex-wrap gap-2">
             <div class="panel-title">
               <i data-feather="package"></i>
-              <h3>📦 사입 상품 재고 현황 & 남은 재고 금액 (수량만 매출장부 연동)</h3>
+              <h3>📦 사입 상품 재고 현황 & 남은 재고 금액 (사업자별 구분 · 수량만 연동)</h3>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openOrderModal(-1, 'PURCHASE_ONLY')">
-              <i data-feather="plus"></i> + 사입 매입(입고) 단독 등록
-            </button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="inventoryBizFilterSelect" class="form-control" onchange="setBusinessFilter(this.value)" style="width:auto;min-width:140px;height:34px;padding:4px 10px;font-size:12.5px;font-weight:700;">
+                <option value="ALL">🏢 전체 사업자</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openOrderModal(-1, 'PURCHASE_ONLY')">
+                <i data-feather="plus"></i> + 사입 매입(입고) 단독 등록
+              </button>
+            </div>
           </div>
           <div class="panel-body table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
+                  <th style="min-width:86px;text-align:center;">사업자</th>
                   <th>사입 상품명</th>
                   <th>사입처 (공급사)</th>
                   <th style="text-align:right;min-width:150px;">재고 단가 (원, 직접입력)</th>
@@ -2467,6 +2478,7 @@
       </div>
       <div class="modal-body" style="padding:20px 24px;background:#ffffff;max-height:82vh;overflow-y:auto;">
         <input type="hidden" id="invEditOriginalName">
+        <input type="hidden" id="invEditOriginalBiz">
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#166534;line-height:1.5;">
           💡 <strong>사입 입고·결제 상세 정보</strong>와 <strong>재고 단가</strong>를 한 번에 수정할 수 있어요.<br>
           여기서 수정한 재고 단가는 <strong>남은 재고 금액 계산 전용</strong>이며, 매출장부 판매 주문의 단가·마진에는 영향을 주지 않습니다.
@@ -2588,8 +2600,8 @@
   <!-- ⚡ 실시간 플로팅 토스트 컨테이너 -->
   <div class="radar-toast-container" id="radarToastContainer"></div>
 
-  <script src="sourcingRadar.js?v=20261227_02"></script>
-  <script src="app.js?v=20261227_02"></script>
-  <script src="firebaseSync.js?v=20261227_02"></script>
+  <script src="sourcingRadar.js?v=20261227_03"></script>
+  <script src="app.js?v=20261227_03"></script>
+  <script src="firebaseSync.js?v=20261227_03"></script>
 </body>
 </html>
