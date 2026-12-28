@@ -5605,6 +5605,12 @@ function renderInventoryView() {
       const qty = Number(o.qty) || 0;
       if (isInbound) {
         buyMap[compositeKey].inboundQty += qty;
+        // ⭐ 사입 입고 단독 등록 시 입력한 소싱가(단가)가 있고, 재고 단가가 아직 0이면 입고 단가를 초기값으로 자동 표시!
+        //    (매출장부 판매 주문의 단가는 절대 가져오지 않음!)
+        if (!(buyMap[compositeKey].unitCost > 0)) {
+          const inCost = Math.floor(Number(o.sourcingStandardPrice || o.inventoryUnitCost || o.purchasePrice || o.purchaseCost) || 0);
+          if (inCost > 0) buyMap[compositeKey].unitCost = inCost;
+        }
       } else {
         buyMap[compositeKey].outboundQty += qty;
         buyMap[compositeKey].outboundByBiz[orderBiz] = (buyMap[compositeKey].outboundByBiz[orderBiz] || 0) + qty;
@@ -6402,8 +6408,15 @@ function calculatePL() {
       }
 
       const qty = Number(o.qty) || 0;
-      if (isIn) buyStockMap[compositeKey].in += qty;
-      else buyStockMap[compositeKey].out += qty;
+      if (isIn) {
+        buyStockMap[compositeKey].in += qty;
+        if (!(buyStockMap[compositeKey].cost > 0)) {
+          const inCost = Math.floor(Number(o.sourcingStandardPrice || o.inventoryUnitCost || o.purchasePrice || o.purchaseCost) || 0);
+          if (inCost > 0) buyStockMap[compositeKey].cost = inCost;
+        }
+      } else {
+        buyStockMap[compositeKey].out += qty;
+      }
     }
   });
   Object.values(buyStockMap).forEach(s => {
@@ -7692,6 +7705,16 @@ function handleSaveOrder(e) {
     point = pointUsed;
     purchasePrice = sourcingStandardPrice;
     inventoryUnitCost = sourcingStandardPrice;
+
+    // ⭐ 사입 매입(입고) 단독 등록 시 입력한 소싱가를 재고관리 단가 초기값으로 바로 반영! (매출장부 판매 단가와는 미연동)
+    const inBiz = (document.getElementById('formBiz')?.value || '아커만').trim();
+    const inProdName = (document.getElementById('formProductName')?.value || '').trim();
+    if (inProdName && sourcingStandardPrice > 0) {
+      if (!AppState.inventoryUnitCosts || typeof AppState.inventoryUnitCosts !== 'object') {
+        AppState.inventoryUnitCosts = {};
+      }
+      AppState.inventoryUnitCosts[`${inBiz}::${inProdName}`] = Math.floor(sourcingStandardPrice);
+    }
   } else {
     // 🛒 위탁 매출 주문 등록 (소싱 발주)
     sourcingType = '위탁';
